@@ -44,5 +44,5 @@ bin/
 .idea
 **/run
 .kotlin
-**/sayanvanish-test/**
+**/modularvanish-test/**
 .gradle-local

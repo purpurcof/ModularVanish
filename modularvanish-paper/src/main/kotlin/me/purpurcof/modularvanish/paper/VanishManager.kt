@@ -1,0 +1,71 @@
+/*
+ * This file is derived from Syrent/SayanVanish (https://github.com/Syrent/SayanVanish),
+ * which is licensed under the GNU General Public License v3.0.
+ *
+ * SayanVanish: Copyright (C) SayanVanish contributors.
+ * ModularVanish modifications: Copyright (C) the ModularVanish project.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program.
+ * If not, see <https://www.gnu.org/licenses/>.
+ */
+package me.purpurcof.modularvanish.paper
+
+import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
+import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerQuitEvent
+import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateUser
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getOrAddUser
+import me.purpurcof.modularvanish.paper.config.Settings
+import me.purpurcof.modularvanish.internal.paper.launch
+import me.purpurcof.modularvanish.internal.paper.registerListener
+
+object VanishManager : Listener {
+
+    init {
+        registerListener(this)
+    }
+
+    @EventHandler
+    private fun addUserOnJoin(event: PlayerJoinEvent) {
+        if (Settings.get().general.proxyMode) return
+
+        val player = event.player
+        launch {
+            player.getOrAddUser()
+        }
+    }
+
+    @EventHandler
+    private fun makeUserOfflineOnQuit(event: PlayerQuitEvent) {
+        if (Settings.get().general.proxyMode) return
+
+        val player = event.player
+
+        launch {
+            val user = player.getCachedOrCreateUser()
+            user.isOnline = false
+            user.saveAndSync()
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    private fun hideVanishedPlayersForJoinedPlayer(event: PlayerJoinEvent) {
+        for (vanishedUser in VanishAPI.get().getCacheService().getVanishUsers().getVanished().map { it.bukkitAdapt() }.filter { it.player() != null }) {
+            vanishedUser.hideFor(event.player)
+        }
+    }
+
+}

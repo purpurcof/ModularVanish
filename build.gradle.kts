@@ -30,7 +30,7 @@ fun executeGitCommand(vararg command: String): String {
 }
 
 fun lastCommitMessages(): String {
-    val url = URL("https://api.github.com/repos/Syrent/$name/actions/runs?status=success&per_page=1")
+    val url = URL("https://api.github.com/repos/purpurcof/$name/actions/runs?status=success&per_page=1")
     val connection = url.openConnection() as HttpURLConnection
     connection.requestMethod = "GET"
     connection.setRequestProperty("Accept", "application/vnd.github.v3+json")
@@ -57,7 +57,7 @@ fun lastCommitMessages(): String {
 }
 
 fun lastReleaseCommitMessages(): String {
-    val url = URL("https://api.github.com/repos/Syrent/$name/releases")
+    val url = URL("https://api.github.com/repos/purpurcof/$name/releases")
     val connection = url.openConnection() as HttpURLConnection
     connection.requestMethod = "GET"
     connection.setRequestProperty("Accept", "application/vnd.github.v3+json")
@@ -81,12 +81,14 @@ version = commitVersion
 
 val changelogContent: String = if (isRelease) lastReleaseCommitMessages() else lastCommitMessages()
 
+/*
 tasks {
     publishAllPublicationsToHangar {
         this.dependsOn(shadowJar)
         this.mustRunAfter(shadowJar)
     }
 }
+*/
 
 allprojects {
     group = findProperty("group")!! as String
@@ -99,13 +101,13 @@ allprojects {
     plugins.apply("com.gradleup.shadow")
     plugins.apply("java-library")
     plugins.apply("com.modrinth.minotaur")
-    if (path.startsWith(":sayanvanish")) {
+    if (path.startsWith(":modularvanish")) {
         plugins.apply("net.kyori.indra.licenser.spotless")
 
         extensions.configure<IndraSpotlessLicenserExtension>("indraSpotlessLicenser") {
             licenseHeaderFile(rootProject.file("license_header.txt"))
             property("name", rootProject.name)
-            property("url", "https://github.com/Syrent/SayanVanish")
+            property("url", "https://github.com/purpurcof/ModularVanish")
         }
 
         extensions.configure<SpotlessExtension>("spotless") {
@@ -135,12 +137,12 @@ allprojects {
         mavenCentral()
 
         maven {
-            name = "sayandevelopment-snapshots"
+            name = "upstream-snapshots"
             url = uri("https://repo.sayandev.org/snapshots")
         }
 
         maven {
-            name = "sayandevelopment-releases"
+            name = "upstream-releases"
             url = uri("https://repo.sayandev.org/releases")
         }
 
@@ -213,6 +215,7 @@ allprojects {
         }
     }
 
+    /*
     modrinth {
         val modrinthApiKey = System.getenv("MODRINTH_API_TOKEN") ?: (project.findProperty("modrinth.api.token") as? String)
         val modrinthChangelog = if (System.getenv("MODRINTH_CHANGELOG").isNullOrEmpty()) changelogContent else System.getenv("MODRINTH_CHANGELOG")
@@ -231,6 +234,7 @@ allprojects {
 
         syncBodyFrom.set(rootProject.file("README.md").readText())
     }
+    */
 }
 
 subprojects {
@@ -258,7 +262,7 @@ subprojects {
         }
 
         withType<ShadowJar> {
-            archiveFileName.set("${rootProject.name}-${commitVersion}-${this@subprojects.name.removePrefix("sayanvanish-")}.jar")
+            archiveFileName.set("${rootProject.name}-${commitVersion}-${this@subprojects.name.removePrefix("modularvanish-")}.jar")
             archiveClassifier.set(null as String?)
             destinationDirectory.set(file(rootProject.projectDir.path + "/bin"))
             from("LICENSE")
@@ -272,33 +276,35 @@ subprojects {
 
             // Never relocate Kotlin or kotlinx; they are shared with the platform/runtime.
             // Adventure is compileOnly and therefore never present in the shaded output.
+            // Gson, SLF4J and Caffeine are provided by Paper and Velocity. Relocating them
+            // breaks platform interop (DataFixerUpper, Adventure), Guice injection of
+            // org.slf4j.Logger, and Velocity's Caffeine-backed event service, so use the
+            // platform copies instead.
+            exclude("com/google/gson/**", "org/slf4j/**", "com/github/benmanes/caffeine/**")
             // JDBC drivers are intentionally not relocated: they are loaded by their
             // original class names from SQLDatabase and rely on bundled native resources.
-            relocate("com.google.gson", "org.sayandev.sayanvanish.libs.gson")
-            relocate("com.google.protobuf", "org.sayandev.sayanvanish.libs.protobuf")
-            relocate("com.google.errorprone", "org.sayandev.sayanvanish.libs.errorprone")
-            relocate("redis.clients", "org.sayandev.sayanvanish.libs.jedis")
-            relocate("org.apache.commons.pool2", "org.sayandev.sayanvanish.libs.pool2")
-            relocate("org.apache.commons.logging", "org.sayandev.sayanvanish.libs.commonslogging")
-            relocate("org.json", "org.sayandev.sayanvanish.libs.json")
-            relocate("dev.jorel.commandapi", "org.sayandev.sayanvanish.libs.commandapi")
-            relocate("org.jetbrains.exposed", "org.sayandev.sayanvanish.libs.exposed")
-            relocate("org.spongepowered", "org.sayandev.sayanvanish.libs.configurate")
-            relocate("io.leangen.geantyref", "org.sayandev.sayanvanish.libs.geantyref")
-            relocate("org.reflections", "org.sayandev.sayanvanish.libs.reflections")
-            relocate("javassist", "org.sayandev.sayanvanish.libs.javassist")
-            relocate("com.charleskorn.kaml", "org.sayandev.sayanvanish.libs.kaml")
-            relocate("it.krzeminski", "org.sayandev.sayanvanish.libs.snakeyaml")
-            relocate("okio", "org.sayandev.sayanvanish.libs.okio")
-            relocate("net.thauvin", "org.sayandev.sayanvanish.libs.urlencoder")
-            relocate("org.java_websocket", "org.sayandev.sayanvanish.libs.websocket")
-            relocate("com.cryptomorin.xseries", "org.sayandev.sayanvanish.libs.xseries")
-            relocate("com.github.benmanes.caffeine", "org.sayandev.sayanvanish.libs.caffeine")
-            relocate("org.checkerframework", "org.sayandev.sayanvanish.libs.checkerframework")
-            relocate("org.slf4j", "org.sayandev.sayanvanish.libs.slf4j")
-            relocate("com.github.shynixn.mccoroutine", "org.sayandev.sayanvanish.libs.mccoroutine")
-            relocate("waffle", "org.sayandev.sayanvanish.libs.waffle")
-            relocate("com.sun.jna", "org.sayandev.sayanvanish.libs.jna")
+            relocate("com.google.protobuf", "me.purpurcof.modularvanish.libs.protobuf")
+            relocate("com.google.errorprone", "me.purpurcof.modularvanish.libs.errorprone")
+            relocate("redis.clients", "me.purpurcof.modularvanish.libs.jedis")
+            relocate("org.apache.commons.pool2", "me.purpurcof.modularvanish.libs.pool2")
+            relocate("org.apache.commons.logging", "me.purpurcof.modularvanish.libs.commonslogging")
+            relocate("org.json", "me.purpurcof.modularvanish.libs.json")
+            relocate("dev.jorel.commandapi", "me.purpurcof.modularvanish.libs.commandapi")
+            relocate("org.jetbrains.exposed", "me.purpurcof.modularvanish.libs.exposed")
+            relocate("org.spongepowered", "me.purpurcof.modularvanish.libs.configurate")
+            relocate("io.leangen.geantyref", "me.purpurcof.modularvanish.libs.geantyref")
+            relocate("org.reflections", "me.purpurcof.modularvanish.libs.reflections")
+            relocate("javassist", "me.purpurcof.modularvanish.libs.javassist")
+            relocate("com.charleskorn.kaml", "me.purpurcof.modularvanish.libs.kaml")
+            relocate("it.krzeminski", "me.purpurcof.modularvanish.libs.snakeyaml")
+            relocate("okio", "me.purpurcof.modularvanish.libs.okio")
+            relocate("net.thauvin", "me.purpurcof.modularvanish.libs.urlencoder")
+            relocate("org.java_websocket", "me.purpurcof.modularvanish.libs.websocket")
+            relocate("com.cryptomorin.xseries", "me.purpurcof.modularvanish.libs.xseries")
+            relocate("org.checkerframework", "me.purpurcof.modularvanish.libs.checkerframework")
+            relocate("com.github.shynixn.mccoroutine", "me.purpurcof.modularvanish.libs.mccoroutine")
+            relocate("waffle", "me.purpurcof.modularvanish.libs.waffle")
+            relocate("com.sun.jna", "me.purpurcof.modularvanish.libs.jna")
         }
     }
 
@@ -312,47 +318,35 @@ subprojects {
                 setPom(this)
             }
         }
-
-        repositories {
-            maven {
-                name = "sayandevelopment-repo"
-                url = uri(if (versionString.contains("-SNAPSHOT")) "https://repo.sayandev.org/snapshots/" else "https://repo.sayandev.org/releases/")
-
-                credentials {
-                    username = System.getenv("REPO_SAYAN_USER") ?: project.findProperty("repo.sayan.user") as? String
-                    password = System.getenv("REPO_SAYAN_TOKEN") ?: project.findProperty("repo.sayan.token") as? String
-                }
-            }
-        }
     }
 }
 
 fun setPom(publication: MavenPublication) {
     publication.pom {
-        name.set("sayanvanish")
+        name.set("modularvanish")
         description.set(project.description)
-        url.set("https://github.com/syrent/sayanvanish")
+        url.set("https://github.com/purpurcof/ModularVanish")
         licenses {
             license {
                 name.set("GNU General Public License v3.0")
-                url.set("https://github.com/syrent/sayanvanish/blob/master/LICENSE")
+                url.set("https://github.com/purpurcof/ModularVanish/blob/master/LICENSE")
             }
         }
         developers {
             developer {
-                id.set("syrent")
-                name.set("abbas")
-                email.set("syrent2356@gmail.com")
+                id.set("purpurcof")
+                name.set("purpurcof")
             }
         }
         scm {
-            connection.set("scm:git:github.com/syrent/sayanvanish.git")
-            developerConnection.set("scm:git:ssh://github.com/syrent/sayanvanish.git")
-            url.set("https://github.com/syrent/sayanvanish/tree/master")
+            connection.set("scm:git:github.com/purpurcof/ModularVanish.git")
+            developerConnection.set("scm:git:ssh://github.com/purpurcof/ModularVanish.git")
+            url.set("https://github.com/purpurcof/ModularVanish/tree/master")
         }
     }
 }
 
+/*
 hangarPublish {
     publications.register("plugin") {
         version.set(if (isRelease) versionString else publishVersion)
@@ -363,14 +357,15 @@ hangarPublish {
 
         platforms {
             register(Platforms.PAPER) {
-                jar.set(project(":sayanvanish-paper").tasks.shadowJar.flatMap { it.archiveFile })
+                jar.set(project(":modularvanish-paper").tasks.shadowJar.flatMap { it.archiveFile })
                 platformVersions.set((property("paperVersion") as String).split(",").map { it.trim() })
             }
 
             register(Platforms.VELOCITY) {
-                jar.set(project(":sayanvanish-proxy:sayanvanish-proxy-velocity").tasks.shadowJar.flatMap { it.archiveFile })
+                jar.set(project(":modularvanish-proxy:modularvanish-proxy-velocity").tasks.shadowJar.flatMap { it.archiveFile })
                 platformVersions.set((property("velocityVersion") as String).split(",").map { it.trim() })
             }
         }
     }
 }
+*/
