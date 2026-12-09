@@ -200,7 +200,7 @@ object PaperRuntime {
 
     @JvmStatic
     fun hasPlugin(name: String): Boolean {
-        return pluginInstance.server.pluginManager.getPlugin(name) != null
+        return pluginInstance.server.pluginManager.isPluginEnabled(name)
     }
 
     @JvmStatic

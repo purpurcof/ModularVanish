@@ -44,17 +44,17 @@ open class VelocityVanishUser(
     override var isOnline: Boolean = player() != null
     override var vanishLevel: Int = 0
         get() = player()?.let { player ->
-                val luckPermsHook = Features.getFeature<FeatureHookLuckPerms>()
-                    if (luckPermsHook.isActive()) {
-                        luckPermsHook.getPermissions(uniqueId)
-                            .filter { it.startsWith("modularvanish.level.") }
-                            .maxOfOrNull { it.substringAfter("modularvanish.level.").toIntOrNull() ?: field }
-                            ?: if (hasPermission(Permissions.VANISH)) 1 else {
-                                if (isVanished) 1 else field
-                            }
-                    } else {
-                        field
-                    }
+                val luckPermsHook = Features.getFeatureById("hook_luckperms") as? FeatureHookLuckPerms
+                if (luckPermsHook?.isActive() == true) {
+                    luckPermsHook.getPermissions(uniqueId)
+                        .filter { it.startsWith("modularvanish.level.") }
+                        .maxOfOrNull { it.substringAfter("modularvanish.level.").toIntOrNull() ?: field }
+                        ?: if (hasPermission(Permissions.VANISH)) 1 else {
+                            if (isVanished) 1 else field
+                        }
+                } else {
+                    field
+                }
             } ?: field
 
     override fun stateText(isVanished: Boolean) = if (isVanished) "<green>ON</green>" else "<red>OFF</red>"

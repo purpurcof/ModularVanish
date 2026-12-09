@@ -120,8 +120,12 @@ open class PaperVanishUser(
     }
 
     override fun hasPermission(permission: String): Boolean {
-        return if (hasPlugin("LuckPerms")) {
-            val luckPermsFeature = Features.getFeature<FeatureHookLuckPerms>()
+        val luckPermsFeature = if (hasPlugin("LuckPerms")) {
+            Features.getFeatureById("hook_luckperms") as? FeatureHookLuckPerms
+        } else {
+            null
+        }
+        return if (luckPermsFeature != null) {
             /*
             * I have to check if the player is op or not and luckperms feature is enabled so it doesn't disable all feature for op players
             * (bukkit permission check return true for all permissions if the player is op and the permission default is not false)
