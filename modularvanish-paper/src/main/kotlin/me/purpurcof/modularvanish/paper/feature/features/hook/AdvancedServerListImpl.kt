@@ -41,16 +41,14 @@ class AdvancedServerListImpl : PlaceholderProvider("modularvanish") {
 
     override fun parsePlaceholder(
         placeholder: String,
-        player: GenericPlayer?,
-        server: GenericServer?
+        player: GenericPlayer,
+        server: GenericServer
     ): String? {
         if (placeholder.equals("vanished", true)) {
-            if (player == null) return "false"
             return if (player.uuid.getCachedOrCreateVanishUser().isVanished) "true" else "false"
         }
 
         if (placeholder.equals("level", true)) {
-            if (player == null) return "0"
             return player.uuid.getCachedOrCreateVanishUser().vanishLevel.toString()
         }
 
@@ -59,11 +57,11 @@ class AdvancedServerListImpl : PlaceholderProvider("modularvanish") {
         }
 
         if (placeholder.equals("vanish_prefix", true)) {
-            return if (player?.uuid?.getCachedOrCreateVanishUser()?.isVanished == true) language.vanish.placeholderPrefix else ""
+            return if (player.uuid.getCachedOrCreateVanishUser().isVanished) language.vanish.placeholderPrefix else ""
         }
 
         if (placeholder.equals("vanish_suffix", true)) {
-            return if (player?.uuid?.getCachedOrCreateVanishUser()?.isVanished == true) language.vanish.placeholderSuffix else ""
+            return if (player.uuid.getCachedOrCreateVanishUser().isVanished) language.vanish.placeholderSuffix else ""
         }
 
         if (placeholder.startsWith("online_")) {

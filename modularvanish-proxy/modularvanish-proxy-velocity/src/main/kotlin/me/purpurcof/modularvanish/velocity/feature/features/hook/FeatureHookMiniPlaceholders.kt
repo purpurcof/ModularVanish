@@ -22,7 +22,7 @@ package me.purpurcof.modularvanish.velocity.feature.features.hook
 import com.velocitypowered.api.proxy.Player
 import io.github.miniplaceholders.api.Expansion
 import io.github.miniplaceholders.api.utils.Tags
-import ir.syrent.enhancedvelocity.utils.component
+import me.purpurcof.modularvanish.internal.velocity.utils.AdventureUtils.component
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient

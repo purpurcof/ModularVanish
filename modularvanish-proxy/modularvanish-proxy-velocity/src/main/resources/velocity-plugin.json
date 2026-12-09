@@ -9,10 +9,6 @@
   ],
   "dependencies": [
     {
-      "id": "enhancedvelocity",
-      "optional": true
-    },
-    {
       "id": "miniplaceholders",
       "optional": true
     },

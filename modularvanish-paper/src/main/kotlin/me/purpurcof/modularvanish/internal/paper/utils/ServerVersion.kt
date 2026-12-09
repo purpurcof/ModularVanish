@@ -23,25 +23,36 @@ import org.bukkit.Bukkit
 
 object ServerVersion {
 
-    private val versionParts: Pair<Int, Int> = run {
+    private val serverVersion: List<Int> = run {
         val raw = Bukkit.getBukkitVersion().substringBefore('-')
-        val parts = raw.split(".")
-        val minor = parts.getOrNull(1)?.toIntOrNull() ?: 0
-        val patch = parts.getOrNull(2)?.toIntOrNull() ?: 0
-        minor to patch
+        val parts = raw.split(".").map { part -> part.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+        val major = parts.firstOrNull() ?: 1
+        if (major >= 2) listOf(1) + parts.take(3) else listOf(0) + parts.drop(1).take(2)
+    }
+
+    private fun requestedVersion(version: Int, patchNumber: Int): List<Int> {
+        return if (version >= 2) listOf(1, version, patchNumber) else listOf(0, version, patchNumber)
+    }
+
+    private fun compare(first: List<Int>, second: List<Int>): Int {
+        for (index in 0 until maxOf(first.size, second.size)) {
+            val result = first.getOrElse(index) { 0 }.compareTo(second.getOrElse(index) { 0 })
+            if (result != 0) return result
+        }
+        return 0
     }
 
     /**
-     * @return The server's version without "1.", That would be an integer. Example return: 1.19 -> 19
+     * @return The server's minor version, or its major version on calendar-versioned servers. Example return: 1.19 -> 19, 26.3 -> 26
      */
     @JvmStatic
-    fun version() = versionParts.first
+    fun version() = serverVersion.getOrElse(1) { 0 }
 
     /**
-     * @return The server's patch number. Example return: 1.19.3 -> 3
+     * @return The third component of the server version. Example return: 1.19.3 -> 3, 26.3 -> 3
      */
     @JvmStatic
-    fun patchNumber() = versionParts.second
+    fun patchNumber() = serverVersion.getOrElse(2) { 0 }
 
     /**
      * Checks whether the server version is equal or greater than the given version.
@@ -49,7 +60,7 @@ object ServerVersion {
      * @return true if the version is equal or newer, otherwise false
      */
     @JvmStatic
-    fun supports(version: Int) = version() >= version
+    fun supports(version: Int) = compare(serverVersion, requestedVersion(version, 0)) >= 0
 
     /**
      * Checks whether the server version is equal to the given version and patch or newer.
@@ -59,10 +70,6 @@ object ServerVersion {
      */
     @JvmStatic
     fun isAtLeast(version: Int, patchNumber: Int): Boolean {
-        return if (version() == version) {
-            patchNumber() >= patchNumber
-        } else {
-            version() > version
-        }
+        return compare(serverVersion, requestedVersion(version, patchNumber)) >= 0
     }
 }

@@ -44,7 +44,6 @@ class VelocityPlatform : Platform(
         fun PolymorphicModuleBuilder<Feature>.registerProjectSubclasses() {
             /* Hooks */
             subclass(FeatureHookAdvancedServerList::class)
-            subclass(FeatureHookEnhancedVelocity::class)
             subclass(FeatureHookMiniPlaceholders::class)
             subclass(FeatureHookTAB::class)
             subclass(FeatureHookVelocitab::class)

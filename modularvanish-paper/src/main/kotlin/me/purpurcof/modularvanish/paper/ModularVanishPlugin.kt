@@ -58,7 +58,7 @@ class ModularVanishPlugin : JavaPlugin() {
         ModularVanishAPI.initialize(Settings.get().general.proxyMode)
 
         if (Settings.get().general.proxyMode && StorageConfig.get().method == DatabaseType.SQL && StorageConfig.get().sql.method == SQLConfig.SQLMethod.SQLITE) {
-            error("The `proxy-mode` is enabled, but the database method is set to SQLite, which might lead to unexpected results. If you're using proxies such as Velocity or BungeeCord, make sure to use a different database method, such as MySQL or Redis.")
+            error("The `proxy-mode` is enabled, but the database method is set to SQLite, which might lead to unexpected results. If you're using a proxy such as Velocity, make sure to use a different database method, such as MySQL or Redis.")
         }
 
         language

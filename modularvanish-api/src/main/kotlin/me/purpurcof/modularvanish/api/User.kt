@@ -28,6 +28,7 @@ import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import me.purpurcof.modularvanish.api.storage.PlatformTable
 import me.purpurcof.modularvanish.internal.core.utils.async
+import org.jetbrains.exposed.v1.core.java.javaUUID
 import java.lang.reflect.Type
 import java.util.*
 import java.util.concurrent.CompletableFuture
@@ -297,7 +298,7 @@ interface User {
      * @since 2.0.0
      */
     object Schema : PlatformTable("users") {
-        val uniqueId = uuid("unique_id").uniqueIndex()
+        val uniqueId = javaUUID("unique_id").uniqueIndex()
         val username = varchar("username", 16)
         val isOnline = bool("is_online").default(false)
         val serverId = varchar("server_id", 256)

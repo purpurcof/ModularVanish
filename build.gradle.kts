@@ -9,12 +9,12 @@ import java.net.URL
 plugins {
     java
     `maven-publish`
-    kotlin("jvm") version "2.2.21"
-    kotlin("plugin.serialization") version "2.2.21"
-    id("com.gradleup.shadow") version "9.3.1"
-    id("io.papermc.hangar-publish-plugin") version "0.1.2"
-    id("com.modrinth.minotaur") version "2.8.10"
-    id("net.kyori.indra.licenser.spotless") version "4.0.0" apply false
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
+    id("com.gradleup.shadow") version "9.6.1"
+    id("io.papermc.hangar-publish-plugin") version "0.1.4"
+    id("com.modrinth.minotaur") version "2.10.0"
+    id("net.kyori.indra.licenser.spotless") version "4.1.0" apply false
 }
 
 val slug = findProperty("slug") as String
@@ -199,6 +199,11 @@ allprojects {
         maven {
             name = "modrinth-repo"
             url = uri("https://api.modrinth.com/maven/")
+        }
+
+        maven {
+            name = "dynmap"
+            url = uri("https://repo.mikeprimm.com/")
         }
     }
 

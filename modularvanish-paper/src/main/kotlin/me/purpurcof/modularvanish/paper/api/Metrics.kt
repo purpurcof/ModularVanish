@@ -316,8 +316,8 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
                             logErrors
                         )
                     }
-                    .filter { obj: JsonObjectBuilder.JsonObject? -> Objects.nonNull(obj) }
                     .toList()
+                    .filterNotNull()
                     .toTypedArray()
             serviceJsonBuilder.appendField("id", serviceId)
             serviceJsonBuilder.appendField("customCharts", chartData)

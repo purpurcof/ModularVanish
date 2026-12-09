@@ -19,7 +19,7 @@
  */
 package me.purpurcof.modularvanish.api
 
-import org.jetbrains.exposed.sql.ReferenceOption
+import org.jetbrains.exposed.v1.core.ReferenceOption
 import me.purpurcof.modularvanish.api.storage.PlatformTable
 
 data class VanishOptions(

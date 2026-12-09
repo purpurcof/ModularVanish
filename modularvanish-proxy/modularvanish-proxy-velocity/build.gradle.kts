@@ -1,11 +1,10 @@
 plugins {
-    id("xyz.jpenilla.run-velocity") version "3.0.2"
+    id("xyz.jpenilla.run-velocity") version "3.1.0"
 }
 
 dependencies {
     compileOnly(libs.velocity.api)
     compileOnly(libs.velocitab)
-    compileOnly(libs.enhancedvelocity)
     compileOnly(libs.miniplaceholders.api)
     annotationProcessor(libs.velocity.api)
 
@@ -20,7 +19,7 @@ dependencies {
 tasks.withType(xyz.jpenilla.runtask.task.AbstractRun::class) {
     javaLauncher = javaToolchains.launcherFor {
         vendor = JvmVendorSpec.JETBRAINS
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
     jvmArgs("-XX:+AllowEnhancedClassRedefinition", "-Dnet.kyori.adventure.text.warnWhenLegacyFormattingDetected=false", "-Dvelocity.packet-decode-logging=true")
 }
@@ -28,16 +27,16 @@ tasks.withType(xyz.jpenilla.runtask.task.AbstractRun::class) {
 
 tasks {
     runVelocity {
-        velocityVersion("3.4.0-SNAPSHOT")
+        velocityVersion("3.5.1")
 
         javaLauncher =
             rootProject.javaToolchains.launcherFor {
                 vendor = JvmVendorSpec.JETBRAINS
-                languageVersion = JavaLanguageVersion.of(21)
+                languageVersion = JavaLanguageVersion.of(25)
             }
 
         downloadPlugins {
-            modrinth("miniplaceholders", "2.3.0")
+            modrinth("miniplaceholders", "3.2.0")
             modrinth("luckperms", "v5.5.17-velocity")
             modrinth("tab-was-taken", "on2YAQXR")
 //            modrinth("velocitab", "1.7.10-19b1474")

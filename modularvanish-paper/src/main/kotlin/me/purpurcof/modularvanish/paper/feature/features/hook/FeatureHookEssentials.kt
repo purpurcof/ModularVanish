@@ -80,7 +80,7 @@ private class EssentialsHookImpl(val feature: FeatureHookEssentials): Listener {
         val user = event.recipient.uuid?.cachedVanishUser() ?: return
         if (!feature.isActive(user)) return
         if (user.isVanished) {
-            event.sender.sendMessage(com.earth2me.essentials.I18n.tl("errorWithMessage", com.earth2me.essentials.I18n.tl("playerNotFound")))
+            event.sender.sendMessage(com.earth2me.essentials.I18n.tlLiteral("errorWithMessage", com.earth2me.essentials.I18n.tlLiteral("playerNotFound")))
             event.isCancelled = true
         }
     }

@@ -14,12 +14,10 @@ ModularVanish is compatible with the following platforms:
 
 * **Minecraft**
   * **Bukkit**
-    - Spigot
-    - Paper
-    - Folia
+    - Paper 1.21.11+
+    - Folia 1.21.11+
   * **Proxy**
-    * **Velocity**
-    * **Bungeecord**
+    * Velocity
 
 ### Key Features
 
