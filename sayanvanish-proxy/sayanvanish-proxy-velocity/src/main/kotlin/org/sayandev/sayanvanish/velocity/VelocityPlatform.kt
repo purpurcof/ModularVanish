@@ -30,13 +30,13 @@ import org.sayandev.sayanvanish.velocity.feature.features.FeatureUpdatePing
 import org.sayandev.sayanvanish.velocity.feature.features.hook.*
 import org.sayandev.sayanvanish.velocity.feature.features.prevent.FeaturePreventChat
 import org.sayandev.sayanvanish.velocity.feature.features.prevent.FeaturePreventTabComplete
-import org.sayandev.stickynote.velocity.StickyNote
+import org.sayandev.sayanvanish.internal.velocity.VelocityRuntime
 
 class VelocityPlatform : Platform(
     "bukkit",
     "sayanvanish",
     java.util.logging.Logger.getLogger("sayanvanish"),
-    StickyNote.dataDirectory.toFile(),
+    VelocityRuntime.dataDirectory.toFile(),
     "",
     VelocityPlatformAdapter,
     SerializersModule {

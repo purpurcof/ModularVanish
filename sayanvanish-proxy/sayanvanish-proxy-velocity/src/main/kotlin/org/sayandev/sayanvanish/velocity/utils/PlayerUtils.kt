@@ -23,7 +23,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import org.sayandev.sayanvanish.proxy.config.Settings
 import org.sayandev.sayanvanish.proxy.config.language
-import org.sayandev.stickynote.velocity.utils.AdventureUtils.component
+import org.sayandev.sayanvanish.internal.velocity.utils.AdventureUtils.component
 
 object PlayerUtils {
     fun CommandSource.sendComponent(content: String, vararg placeholders: TagResolver) {

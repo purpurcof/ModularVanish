@@ -26,8 +26,8 @@ import org.sayandev.sayanvanish.api.VanishUser
 import org.sayandev.sayanvanish.api.message.types.RedisMessagingService
 import org.sayandev.sayanvanish.api.message.types.WebSocketMessagingService
 import org.sayandev.sayanvanish.api.utils.Gson
-import org.sayandev.stickynote.core.coroutine.dispatcher.AsyncDispatcher
-import org.sayandev.stickynote.core.messaging.PayloadWrapper
+import org.sayandev.sayanvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
+import org.sayandev.sayanvanish.internal.core.messaging.PayloadWrapper
 
 class TypedMessagingService: MessagingService {
     override val dispatcher =

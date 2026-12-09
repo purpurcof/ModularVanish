@@ -22,7 +22,7 @@ import org.sayandev.sayanvanish.api.Platform
 import org.sayandev.sayanvanish.api.storage.redis.RedisConfig
 import org.sayandev.sayanvanish.api.storage.sql.SQLConfig
 import org.sayandev.sayanvanish.api.storage.websocket.WebSocketConfig
-import org.sayandev.stickynote.core.configuration.Config
+import org.sayandev.sayanvanish.internal.core.configuration.Config
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import com.charleskorn.kaml.YamlComment

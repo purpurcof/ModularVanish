@@ -20,7 +20,7 @@ package org.sayandev.sayanvanish.paper.command.argument
 
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
-import org.sayandev.stickynote.command.paper.suggest
+import org.sayandev.sayanvanish.internal.paper.command.suggest
 
 class StateArgumentParser(
     private val invalidStateMessage: () -> String,

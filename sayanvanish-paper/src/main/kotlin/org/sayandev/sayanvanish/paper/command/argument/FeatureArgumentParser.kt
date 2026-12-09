@@ -28,7 +28,7 @@ import kotlinx.serialization.KSerializer
 import org.sayandev.sayanvanish.api.feature.Configurable
 import org.sayandev.sayanvanish.api.feature.Feature
 import org.sayandev.sayanvanish.api.feature.Features
-import org.sayandev.stickynote.command.paper.suggestTooltip
+import org.sayandev.sayanvanish.internal.paper.command.suggestTooltip
 import java.util.concurrent.ConcurrentHashMap
 
 class FeatureArgumentParser(

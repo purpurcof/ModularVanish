@@ -2,7 +2,6 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import com.diffplug.gradle.spotless.SpotlessExtension
 import io.papermc.hangarpublishplugin.model.Platforms
 import net.kyori.indra.licenser.spotless.IndraSpotlessLicenserExtension
-import org.sayandev.plugin.StickyNotePackagingMode
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -10,10 +9,12 @@ import java.net.URL
 plugins {
     java
     `maven-publish`
+    kotlin("jvm") version "2.2.21"
+    kotlin("plugin.serialization") version "2.2.21"
+    id("com.gradleup.shadow") version "9.3.1"
     id("io.papermc.hangar-publish-plugin") version "0.1.2"
     id("com.modrinth.minotaur") version "2.8.10"
     id("net.kyori.indra.licenser.spotless") version "4.0.0" apply false
-    id("org.sayandev.stickynote.project")
 }
 
 val slug = findProperty("slug") as String
@@ -97,7 +98,6 @@ allprojects {
     plugins.apply("maven-publish")
     plugins.apply("com.gradleup.shadow")
     plugins.apply("java-library")
-    plugins.apply("org.sayandev.stickynote.project")
     plugins.apply("com.modrinth.minotaur")
     if (path.startsWith(":sayanvanish")) {
         plugins.apply("net.kyori.indra.licenser.spotless")
@@ -111,15 +111,15 @@ allprojects {
         extensions.configure<SpotlessExtension>("spotless") {
             java {
                 target("src/**/*.java")
-                targetExclude("**/generated/**", "**/build/**", "**/docs/**", "**/StickyNote/**")
+                targetExclude("**/generated/**", "**/build/**", "**/docs/**")
             }
             kotlin {
                 target("src/**/*.kt")
-                targetExclude("**/generated/**", "**/build/**", "**/docs/**", "**/StickyNote/**")
+                targetExclude("**/generated/**", "**/build/**", "**/docs/**")
             }
             groovy {
                 target("src/**/*.groovy")
-                targetExclude("**/generated/**", "**/build/**", "**/docs/**", "**/StickyNote/**")
+                targetExclude("**/generated/**", "**/build/**", "**/docs/**")
             }
         }
 
@@ -128,12 +128,6 @@ allprojects {
                 dependsOn("spotlessApply")
             }
         }
-    }
-
-    stickynote {
-        packagingMode(StickyNotePackagingMode.FAT)
-        useSubmodule(true)
-//        relocate(!gradle.startParameter.taskNames.any { it.startsWith("runServer") || it.startsWith("runVelocity") })
     }
 
     repositories {
@@ -158,6 +152,11 @@ allprojects {
         maven {
             name = "jitpack"
             url = uri("https://jitpack.io")
+        }
+
+        maven {
+            name = "codemc"
+            url = uri("https://repo.codemc.org/repository/maven-public/")
         }
 
         maven {
@@ -238,10 +237,18 @@ subprojects {
     java {
         withSourcesJar()
 
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
         disableAutoTargetJvm()
     }
 
     tasks {
+        withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+            compilerOptions {
+                jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+            }
+        }
+
         jar {
             archiveClassifier.set("unshaded")
         }
@@ -255,6 +262,43 @@ subprojects {
             archiveClassifier.set(null as String?)
             destinationDirectory.set(file(rootProject.projectDir.path + "/bin"))
             from("LICENSE")
+
+            mergeServiceFiles()
+
+            // Do not ship signatures from shaded dependencies.
+            exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
+            // Multi-release jars: keep versioned classes, drop the module descriptors.
+            exclude("module-info.class", "META-INF/versions/**/module-info.class")
+
+            // Never relocate Kotlin or kotlinx; they are shared with the platform/runtime.
+            // Adventure is compileOnly and therefore never present in the shaded output.
+            // JDBC drivers are intentionally not relocated: they are loaded by their
+            // original class names from SQLDatabase and rely on bundled native resources.
+            relocate("com.google.gson", "org.sayandev.sayanvanish.libs.gson")
+            relocate("com.google.protobuf", "org.sayandev.sayanvanish.libs.protobuf")
+            relocate("com.google.errorprone", "org.sayandev.sayanvanish.libs.errorprone")
+            relocate("redis.clients", "org.sayandev.sayanvanish.libs.jedis")
+            relocate("org.apache.commons.pool2", "org.sayandev.sayanvanish.libs.pool2")
+            relocate("org.apache.commons.logging", "org.sayandev.sayanvanish.libs.commonslogging")
+            relocate("org.json", "org.sayandev.sayanvanish.libs.json")
+            relocate("dev.jorel.commandapi", "org.sayandev.sayanvanish.libs.commandapi")
+            relocate("org.jetbrains.exposed", "org.sayandev.sayanvanish.libs.exposed")
+            relocate("org.spongepowered", "org.sayandev.sayanvanish.libs.configurate")
+            relocate("io.leangen.geantyref", "org.sayandev.sayanvanish.libs.geantyref")
+            relocate("org.reflections", "org.sayandev.sayanvanish.libs.reflections")
+            relocate("javassist", "org.sayandev.sayanvanish.libs.javassist")
+            relocate("com.charleskorn.kaml", "org.sayandev.sayanvanish.libs.kaml")
+            relocate("it.krzeminski", "org.sayandev.sayanvanish.libs.snakeyaml")
+            relocate("okio", "org.sayandev.sayanvanish.libs.okio")
+            relocate("net.thauvin", "org.sayandev.sayanvanish.libs.urlencoder")
+            relocate("org.java_websocket", "org.sayandev.sayanvanish.libs.websocket")
+            relocate("com.cryptomorin.xseries", "org.sayandev.sayanvanish.libs.xseries")
+            relocate("com.github.benmanes.caffeine", "org.sayandev.sayanvanish.libs.caffeine")
+            relocate("org.checkerframework", "org.sayandev.sayanvanish.libs.checkerframework")
+            relocate("org.slf4j", "org.sayandev.sayanvanish.libs.slf4j")
+            relocate("com.github.shynixn.mccoroutine", "org.sayandev.sayanvanish.libs.mccoroutine")
+            relocate("waffle", "org.sayandev.sayanvanish.libs.waffle")
+            relocate("com.sun.jna", "org.sayandev.sayanvanish.libs.jna")
         }
     }
 

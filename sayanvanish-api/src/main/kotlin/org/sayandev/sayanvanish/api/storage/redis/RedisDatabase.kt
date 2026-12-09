@@ -26,7 +26,7 @@ import org.sayandev.sayanvanish.api.VanishUser
 import org.sayandev.sayanvanish.api.storage.Database
 import org.sayandev.sayanvanish.api.storage.StorageConfig
 import org.sayandev.sayanvanish.api.utils.Gson
-import org.sayandev.stickynote.core.coroutine.dispatcher.AsyncDispatcher
+import org.sayandev.sayanvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
 import redis.clients.jedis.Jedis
 import redis.clients.jedis.JedisPool
 import java.util.*

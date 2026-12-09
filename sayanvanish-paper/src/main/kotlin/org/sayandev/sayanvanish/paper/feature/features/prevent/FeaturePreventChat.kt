@@ -34,8 +34,8 @@ import org.sayandev.sayanvanish.api.feature.category.FeatureCategories
 import org.sayandev.sayanvanish.paper.api.SayanVanishPaperAPI.Companion.cachedVanishUser
 import org.sayandev.sayanvanish.paper.config.language
 import org.sayandev.sayanvanish.paper.feature.ListenedFeature
-import org.sayandev.stickynote.paper.StickyNote
-import org.sayandev.stickynote.paper.plugin
+import org.sayandev.sayanvanish.internal.paper.PaperRuntime
+import org.sayandev.sayanvanish.internal.paper.plugin
 
 @RegisteredFeature
 @Serializable
@@ -77,7 +77,7 @@ class FeaturePreventChat(
     }
 
     override fun disable(reload: Boolean) {
-        StickyNote.unregisterListener(this)
+        PaperRuntime.unregisterListener(this)
         super.disable(reload)
     }
 

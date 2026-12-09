@@ -26,7 +26,7 @@ import kotlinx.coroutines.future.asCompletableFuture
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import org.sayandev.sayanvanish.api.storage.PlatformTable
-import org.sayandev.stickynote.core.utils.async
+import org.sayandev.sayanvanish.internal.core.utils.async
 import java.lang.reflect.Type
 import java.util.*
 import java.util.concurrent.CompletableFuture

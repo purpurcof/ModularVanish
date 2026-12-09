@@ -27,7 +27,7 @@ import kotlinx.serialization.Transient
 import org.sayandev.sayanvanish.api.Platform
 import org.sayandev.sayanvanish.api.User
 import org.sayandev.sayanvanish.api.feature.category.FeatureCategories
-import org.sayandev.stickynote.core.configuration.Config
+import org.sayandev.sayanvanish.internal.core.configuration.Config
 import java.io.File
 
 @Serializable

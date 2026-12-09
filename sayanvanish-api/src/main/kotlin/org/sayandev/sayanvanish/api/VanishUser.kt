@@ -26,8 +26,8 @@ import kotlinx.coroutines.future.asCompletableFuture
 import kotlinx.coroutines.runBlocking
 import org.sayandev.sayanvanish.api.User.Companion.user
 import org.sayandev.sayanvanish.api.storage.PlatformTable
-import org.sayandev.stickynote.core.utils.async
-import org.sayandev.stickynote.core.utils.launch
+import org.sayandev.sayanvanish.internal.core.utils.async
+import org.sayandev.sayanvanish.internal.core.utils.launch
 import java.lang.reflect.Type
 import java.util.*
 import java.util.concurrent.CompletableFuture

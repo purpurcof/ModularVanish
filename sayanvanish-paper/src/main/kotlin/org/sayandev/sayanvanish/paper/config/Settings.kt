@@ -20,8 +20,8 @@ package org.sayandev.sayanvanish.paper.config
 
 import com.charleskorn.kaml.YamlComment
 import org.sayandev.sayanvanish.api.Platform
-import org.sayandev.stickynote.paper.pluginDirectory
-import org.sayandev.stickynote.core.configuration.Config
+import org.sayandev.sayanvanish.internal.paper.pluginDirectory
+import org.sayandev.sayanvanish.internal.core.configuration.Config
 import kotlinx.serialization.Serializable
 import java.io.File
 import java.util.*

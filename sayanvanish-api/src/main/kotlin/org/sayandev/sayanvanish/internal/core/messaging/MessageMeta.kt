@@ -16,15 +16,23 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package org.sayandev.sayanvanish.paper
+package org.sayandev.sayanvanish.internal.core.messaging
 
-import io.papermc.paper.plugin.loader.PluginClasspathBuilder
-import io.papermc.paper.plugin.loader.PluginLoader
-import org.sayandev.stickynote.loader.paper.StickyNotePaperLoader
+import kotlin.reflect.KClass
 
-class SayanVanishLoader : PluginLoader {
-    override fun classloader(classpathBuilder: PluginClasspathBuilder) {
-        StickyNotePaperLoader(this, classpathBuilder)
-            .load()
+data class MessageMeta<P : Any, S : Any>(
+    val namespace: String,
+    val name: String,
+    val payloadType: KClass<P>,
+    val resultType: KClass<S>,
+) {
+    fun id(): String {
+        return "$namespace:$name"
+    }
+
+    companion object {
+        inline fun <reified P : Any, reified S : Any> create(namespace: String, name: String): MessageMeta<P, S> {
+            return MessageMeta(namespace, name, P::class, S::class)
+        }
     }
 }

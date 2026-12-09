@@ -7,18 +7,6 @@ plugins {
     id("de.eldoria.plugin-yml.paper") version "0.8.0"
 }
 
-stickynote {
-    registerModule(core {
-        configuration {
-            kotlinx
-        }
-    })
-    registerModule(paper {
-        nms
-        command
-    })
-}
-
 dependencies {
     compileOnly(libs.paper.api)
     compileOnly(libs.folia.api)
@@ -34,6 +22,16 @@ dependencies {
 //    compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
 //    paperweight.paperDevBundle("1.21.1-R0.1-SNAPSHOT")
     implementation(project(":sayanvanish-api"))
+    implementation(libs.kaml)
+    implementation(libs.gson)
+    implementation(libs.kotlinx.coroutines)
+    implementation(libs.kotlin.reflect)
+    implementation(libs.xseries)
+    implementation(libs.commandapi.paper.shade)
+    implementation(libs.mccoroutines.bukkit.api)
+    implementation(libs.mccoroutines.bukkit.core)
+    implementation(libs.mccoroutines.folia.api)
+    implementation(libs.mccoroutines.folia.core)
 }
 
 tasks.withType(xyz.jpenilla.runtask.task.AbstractRun::class) {
@@ -101,7 +99,6 @@ paper {
     author = findProperty("author")!! as String
     defaultPermission = BukkitPluginDescription.Permission.Default.FALSE
 
-    loader = "${rootProject.group}.${findProperty("slug")!! as String}.paper.${rootProject.name}Loader"
     main = "${rootProject.group}.${findProperty("slug")!! as String}.paper.${rootProject.name}Plugin"
 
     foliaSupported = true

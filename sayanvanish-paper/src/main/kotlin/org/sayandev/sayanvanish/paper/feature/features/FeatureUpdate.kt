@@ -35,7 +35,7 @@ import org.sayandev.sayanvanish.paper.config.Settings
 import org.sayandev.sayanvanish.paper.feature.ListenedFeature
 import org.sayandev.sayanvanish.paper.utils.PlayerUtils.sendPrefixComponent
 import org.sayandev.sayanvanish.paper.utils.PlayerUtils.sendRawComponent
-import org.sayandev.stickynote.paper.*
+import org.sayandev.sayanvanish.internal.paper.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import com.charleskorn.kaml.YamlComment
@@ -174,7 +174,7 @@ data class FeatureUpdate(
         }
 
         val updateDirectory = File(plugin.dataFolder.parentFile, "update")
-        val updatedFile = if (StickyNote.isPaper) {
+        val updatedFile = if (PaperRuntime.isPaper) {
             if (!updateDirectory.exists()) { updateDirectory.mkdirs() }
             File(updateDirectory, SayanVanishPlugin.getInstance().pluginFile().name)
         } else SayanVanishPlugin.getInstance().pluginFile()

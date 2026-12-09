@@ -23,8 +23,8 @@ import org.sayandev.sayanvanish.api.Permissions
 import org.sayandev.sayanvanish.api.User
 import org.sayandev.sayanvanish.velocity.VelocityPlatformAdapter
 import org.sayandev.sayanvanish.velocity.utils.PlayerUtils.sendPrefixComponent
-import org.sayandev.stickynote.velocity.StickyNote
-import org.sayandev.stickynote.velocity.utils.AdventureUtils.component
+import org.sayandev.sayanvanish.internal.velocity.VelocityRuntime
+import org.sayandev.sayanvanish.internal.velocity.utils.AdventureUtils.component
 import java.util.*
 
 open class VelocityUser(
@@ -33,7 +33,7 @@ open class VelocityUser(
     override var isOnline: Boolean,
     override var serverId: String
 ) : User {
-    fun player() = StickyNote.getPlayer(uniqueId)
+    fun player() = VelocityRuntime.getPlayer(uniqueId)
 
     override fun sendMessage(content: String, vararg placeholders: TagResolver) {
         player()?.sendMessage(content.component(*placeholders))

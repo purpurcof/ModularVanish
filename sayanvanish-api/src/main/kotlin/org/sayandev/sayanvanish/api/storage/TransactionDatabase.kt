@@ -24,7 +24,7 @@ import org.sayandev.sayanvanish.api.User
 import org.sayandev.sayanvanish.api.VanishUser
 import org.sayandev.sayanvanish.api.storage.redis.RedisDatabase
 import org.sayandev.sayanvanish.api.storage.sql.SQLDatabase
-import org.sayandev.stickynote.core.coroutine.dispatcher.AsyncDispatcher
+import org.sayandev.sayanvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
 import java.util.*
 
 class TransactionDatabase: Database {
@@ -155,7 +155,7 @@ class TransactionDatabase: Database {
         return CompletableDeferred<Boolean>().apply {
             databaseTypes.values.map { database ->
                 async {
-                    database.purgeAllTables()
+                    database.purgeAllTables().await()
                 }
             }.awaitAll()
             complete(true)
@@ -166,7 +166,7 @@ class TransactionDatabase: Database {
         return CompletableDeferred<Boolean>().apply {
             databaseTypes.values.map { database ->
                 async {
-                    database.purgeUsers()
+                    database.purgeUsers().await()
                 }
             }.awaitAll()
             complete(true)
@@ -177,7 +177,7 @@ class TransactionDatabase: Database {
         return CompletableDeferred<Boolean>().apply {
             databaseTypes.values.map { database ->
                 async {
-                    database.purgeUsers(serverId)
+                    database.purgeUsers(serverId).await()
                 }
             }.awaitAll()
             complete(true)

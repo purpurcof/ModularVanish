@@ -27,7 +27,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import org.sayandev.sayanvanish.api.feature.Configurable
 import org.sayandev.sayanvanish.api.feature.Feature
-import org.sayandev.stickynote.command.paper.suggestTooltip
+import org.sayandev.sayanvanish.internal.paper.command.suggestTooltip
 import java.lang.reflect.Field
 import java.util.concurrent.ConcurrentHashMap
 

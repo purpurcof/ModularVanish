@@ -37,8 +37,8 @@ import org.sayandev.sayanvanish.velocity.api.VelocityVanishUser.Companion.veloci
 import org.sayandev.sayanvanish.velocity.event.VelocityUserUnVanishEvent
 import org.sayandev.sayanvanish.velocity.event.VelocityUserVanishEvent
 import org.sayandev.sayanvanish.velocity.feature.HookFeature
-import org.sayandev.stickynote.velocity.StickyNote
-import org.sayandev.stickynote.velocity.registerListener
+import org.sayandev.sayanvanish.internal.velocity.VelocityRuntime
+import org.sayandev.sayanvanish.internal.velocity.registerListener
 import java.util.concurrent.TimeUnit
 
 @RegisteredFeature
@@ -72,8 +72,8 @@ private class VelocitabImpl(val feature: FeatureHookVelocitab) : VanishIntegrati
     }
 
     override fun canSee(name: String, otherName: String): Boolean {
-        val player = StickyNote.getPlayer(name) ?: return true
-        val otherPlayer = StickyNote.getPlayer(otherName) ?: return true
+        val player = VelocityRuntime.getPlayer(name) ?: return true
+        val otherPlayer = VelocityRuntime.getPlayer(otherName) ?: return true
         val user = player.getCachedOrCreateVanishUser()
         val otherUser = otherPlayer.getCachedOrCreateVanishUser()
         return if (user.isVanished && otherUser.isVanished && user.vanishLevel >= otherUser.vanishLevel) true
@@ -82,7 +82,7 @@ private class VelocitabImpl(val feature: FeatureHookVelocitab) : VanishIntegrati
     }
 
     override fun isVanished(name: String): Boolean {
-        return StickyNote.getPlayer(name)?.let { VanishAPI.get().getCacheService().getVanishUsers().values.find { it.username == name } }?.isVanished == true
+        return VelocityRuntime.getPlayer(name)?.let { VanishAPI.get().getCacheService().getVanishUsers().values.find { it.username == name } }?.isVanished == true
     }
 
     @Subscribe
@@ -100,7 +100,7 @@ private class VelocitabImpl(val feature: FeatureHookVelocitab) : VanishIntegrati
     @Subscribe
     private fun onServerPostConnect(event: ServerPostConnectEvent) {
         val player = event.player ?: return
-        StickyNote.run({
+        VelocityRuntime.run({
             for (vanishedUser in VanishAPI.get().getCacheService().getVanishUsers().values.map { it.velocityAdapt() }) {
                 val vanishedPlayer = vanishedUser.player() ?: continue
                 vanish(vanishedPlayer)
@@ -118,7 +118,7 @@ private class VelocitabImpl(val feature: FeatureHookVelocitab) : VanishIntegrati
     @Subscribe
     private fun onServerConnected(event: ServerConnectedEvent) {
         val player = event.player ?: return
-        StickyNote.run({
+        VelocityRuntime.run({
             for (vanishedUser in VanishAPI.get().getCacheService().getVanishUsers().values.map { it.velocityAdapt() }) {
                 val vanishedPlayer = vanishedUser.player() ?: continue
                 vanish(vanishedPlayer)
@@ -136,7 +136,7 @@ private class VelocitabImpl(val feature: FeatureHookVelocitab) : VanishIntegrati
     @Subscribe
     private fun onPostLogin(event: PostLoginEvent) {
         val player = event.player ?: return
-        StickyNote.run({
+        VelocityRuntime.run({
             for (vanishedUser in VanishAPI.get().getCacheService().getVanishUsers().values.map { it.velocityAdapt() }) {
                 val vanishedPlayer = vanishedUser.player() ?: continue
                 vanish(vanishedPlayer)

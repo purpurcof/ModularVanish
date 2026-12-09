@@ -19,7 +19,7 @@
 package org.sayandev.sayanvanish.proxy.config
 
 import org.sayandev.sayanvanish.api.Platform
-import org.sayandev.stickynote.core.configuration.Config
+import org.sayandev.sayanvanish.internal.core.configuration.Config
 import kotlinx.serialization.Serializable
 import java.io.File
 

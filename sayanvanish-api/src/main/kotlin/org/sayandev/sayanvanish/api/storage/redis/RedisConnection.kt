@@ -20,7 +20,7 @@ package org.sayandev.sayanvanish.api.storage.redis
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
-import org.sayandev.stickynote.core.coroutine.dispatcher.AsyncDispatcher
+import org.sayandev.sayanvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
 import redis.clients.jedis.DefaultJedisClientConfig
 import redis.clients.jedis.HostAndPort
 import redis.clients.jedis.JedisPool

@@ -57,8 +57,8 @@ import org.sayandev.sayanvanish.paper.feature.features.prevent.FeaturePreventScu
 import org.sayandev.sayanvanish.paper.feature.features.prevent.FeaturePreventServerPing
 import org.sayandev.sayanvanish.paper.feature.features.prevent.FeaturePreventSpawnerSpawn
 import org.sayandev.sayanvanish.paper.feature.features.prevent.FeaturePreventTabComplete
-import org.sayandev.stickynote.paper.plugin
-import org.sayandev.stickynote.paper.pluginDirectory
+import org.sayandev.sayanvanish.internal.paper.plugin
+import org.sayandev.sayanvanish.internal.paper.pluginDirectory
 
 class PaperPlatform : Platform(
     "bukkit",

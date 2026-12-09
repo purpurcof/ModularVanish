@@ -28,8 +28,8 @@ import org.sayandev.sayanvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
 import org.sayandev.sayanvanish.paper.api.SayanVanishPaperAPI.Companion.getCachedOrCreateUser
 import org.sayandev.sayanvanish.paper.api.SayanVanishPaperAPI.Companion.getOrAddUser
 import org.sayandev.sayanvanish.paper.config.Settings
-import org.sayandev.stickynote.paper.launch
-import org.sayandev.stickynote.paper.registerListener
+import org.sayandev.sayanvanish.internal.paper.launch
+import org.sayandev.sayanvanish.internal.paper.registerListener
 
 object VanishManager : Listener {
 

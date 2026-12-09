@@ -22,7 +22,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.modules.EmptySerializersModule
 import kotlinx.serialization.modules.SerializersModule
 import org.sayandev.sayanvanish.api.feature.RegisteredFeatureHandler
-import org.sayandev.stickynote.core.configuration.Config
+import org.sayandev.sayanvanish.internal.core.configuration.Config
 import java.io.File
 import java.util.logging.Logger
 

@@ -32,11 +32,9 @@ import org.sayandev.sayanvanish.paper.api.SayanVanishPaperAPI.Companion.getCache
 import org.sayandev.sayanvanish.paper.api.event.PaperUserUnVanishEvent
 import org.sayandev.sayanvanish.paper.api.event.PaperUserVanishEvent
 import org.sayandev.sayanvanish.paper.feature.ListenedFeature
-import org.sayandev.stickynote.paper.*
-import org.sayandev.stickynote.paper.nms.NMSUtils
-import org.sayandev.stickynote.paper.nms.NMSUtils.sendPacket
-import org.sayandev.stickynote.paper.nms.PacketUtils
-import org.sayandev.stickynote.paper.utils.ServerVersion
+import org.sayandev.sayanvanish.internal.paper.*
+import org.sayandev.sayanvanish.internal.paper.nms.PaperPackets
+import org.sayandev.sayanvanish.internal.paper.utils.ServerVersion
 import kotlinx.serialization.Serializable
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
@@ -75,11 +73,10 @@ class FeatureLevel(
                 if (!viewer.canSee(user)) {
                     user.player()?.let { player ->
                         hidePlayer(onlinePlayer, player)
-                        onlinePlayer.sendPacket(PacketUtils.getRemoveEntitiesPacket(player.entityId))
                     }
                 } else {
                     if (seeAsSpectator) {
-                        user.player()?.let { player -> onlinePlayer.sendPacket(PacketUtils.getUpdateGameModePacket(NMSUtils.getServerPlayer(player), GameMode.SPECTATOR)) }
+                        user.player()?.let { player -> PaperPackets.sendGameModeUpdate(onlinePlayer, player, GameMode.SPECTATOR) }
                     }
                 }
             }
@@ -94,7 +91,7 @@ class FeatureLevel(
             for (onlinePlayer in onlinePlayers.filter { it.uniqueId != user.uniqueId }) {
                 val viewer = onlinePlayer.getCachedOrCreateVanishUser()
                 if (viewer.canSee(user)) {
-                    user.player()?.let { player -> onlinePlayer.sendPacket(PacketUtils.getUpdateGameModePacket(NMSUtils.getServerPlayer(player), player.gameMode)) }
+                    user.player()?.let { player -> PaperPackets.sendGameModeUpdate(onlinePlayer, player, player.gameMode) }
                 }
             }
         }, 1)
@@ -110,11 +107,10 @@ class FeatureLevel(
             val viewer = onlinePlayer.getCachedOrCreateVanishUser()
             if (viewer.canSee(user)) {
                 runSync({
-                    onlinePlayer.sendPacket(PacketUtils.getUpdateGameModePacket(NMSUtils.getServerPlayer(player), GameMode.SPECTATOR))
+                    PaperPackets.sendGameModeUpdate(onlinePlayer, player, GameMode.SPECTATOR)
                 }, 5)
             } else {
                 hidePlayer(onlinePlayer, player)
-                onlinePlayer.sendPacket(PacketUtils.getRemoveEntitiesPacket(player.entityId))
             }
         }
     }
@@ -129,7 +125,7 @@ class FeatureLevel(
             for (user in VanishAPI.get().getCacheService().getVanishUsers().getVanished().filter { it.bukkitAdapt().player() != null && it.uniqueId != player.uniqueId }) {
                 val vanishedPlayer = user.bukkitAdapt().player() ?: continue
                 if (viewer.canSee(user)) {
-                    player.sendPacket(PacketUtils.getUpdateGameModePacket(NMSUtils.getServerPlayer(vanishedPlayer), GameMode.SPECTATOR))
+                    PaperPackets.sendGameModeUpdate(player, vanishedPlayer, GameMode.SPECTATOR)
                 }
             }
         }, 1)
@@ -146,7 +142,6 @@ class FeatureLevel(
                 val vanishedPlayer = user.bukkitAdapt().player() ?: continue
                 if (!viewer.canSee(user)) {
                     hidePlayer(player, vanishedPlayer)
-                    player.sendPacket(PacketUtils.getRemoveEntitiesPacket(vanishedPlayer.entityId))
                 }
             }
         }, 1)

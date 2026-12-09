@@ -27,7 +27,7 @@ import org.sayandev.sayanvanish.api.VanishUser
 import org.sayandev.sayanvanish.api.feature.Features
 import org.sayandev.sayanvanish.velocity.VelocityPlatformAdapter
 import org.sayandev.sayanvanish.velocity.feature.features.hook.FeatureHookLuckPerms
-import org.sayandev.stickynote.velocity.StickyNote
+import org.sayandev.sayanvanish.internal.velocity.VelocityRuntime
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
 
@@ -58,7 +58,7 @@ open class VelocityVanishUser(
 
     override fun stateText(isVanished: Boolean) = if (isVanished) "<green>ON</green>" else "<red>OFF</red>"
 
-    fun player(): Player? = StickyNote.getPlayer(uniqueId)
+    fun player(): Player? = VelocityRuntime.getPlayer(uniqueId)
 
     override fun disappear(options: VanishOptions) {
         // TODO: create event. and make sure to apply the options from the event

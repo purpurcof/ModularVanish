@@ -21,7 +21,7 @@ package org.sayandev.sayanvanish.api.message
 import org.sayandev.sayanvanish.api.Platform
 import org.sayandev.sayanvanish.api.storage.redis.RedisConfig
 import org.sayandev.sayanvanish.api.storage.websocket.WebSocketConfig
-import org.sayandev.stickynote.core.configuration.Config
+import org.sayandev.sayanvanish.internal.core.configuration.Config
 import kotlinx.serialization.Serializable
 import com.charleskorn.kaml.YamlComment
 import org.sayandev.sayanvanish.api.feature.Feature.Companion.directory

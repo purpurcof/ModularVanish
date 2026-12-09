@@ -25,7 +25,7 @@ import org.sayandev.sayanvanish.api.feature.RegisteredFeature
 import org.sayandev.sayanvanish.velocity.api.SayanVanishVelocityAPI
 import org.sayandev.sayanvanish.velocity.api.VelocityVanishUser
 import org.sayandev.sayanvanish.velocity.feature.HookFeature
-import org.sayandev.stickynote.velocity.plugin
+import org.sayandev.sayanvanish.internal.velocity.plugin
 import kotlinx.serialization.Serializable
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName

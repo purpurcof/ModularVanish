@@ -31,17 +31,16 @@ import org.sayandev.sayanvanish.paper.api.Metrics
 import org.sayandev.sayanvanish.paper.command.SayanVanishCommand
 import org.sayandev.sayanvanish.paper.config.Settings
 import org.sayandev.sayanvanish.paper.config.language
-import org.sayandev.stickynote.command.paper.CommandApiLifecycle
-import org.sayandev.stickynote.paper.StickyNote
-import org.sayandev.stickynote.paper.WrappedStickyNotePlugin
-import org.sayandev.stickynote.paper.error
+import org.sayandev.sayanvanish.internal.paper.command.CommandApiLifecycle
+import org.sayandev.sayanvanish.internal.paper.PaperRuntime
+import org.sayandev.sayanvanish.internal.paper.error
 import java.io.File
 import java.util.logging.Level
 
 class SayanVanishPlugin : JavaPlugin() {
 
     override fun onLoad() {
-        WrappedStickyNotePlugin(this)
+        PaperRuntime.init(this)
         CommandApiLifecycle.load(this)
     }
 
@@ -92,7 +91,7 @@ class SayanVanishPlugin : JavaPlugin() {
             }
         }
         CommandApiLifecycle.disable()
-        StickyNote.shutdown()
+        PaperRuntime.shutdown()
     }
 
     fun pluginFile(): File {

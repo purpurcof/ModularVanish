@@ -20,7 +20,7 @@ package org.sayandev.sayanvanish.paper.command.argument
 
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.GreedyStringArgument
-import org.sayandev.stickynote.command.paper.suggest
+import org.sayandev.sayanvanish.internal.paper.command.suggest
 
 class FeatureValueArgumentParser(
     private val invalidOptionMessage: () -> String,

@@ -24,7 +24,7 @@ import org.sayandev.sayanvanish.api.Platform
 import org.sayandev.sayanvanish.api.User
 import org.sayandev.sayanvanish.api.VanishAPI
 import org.sayandev.sayanvanish.api.VanishUser
-import org.sayandev.stickynote.velocity.StickyNote
+import org.sayandev.sayanvanish.internal.velocity.VelocityRuntime
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
 

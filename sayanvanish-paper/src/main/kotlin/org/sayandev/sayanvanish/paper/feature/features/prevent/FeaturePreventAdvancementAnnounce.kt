@@ -25,8 +25,8 @@ import org.sayandev.sayanvanish.api.feature.RegisteredFeature
 import org.sayandev.sayanvanish.api.feature.category.FeatureCategories
 import org.sayandev.sayanvanish.paper.api.SayanVanishPaperAPI.Companion.cachedVanishUser
 import org.sayandev.sayanvanish.paper.feature.ListenedFeature
-import org.sayandev.stickynote.paper.StickyNote
-import org.sayandev.stickynote.paper.utils.ServerVersion
+import org.sayandev.sayanvanish.internal.paper.PaperRuntime
+import org.sayandev.sayanvanish.internal.paper.utils.ServerVersion
 import kotlinx.serialization.Serializable
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
@@ -47,7 +47,7 @@ class FeaturePreventAdvancementAnnounce(
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     @Transient
-    override var condition: Boolean = StickyNote.isPaper && ServerVersion.supports(13)
+    override var condition: Boolean = PaperRuntime.isPaper && ServerVersion.supports(13)
 
     @EventHandler
     private fun onAdvancementDone(event: PlayerAdvancementDoneEvent) {

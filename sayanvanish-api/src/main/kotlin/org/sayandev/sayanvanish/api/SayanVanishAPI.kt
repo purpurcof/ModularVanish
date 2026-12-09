@@ -35,7 +35,7 @@ import org.sayandev.sayanvanish.api.message.TypedMessagingService
 import org.sayandev.sayanvanish.api.storage.Database
 import org.sayandev.sayanvanish.api.storage.StorageConfig
 import org.sayandev.sayanvanish.api.storage.TransactionDatabase
-import org.sayandev.stickynote.core.utils.async
+import org.sayandev.sayanvanish.internal.core.utils.async
 import java.util.*
 import java.util.concurrent.CompletableFuture
 

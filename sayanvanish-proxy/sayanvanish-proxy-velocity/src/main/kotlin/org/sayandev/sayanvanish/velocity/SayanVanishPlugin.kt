@@ -32,10 +32,10 @@ import org.sayandev.sayanvanish.proxy.config.Settings
 import org.sayandev.sayanvanish.proxy.config.language
 import org.sayandev.sayanvanish.velocity.api.SayanVanishVelocityAPI
 import org.sayandev.sayanvanish.velocity.command.SayanVanishProxyCommandVelocity
-import org.sayandev.stickynote.command.velocity.CommandApiLifecycle
-import org.sayandev.stickynote.velocity.StickyNoteBootstrap
-import org.sayandev.stickynote.velocity.launch
-import org.sayandev.stickynote.velocity.registerListener
+import org.sayandev.sayanvanish.internal.velocity.command.CommandApiLifecycle
+import org.sayandev.sayanvanish.internal.velocity.VelocityRuntime
+import org.sayandev.sayanvanish.internal.velocity.launch
+import org.sayandev.sayanvanish.internal.velocity.registerListener
 import org.slf4j.Logger
 import java.io.File
 import java.nio.file.Path
@@ -55,7 +55,7 @@ class SayanVanishPlugin @Inject constructor(
 
     @Subscribe
     fun onProxyInitialize(event: ProxyInitializeEvent) {
-        StickyNoteBootstrap.initialize(this, PLUGIN_ID, server, logger, dataDirectory, suspendingPluginContainer)
+        VelocityRuntime.init(this, PLUGIN_ID, server, logger, dataDirectory)
         suspendingPluginContainer.initialize(this)
         setInstance(this)
         Platform.get().rootDirectory = dataDirectory.toFile()

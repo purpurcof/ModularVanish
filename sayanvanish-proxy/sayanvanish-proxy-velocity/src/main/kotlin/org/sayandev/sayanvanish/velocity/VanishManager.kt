@@ -28,8 +28,8 @@ import org.sayandev.sayanvanish.velocity.api.VelocityVanishUser.Companion.getVan
 import org.sayandev.sayanvanish.velocity.api.VelocityVanishUser.Companion.velocityAdapt
 import org.sayandev.sayanvanish.velocity.event.VelocityUserUnVanishEvent
 import org.sayandev.sayanvanish.velocity.event.VelocityUserVanishEvent
-import org.sayandev.stickynote.velocity.launch
-import org.sayandev.stickynote.velocity.server
+import org.sayandev.sayanvanish.internal.velocity.launch
+import org.sayandev.sayanvanish.internal.velocity.server
 import kotlin.jvm.optionals.getOrNull
 
 object VanishManager {

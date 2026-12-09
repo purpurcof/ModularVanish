@@ -30,7 +30,7 @@ import org.sayandev.sayanvanish.proxy.config.language
 import org.sayandev.sayanvanish.velocity.feature.HookFeature
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import org.sayandev.stickynote.velocity.registerListener
+import org.sayandev.sayanvanish.internal.velocity.registerListener
 
 @RegisteredFeature
 @Serializable

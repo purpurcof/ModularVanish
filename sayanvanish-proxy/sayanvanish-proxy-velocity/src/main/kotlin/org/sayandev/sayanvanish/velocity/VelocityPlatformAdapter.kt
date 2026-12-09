@@ -24,7 +24,7 @@ import org.sayandev.sayanvanish.api.User
 import org.sayandev.sayanvanish.api.VanishUser
 import org.sayandev.sayanvanish.velocity.api.VelocityUser
 import org.sayandev.sayanvanish.velocity.api.VelocityVanishUser
-import org.sayandev.stickynote.velocity.StickyNote
+import org.sayandev.sayanvanish.internal.velocity.VelocityRuntime
 import java.util.UUID
 import kotlin.jvm.optionals.getOrNull
 
@@ -48,7 +48,7 @@ object VelocityPlatformAdapter : PlatformAdapter<VelocityUser, VelocityVanishUse
 
     private fun resolveServerId(uniqueId: UUID, serverId: String?): String {
         return serverId
-            ?: StickyNote.getPlayer(uniqueId)?.currentServer?.getOrNull()?.serverInfo?.name?.takeUnless { it.isEmpty() }
+            ?: VelocityRuntime.getPlayer(uniqueId)?.currentServer?.getOrNull()?.serverInfo?.name?.takeUnless { it.isEmpty() }
             ?: Platform.get().serverId
     }
 }

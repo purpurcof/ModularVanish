@@ -32,13 +32,13 @@ import org.sayandev.sayanvanish.velocity.api.VelocityVanishUser.Companion.genera
 import org.sayandev.sayanvanish.velocity.api.VelocityVanishUser.Companion.getVanishUser
 import org.sayandev.sayanvanish.velocity.feature.features.FeatureUpdate
 import org.sayandev.sayanvanish.velocity.utils.PlayerUtils.sendComponent
-import org.sayandev.stickynote.command.velocity.VelocityCommand
-import org.sayandev.stickynote.command.velocity.executesCommand
-import org.sayandev.stickynote.command.velocity.executesSuspending
-import org.sayandev.stickynote.command.velocity.suggest
-import org.sayandev.stickynote.velocity.StickyNote
-import org.sayandev.stickynote.velocity.plugin
-import org.sayandev.stickynote.velocity.utils.AdventureUtils.component
+import org.sayandev.sayanvanish.internal.velocity.command.VelocityCommand
+import org.sayandev.sayanvanish.internal.velocity.command.executesCommand
+import org.sayandev.sayanvanish.internal.velocity.command.executesSuspending
+import org.sayandev.sayanvanish.internal.velocity.command.suggest
+import org.sayandev.sayanvanish.internal.velocity.VelocityRuntime
+import org.sayandev.sayanvanish.internal.velocity.plugin
+import org.sayandev.sayanvanish.internal.velocity.utils.AdventureUtils.component
 import java.util.concurrent.TimeUnit
 
 class SayanVanishProxyCommandVelocity : VelocityCommand(Settings.get().command.name, *Settings.get().command.aliases.toTypedArray()) {
@@ -87,7 +87,7 @@ class SayanVanishProxyCommandVelocity : VelocityCommand(Settings.get().command.n
                 if (!forceUpdateConfirm) {
                     sender.sendComponent(language.general.confirmUpdate.component())
                     forceUpdateConfirm = true
-                    StickyNote.run({
+                    VelocityRuntime.run({
                         forceUpdateConfirm = false
                     }, 5, TimeUnit.SECONDS)
                     return@executesCommand
@@ -95,12 +95,12 @@ class SayanVanishProxyCommandVelocity : VelocityCommand(Settings.get().command.n
 
                 sender.sendComponent(language.general.updating.component())
 
-                StickyNote.run {
+                VelocityRuntime.run {
                     val updateFeature = Features.getFeature<FeatureUpdate>()
                     updateFeature.updatePlugin().whenComplete { isSuccessful, error ->
                         error?.printStackTrace()
 
-                        StickyNote.run {
+                        VelocityRuntime.run {
                             if (isSuccessful) {
                                 sender.sendComponent(language.general.updated.component(Placeholder.unparsed("version", updateFeature.latestVersion())))
                             } else {

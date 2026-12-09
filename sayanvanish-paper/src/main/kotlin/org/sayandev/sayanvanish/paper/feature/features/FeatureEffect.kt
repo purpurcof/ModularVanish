@@ -33,10 +33,8 @@ import org.sayandev.sayanvanish.api.feature.RegisteredFeature
 import org.sayandev.sayanvanish.paper.api.event.PaperUserUnVanishEvent
 import org.sayandev.sayanvanish.paper.api.event.PaperUserVanishEvent
 import org.sayandev.sayanvanish.paper.feature.ListenedFeature
-import org.sayandev.stickynote.paper.nms.NMSUtils.sendPacket
-import org.sayandev.stickynote.paper.nms.PacketUtils
-import org.sayandev.stickynote.paper.utils.ServerVersion
-import org.sayandev.stickynote.core.configuration.Config
+import org.sayandev.sayanvanish.internal.paper.utils.ServerVersion
+import org.sayandev.sayanvanish.internal.core.configuration.Config
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Transient
@@ -91,7 +89,7 @@ data class FeatureEffect(
         val player = user.player() ?: return
         for (effect in effects) {
             if (effect.usePacket) {
-                player.sendPacket(PacketUtils.getUpdateMobEffectPacket(player, effect.toPotionEffect()))
+                player.sendPotionEffectChange(player, effect.toPotionEffect())
             } else {
                 player.addPotionEffect(effect.toPotionEffect())
             }
@@ -105,7 +103,7 @@ data class FeatureEffect(
         val player = user.player() ?: return
         for (effect in effects.filter { !it.keepAfterAppear }) {
             if (effect.usePacket) {
-                player.sendPacket(PacketUtils.getRemoveMobEffectPacket(player, PotionEffectType.getByName(effect.type)!!))
+                player.sendPotionEffectChangeRemove(player, PotionEffectType.getByName(effect.type)!!)
             } else {
                 if (player.activePotionEffects.find { it.type.name == effect.type && it.amplifier == effect.amplifier && it.isAmbient == effect.ambient && it.hasParticles() == effect.particles } != null) {
                     player.removePotionEffect(PotionEffectType.getByName(effect.type)!!)

@@ -27,8 +27,8 @@ import org.sayandev.sayanvanish.api.feature.category.FeatureCategories
 import org.sayandev.sayanvanish.paper.api.event.PaperUserUnVanishEvent
 import org.sayandev.sayanvanish.paper.api.event.PaperUserVanishEvent
 import org.sayandev.sayanvanish.paper.feature.ListenedFeature
-import org.sayandev.stickynote.paper.StickyNote
-import org.sayandev.stickynote.paper.hasPlugin
+import org.sayandev.sayanvanish.internal.paper.PaperRuntime
+import org.sayandev.sayanvanish.internal.paper.hasPlugin
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
@@ -50,7 +50,7 @@ class FeaturePreventPush: ListenedFeature() {
 
 
         if (hasPlugin("eGlow")) {
-            StickyNote.warn("tried to register vanished team for user ${user.username} but $id feature is not compatible with eGlow. disable $id feature to remove the warning.")
+            PaperRuntime.warn("tried to register vanished team for user ${user.username} but $id feature is not compatible with eGlow. disable $id feature to remove the warning.")
             return
         }
 
@@ -73,7 +73,7 @@ class FeaturePreventPush: ListenedFeature() {
         if (teams.find { it.name == "Vanished" } == null) return
 
         if (hasPlugin("eGlow")) {
-            StickyNote.warn("tried to remove vanished team for user ${user.username} but $id feature is not compatible with eGlow. disable $id feature to remove the warning.")
+            PaperRuntime.warn("tried to remove vanished team for user ${user.username} but $id feature is not compatible with eGlow. disable $id feature to remove the warning.")
             return
         }
 

@@ -27,7 +27,7 @@ import org.bukkit.event.player.PlayerJoinEvent
 import org.sayandev.sayanvanish.api.Permissions
 import org.sayandev.sayanvanish.api.feature.RegisteredFeature
 import org.sayandev.sayanvanish.paper.feature.ListenedFeature
-import org.sayandev.stickynote.paper.plugin
+import org.sayandev.sayanvanish.internal.paper.plugin
 
 @RegisteredFeature
 @Serializable

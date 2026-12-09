@@ -26,8 +26,8 @@ import org.sayandev.sayanvanish.api.feature.RegisteredFeature
 import org.sayandev.sayanvanish.api.feature.category.FeatureCategories
 import org.sayandev.sayanvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
 import org.sayandev.sayanvanish.paper.feature.ListenedFeature
-import org.sayandev.stickynote.paper.StickyNote
-import org.sayandev.stickynote.paper.utils.ServerVersion
+import org.sayandev.sayanvanish.internal.paper.PaperRuntime
+import org.sayandev.sayanvanish.internal.paper.utils.ServerVersion
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
@@ -45,7 +45,7 @@ class FeaturePreventServerPing: ListenedFeature() {
         if (!isActive()) return
         val vanishedPlayers = VanishAPI.get().getCacheService().getVanishUsers().getVanished().filter { it.bukkitAdapt().player() != null }
         event.numPlayers -= vanishedPlayers.count()
-        if (StickyNote.isPaper && ServerVersion.supports(21)) {
+        if (PaperRuntime.isPaper && ServerVersion.supports(21)) {
             event.listedPlayers.removeIf { profile -> vanishedPlayers.map { vanishedPlayer -> vanishedPlayer.uniqueId }.contains(profile.id) }
         } else {
             event.playerSample.removeIf { profile -> vanishedPlayers.map { vanishedPlayer -> vanishedPlayer.uniqueId }.contains(profile.id) }

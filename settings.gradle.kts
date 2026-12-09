@@ -1,10 +1,4 @@
 pluginManagement {
-    val useStickyNoteSubmodule = providers.gradleProperty("stickynote.useSubmodule").orNull?.toBoolean() == true
-    val stickyNoteSubmodulePath = providers.gradleProperty("stickynote.submodulePath").orNull ?: "StickyNote"
-    if (useStickyNoteSubmodule) {
-        includeBuild(stickyNoteSubmodulePath)
-    }
-
     repositories {
         mavenLocal()
         gradlePluginPortal()
@@ -14,7 +8,6 @@ pluginManagement {
 }
 
 plugins {
-    id("org.sayandev.stickynote.settings") version "2.0.0-alpha.38"
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 

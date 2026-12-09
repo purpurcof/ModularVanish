@@ -26,14 +26,14 @@ import org.sayandev.sayanvanish.api.feature.RegisteredFeature
 import org.sayandev.sayanvanish.paper.api.SayanVanishPaperAPI.Companion.cachedVanishUser
 import org.sayandev.sayanvanish.paper.config.language
 import org.sayandev.sayanvanish.paper.feature.HookFeature
-import org.sayandev.stickynote.paper.StickyNote
-import org.sayandev.stickynote.paper.hook.PlaceholderAPIHook
-import org.sayandev.stickynote.paper.onlinePlayers
+import org.sayandev.sayanvanish.internal.paper.PaperRuntime
+import org.sayandev.sayanvanish.internal.paper.hook.PlaceholderAPIHook
+import org.sayandev.sayanvanish.internal.paper.onlinePlayers
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
-import org.sayandev.stickynote.paper.warn
+import org.sayandev.sayanvanish.internal.paper.warn
 
 @RegisteredFeature
 @Serializable
@@ -88,15 +88,15 @@ class FeatureHookPlaceholderAPI(
 private class HookPlaceholderAPI : PlaceholderExpansion() {
 
     override fun getIdentifier(): String {
-        return StickyNote.plugin().description.name.lowercase()
+        return PaperRuntime.plugin().description.name.lowercase()
     }
 
     override fun getAuthor(): String {
-        return StickyNote.plugin().description.authors.joinToString(", ")
+        return PaperRuntime.plugin().description.authors.joinToString(", ")
     }
 
     override fun getVersion(): String {
-        return StickyNote.plugin().description.version
+        return PaperRuntime.plugin().description.version
     }
 
     override fun persist(): Boolean {

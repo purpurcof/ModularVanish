@@ -29,13 +29,13 @@ import org.sayandev.sayanvanish.api.storage.redis.RedisConfig
 import org.sayandev.sayanvanish.api.storage.redis.RedisConnection
 import org.sayandev.sayanvanish.api.message.MessagingCategoryTypes
 import org.sayandev.sayanvanish.api.message.MessagingService
-import org.sayandev.stickynote.core.coroutine.dispatcher.AsyncDispatcher
-import org.sayandev.stickynote.core.messaging.MessageMeta
-import org.sayandev.stickynote.core.messaging.PayloadBehaviour
-import org.sayandev.stickynote.core.messaging.PayloadWrapper
-import org.sayandev.stickynote.core.messaging.redis.RedisConnectionMeta
-import org.sayandev.stickynote.core.messaging.redis.RedisPublisher
-import org.sayandev.stickynote.core.utils.async
+import org.sayandev.sayanvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
+import org.sayandev.sayanvanish.internal.core.messaging.MessageMeta
+import org.sayandev.sayanvanish.internal.core.messaging.PayloadBehaviour
+import org.sayandev.sayanvanish.internal.core.messaging.PayloadWrapper
+import org.sayandev.sayanvanish.internal.core.messaging.redis.RedisConnectionMeta
+import org.sayandev.sayanvanish.internal.core.messaging.redis.RedisPublisher
+import org.sayandev.sayanvanish.internal.core.utils.async
 import java.util.UUID
 
 // TODO: can't you merge some parts of publisher in another class since both redis and websocket has the same publisher interface?

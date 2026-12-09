@@ -31,9 +31,9 @@ import org.sayandev.sayanvanish.paper.api.SayanVanishPaperAPI.Companion.cachedVa
 import org.sayandev.sayanvanish.paper.api.event.PaperUserUnVanishEvent
 import org.sayandev.sayanvanish.paper.api.event.PaperUserVanishEvent
 import org.sayandev.sayanvanish.paper.feature.ListenedFeature
-import org.sayandev.stickynote.paper.StickyNote
-import org.sayandev.stickynote.paper.launch
-import org.sayandev.stickynote.paper.onlinePlayers
+import org.sayandev.sayanvanish.internal.paper.PaperRuntime
+import org.sayandev.sayanvanish.internal.paper.launch
+import org.sayandev.sayanvanish.internal.paper.onlinePlayers
 
 @RegisteredFeature
 @Serializable
@@ -67,7 +67,7 @@ class FeatureActionbar(
     override fun enable() {
         launch {
             delay(delayMillis)
-            while (StickyNote.plugin().isEnabled && enabled && isActive) {
+            while (PaperRuntime.plugin().isEnabled && enabled && isActive) {
                 // TODO: remove this warning
                 for (user in onlinePlayers.mapNotNull { it.cachedVanishUser() }.filter { it.isVanished }) {
                     if (!isActive(user)) continue

@@ -22,7 +22,7 @@ import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
-import org.sayandev.stickynote.command.paper.suggest
+import org.sayandev.sayanvanish.internal.paper.command.suggest
 import java.util.UUID
 
 class OfflinePlayerArgumentParser(

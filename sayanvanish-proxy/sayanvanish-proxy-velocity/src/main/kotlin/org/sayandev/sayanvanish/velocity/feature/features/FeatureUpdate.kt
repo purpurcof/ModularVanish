@@ -31,11 +31,11 @@ import org.sayandev.sayanvanish.velocity.api.VelocityVanishUser.Companion.getVan
 import org.sayandev.sayanvanish.velocity.feature.ListenedFeature
 import org.sayandev.sayanvanish.velocity.utils.PlayerUtils.sendComponent
 import org.sayandev.sayanvanish.velocity.utils.PlayerUtils.sendRawComponent
-import org.sayandev.stickynote.velocity.StickyNote
-import org.sayandev.stickynote.velocity.launch
-import org.sayandev.stickynote.velocity.log
-import org.sayandev.stickynote.velocity.plugin
-import org.sayandev.stickynote.velocity.utils.AdventureUtils.component
+import org.sayandev.sayanvanish.internal.velocity.VelocityRuntime
+import org.sayandev.sayanvanish.internal.velocity.launch
+import org.sayandev.sayanvanish.internal.velocity.log
+import org.sayandev.sayanvanish.internal.velocity.plugin
+import org.sayandev.sayanvanish.internal.velocity.utils.AdventureUtils.component
 import kotlinx.serialization.Serializable
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
@@ -83,7 +83,7 @@ class FeatureUpdate(
     @Transient var latestSnapshot: VersionInfo? = null
 
     override fun enable() {
-        StickyNote.run({
+        VelocityRuntime.run({
             if (!isActive()) return@run
             log("Checking for updates...")
             HangarUtils.getLatestRelease().whenComplete { latestRelease, releaseError ->
@@ -98,7 +98,7 @@ class FeatureUpdate(
                     log("Checked latest snapshot")
                     this.latestSnapshot = latestSnapshot
 
-                    StickyNote.run {
+                    VelocityRuntime.run {
                         sendUpdateNotification(plugin.server.consoleCommandSource)
                     }
                 }

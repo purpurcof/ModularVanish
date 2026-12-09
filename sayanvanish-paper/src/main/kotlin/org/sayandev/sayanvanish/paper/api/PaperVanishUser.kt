@@ -37,12 +37,12 @@ import org.sayandev.sayanvanish.paper.config.Settings
 import org.sayandev.sayanvanish.paper.config.language
 import org.sayandev.sayanvanish.paper.feature.features.FeatureLevel
 import org.sayandev.sayanvanish.paper.feature.features.hook.FeatureHookLuckPerms
-import org.sayandev.stickynote.paper.extension.sendComponent
-import org.sayandev.stickynote.paper.hasPlugin
-import org.sayandev.stickynote.paper.onlinePlayers
-import org.sayandev.stickynote.paper.plugin
-import org.sayandev.stickynote.paper.server
-import org.sayandev.stickynote.paper.utils.ServerVersion
+import org.sayandev.sayanvanish.internal.paper.extension.sendComponent
+import org.sayandev.sayanvanish.internal.paper.hasPlugin
+import org.sayandev.sayanvanish.internal.paper.onlinePlayers
+import org.sayandev.sayanvanish.internal.paper.plugin
+import org.sayandev.sayanvanish.internal.paper.server
+import org.sayandev.sayanvanish.internal.paper.utils.ServerVersion
 import java.util.*
 
 open class PaperVanishUser(

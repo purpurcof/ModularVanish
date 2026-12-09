@@ -30,8 +30,8 @@ import net.luckperms.api.query.QueryOptions
 import org.sayandev.sayanvanish.api.feature.Configurable
 import org.sayandev.sayanvanish.api.feature.RegisteredFeature
 import org.sayandev.sayanvanish.velocity.feature.HookFeature
-import org.sayandev.stickynote.velocity.StickyNote
-import org.sayandev.stickynote.velocity.warn
+import org.sayandev.sayanvanish.internal.velocity.VelocityRuntime
+import org.sayandev.sayanvanish.internal.velocity.warn
 import kotlinx.serialization.Serializable
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
@@ -66,7 +66,7 @@ class FeatureHookLuckPerms(
         // Can't check permissions on a per-player basis to prevent stackoverflow
         if (!isActive()) {
             warn("tried to check permission using LuckPerms, but the `${this.id}` feature is not active, fallback to bukkit permission check.")
-            return StickyNote.getPlayer(uniqueId)?.hasPermission(permission) == true
+            return VelocityRuntime.getPlayer(uniqueId)?.hasPermission(permission) == true
         }
         val user = LuckPermsProvider.get().userManager.getUser(uniqueId) ?: return false
         val permissionNode = PermissionNode.builder(permission).value(true).build()

@@ -2,14 +2,6 @@ plugins {
     id("xyz.jpenilla.run-velocity") version "3.0.2"
 }
 
-stickynote {
-    registerModule(proxy {
-        velocity {
-            command
-        }
-    })
-}
-
 dependencies {
     compileOnly(libs.velocity.api)
     compileOnly(libs.velocitab)
@@ -18,6 +10,11 @@ dependencies {
     annotationProcessor(libs.velocity.api)
 
     api(project(":sayanvanish-proxy"))
+    implementation(libs.kaml)
+    implementation(libs.kotlinx.coroutines)
+    implementation(libs.commandapi.velocity.shade)
+    implementation(libs.mccoroutines.velocity.api)
+    implementation(libs.mccoroutines.velocity.core)
 }
 
 tasks.withType(xyz.jpenilla.runtask.task.AbstractRun::class) {

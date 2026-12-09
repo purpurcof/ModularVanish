@@ -27,13 +27,13 @@ import org.sayandev.sayanvanish.api.VanishUser
 import org.sayandev.sayanvanish.api.message.MessagingCategoryTypes
 import org.sayandev.sayanvanish.api.message.MessagingService
 import org.sayandev.sayanvanish.api.storage.websocket.WebSocketConfig
-import org.sayandev.stickynote.core.coroutine.dispatcher.AsyncDispatcher
-import org.sayandev.stickynote.core.messaging.MessageMeta
-import org.sayandev.stickynote.core.messaging.PayloadBehaviour
-import org.sayandev.stickynote.core.messaging.PayloadWrapper
-import org.sayandev.stickynote.core.messaging.websocket.WebSocketConnectionMeta
-import org.sayandev.stickynote.core.messaging.websocket.WebSocketPublisher
-import org.sayandev.stickynote.core.utils.async
+import org.sayandev.sayanvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
+import org.sayandev.sayanvanish.internal.core.messaging.MessageMeta
+import org.sayandev.sayanvanish.internal.core.messaging.PayloadBehaviour
+import org.sayandev.sayanvanish.internal.core.messaging.PayloadWrapper
+import org.sayandev.sayanvanish.internal.core.messaging.websocket.WebSocketConnectionMeta
+import org.sayandev.sayanvanish.internal.core.messaging.websocket.WebSocketPublisher
+import org.sayandev.sayanvanish.internal.core.utils.async
 import java.net.URI
 import java.util.*
 

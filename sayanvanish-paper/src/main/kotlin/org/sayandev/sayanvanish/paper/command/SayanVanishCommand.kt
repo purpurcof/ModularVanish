@@ -53,20 +53,20 @@ import org.sayandev.sayanvanish.paper.feature.features.FeatureLevel
 import org.sayandev.sayanvanish.paper.feature.features.FeatureUpdate
 import org.sayandev.sayanvanish.paper.utils.PlayerUtils.sendPrefixComponent
 import org.sayandev.sayanvanish.paper.utils.ServerUtils
-import org.sayandev.stickynote.paper.async
-import org.sayandev.stickynote.paper.plugin
-import org.sayandev.stickynote.paper.pluginDirectory
-import org.sayandev.stickynote.paper.runAsync
-import org.sayandev.stickynote.paper.runSync
-import org.sayandev.stickynote.paper.unregisterListener
-import org.sayandev.stickynote.paper.utils.AdventureUtils.component
-import org.sayandev.stickynote.command.paper.PaperCommand
-import org.sayandev.stickynote.command.paper.commandNodePermission
-import org.sayandev.stickynote.command.paper.command as commandNode
-import org.sayandev.stickynote.command.paper.dsl
-import org.sayandev.stickynote.command.paper.withGeneratedPermission
-import org.sayandev.stickynote.command.paper.withUsePermission
-import org.sayandev.stickynote.core.utils.MilliCounter
+import org.sayandev.sayanvanish.internal.paper.async
+import org.sayandev.sayanvanish.internal.paper.plugin
+import org.sayandev.sayanvanish.internal.paper.pluginDirectory
+import org.sayandev.sayanvanish.internal.paper.runAsync
+import org.sayandev.sayanvanish.internal.paper.runSync
+import org.sayandev.sayanvanish.internal.paper.unregisterListener
+import org.sayandev.sayanvanish.internal.paper.utils.AdventureUtils.component
+import org.sayandev.sayanvanish.internal.paper.command.PaperCommand
+import org.sayandev.sayanvanish.internal.paper.command.commandNodePermission
+import org.sayandev.sayanvanish.internal.paper.command.command as commandNode
+import org.sayandev.sayanvanish.internal.paper.command.dsl
+import org.sayandev.sayanvanish.internal.paper.command.withGeneratedPermission
+import org.sayandev.sayanvanish.internal.paper.command.withUsePermission
+import org.sayandev.sayanvanish.internal.core.utils.MilliCounter
 import java.io.File
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties

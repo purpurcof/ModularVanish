@@ -20,7 +20,7 @@ package org.sayandev.sayanvanish.velocity.feature
 
 import kotlinx.serialization.Serializable
 import org.sayandev.sayanvanish.api.feature.Feature
-import org.sayandev.stickynote.velocity.registerListener
+import org.sayandev.sayanvanish.internal.velocity.registerListener
 
 @Serializable
 abstract class ListenedFeature : Feature() {

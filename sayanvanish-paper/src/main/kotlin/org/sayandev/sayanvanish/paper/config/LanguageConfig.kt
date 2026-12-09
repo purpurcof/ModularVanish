@@ -19,8 +19,8 @@
 package org.sayandev.sayanvanish.paper.config
 
 import kotlinx.serialization.Serializable
-import org.sayandev.stickynote.paper.pluginDirectory
-import org.sayandev.stickynote.core.configuration.Config
+import org.sayandev.sayanvanish.internal.paper.pluginDirectory
+import org.sayandev.sayanvanish.internal.core.configuration.Config
 import java.io.File
 
 public var language: LanguageConfig = LanguageConfig.fromConfig() ?: LanguageConfig.defaultConfig()

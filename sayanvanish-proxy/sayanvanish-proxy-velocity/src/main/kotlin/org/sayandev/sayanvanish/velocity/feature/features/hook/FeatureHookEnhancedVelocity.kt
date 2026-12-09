@@ -28,8 +28,8 @@ import org.sayandev.sayanvanish.velocity.api.VelocityVanishUser.Companion.getVan
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import org.sayandev.sayanvanish.api.VanishUser.Companion.vanishUserFromCache
-import org.sayandev.stickynote.velocity.StickyNote
-import org.sayandev.stickynote.velocity.launch
+import org.sayandev.sayanvanish.internal.velocity.VelocityRuntime
+import org.sayandev.sayanvanish.internal.velocity.launch
 import java.util.UUID
 
 @RegisteredFeature
@@ -55,14 +55,14 @@ private class EnhancedVelocityImpl : VanishHook {
     }
 
     override fun setVanished(uniqueId: UUID) {
-        val player = StickyNote.getPlayer(uniqueId) ?: return
+        val player = VelocityRuntime.getPlayer(uniqueId) ?: return
         launch {
             player.getVanishUser()?.disappear() ?: player.generateVanishUser().disappear()
         }
     }
 
     override fun setUnVanished(uniqueId: UUID) {
-        val player = StickyNote.getPlayer(uniqueId) ?: return
+        val player = VelocityRuntime.getPlayer(uniqueId) ?: return
         launch {
             player.getVanishUser()?.appear() ?: player.generateVanishUser().appear()
         }

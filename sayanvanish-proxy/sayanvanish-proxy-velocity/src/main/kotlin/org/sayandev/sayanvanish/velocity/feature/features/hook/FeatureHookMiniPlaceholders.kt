@@ -31,7 +31,7 @@ import org.sayandev.sayanvanish.api.feature.RegisteredFeature
 import org.sayandev.sayanvanish.proxy.config.language
 import org.sayandev.sayanvanish.velocity.api.SayanVanishVelocityAPI.Companion.cachedVanishUser
 import org.sayandev.sayanvanish.velocity.feature.HookFeature
-import org.sayandev.stickynote.velocity.onlinePlayers
+import org.sayandev.sayanvanish.internal.velocity.onlinePlayers
 
 @RegisteredFeature
 @Serializable

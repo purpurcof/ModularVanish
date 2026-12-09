@@ -23,9 +23,9 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import org.bukkit.plugin.Plugin
 import org.sayandev.sayanvanish.api.VanishAPI
-import org.sayandev.stickynote.paper.onlinePlayers
-import org.sayandev.stickynote.paper.plugin
-import org.sayandev.stickynote.paper.server
+import org.sayandev.sayanvanish.internal.paper.onlinePlayers
+import org.sayandev.sayanvanish.internal.paper.plugin
+import org.sayandev.sayanvanish.internal.paper.server
 import java.time.Instant
 
 
