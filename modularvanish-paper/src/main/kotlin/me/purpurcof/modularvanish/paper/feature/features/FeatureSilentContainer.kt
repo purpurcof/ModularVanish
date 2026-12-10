@@ -30,7 +30,11 @@ import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cach
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.GameMode
+import org.bukkit.block.Block
+import org.bukkit.block.BlockFace
+import org.bukkit.block.Chest
 import org.bukkit.block.Container
+import org.bukkit.block.ShulkerBox
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -82,6 +86,13 @@ class FeatureSilentContainer : ListenedFeature() {
         }
 
         if (clickedBlock.state !is Container) return
+        val container = clickedBlock.state as Container
+
+        if (isBlocked(clickedBlock)) {
+            event.isCancelled = true
+            player.openInventory(container.inventory)
+            return
+        }
 
         containerPlayersData[player.uniqueId] = ContainerPlayerData(player.gameMode, player.allowFlight, player.isFlying)
 
@@ -151,5 +162,11 @@ class FeatureSilentContainer : ListenedFeature() {
             player.allowFlight = allowFlight
             player.isFlying = isFlying
         }
+    }
+
+    private fun isBlocked(block: Block): Boolean = when (val state = block.state) {
+        is Chest -> state.isBlocked
+        is ShulkerBox -> block.getRelative(BlockFace.UP).type.isOccluding
+        else -> false
     }
 }
