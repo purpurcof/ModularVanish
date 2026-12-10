@@ -226,6 +226,25 @@ class SimulationTest {
     }
 
     // TODO: Fix websocket messaging on tests
+    @Test
+    @Order(14)
+    fun `purgeUsers(serverId) removes more users than the SQLite variable limit`() = runBlocking(testDispatcher) {
+        val db = VanishAPI.get().getDatabase()
+        val serverId = "chunked-server"
+
+        (1..501).forEach { index ->
+            db.saveUser(User.Generic(UUID.randomUUID(), "chunk-user-$index", false, serverId)).await()
+        }
+        db.saveUser(testUser1).await()
+
+        val purgeResult = db.purgeUsers(serverId).await()
+        val users = db.getUsers().await()
+
+        assert(purgeResult) { "purgeUsers(serverId) should return true" }
+        assert(users.none { it.serverId == serverId }) { "All users from the purged server should be removed" }
+        assert(users.any { it.uniqueId == testUser1.uniqueId }) { "Users from other servers should not be purged" }
+    }
+
     /*@Test
     @Order(14)
     fun `syncUser() updates the cache`() = runBlocking(testDispatcher) {

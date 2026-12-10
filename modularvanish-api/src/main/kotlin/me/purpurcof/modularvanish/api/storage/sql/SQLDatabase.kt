@@ -47,6 +47,12 @@ import java.util.*
 
 typealias ExposedDatabase = org.jetbrains.exposed.v1.jdbc.Database
 
+/*
+ * SQLite allows at most 999 bound variables per statement, so large server
+ * populations are deleted in chunks instead of one `IN (...)` list.
+ */
+private const val PURGE_CHUNK_SIZE = 500
+
 class SQLDatabase(
     val config: StorageConfig,
 ) : Database {
@@ -96,19 +102,24 @@ class SQLDatabase(
                 password = config.sql.password,
             )
         TransactionManager.defaultDatabase = database
+        connected = true
 
-        return CompletableDeferred(true)
+        return CompletableDeferred(connected)
     }
 
     override suspend fun disconnect(): Deferred<Boolean> {
         TransactionManager.closeAndUnregister(database)
-        return CompletableDeferred(true)
+        dispatcher.close()
+        connected = false
+        return CompletableDeferred(connected)
     }
 
     override suspend fun getVanishUser(uniqueId: UUID): Deferred<VanishUser?> = async {
         ((VanishUser.Schema innerJoin User.Schema) innerJoin VanishOptions.Schema)
             .selectAll()
-            .firstOrNull { it[VanishUser.Schema.uniqueId] == uniqueId }
+            .where { VanishUser.Schema.uniqueId eq uniqueId }
+            .limit(1)
+            .firstOrNull()
             ?.let { result ->
                 VanishUser.Generic(
                     result[VanishUser.Schema.uniqueId],
@@ -143,7 +154,9 @@ class SQLDatabase(
     override suspend fun getUser(uniqueId: UUID): Deferred<User?> = async {
         User.Schema
             .selectAll()
-            .firstOrNull { it[User.Schema.uniqueId] == uniqueId }
+            .where { User.Schema.uniqueId eq uniqueId }
+            .limit(1)
+            .firstOrNull()
             ?.let { result ->
                 User.Generic(
                     result[User.Schema.uniqueId],
@@ -192,13 +205,17 @@ class SQLDatabase(
     override suspend fun hasVanishUser(uniqueId: UUID): Deferred<Boolean> = async {
         VanishUser.Schema
             .selectAll()
-            .any { it[VanishUser.Schema.uniqueId] == uniqueId }
+            .where { VanishUser.Schema.uniqueId eq uniqueId }
+            .limit(1)
+            .any()
     }
 
     override suspend fun hasUser(uniqueId: UUID): Deferred<Boolean> = async {
         User.Schema
             .selectAll()
-            .any { it[User.Schema.uniqueId] == uniqueId }
+            .where { User.Schema.uniqueId eq uniqueId }
+            .limit(1)
+            .any()
     }
 
     override suspend fun removeVanishUser(uniqueId: UUID): Deferred<Boolean> = async {
@@ -252,14 +269,14 @@ class SQLDatabase(
             .where { User.Schema.serverId eq serverId }
             .map { it[User.Schema.uniqueId] }
 
-        if (userIds.isNotEmpty()) {
-            (
-                VanishOptions.Schema.deleteWhere { VanishOptions.Schema.uniqueId inList userIds } +
-                    VanishUser.Schema.deleteWhere { VanishUser.Schema.uniqueId inList userIds } +
-                    User.Schema.deleteWhere { User.Schema.uniqueId inList userIds }
-                ) > 0
-        } else {
-            true
+        if (userIds.isEmpty()) return@async true
+
+        userIds.chunked(PURGE_CHUNK_SIZE).fold(false) { deleted, chunk ->
+            val chunkDeleted =
+                VanishOptions.Schema.deleteWhere { VanishOptions.Schema.uniqueId inList chunk } +
+                    VanishUser.Schema.deleteWhere { VanishUser.Schema.uniqueId inList chunk } +
+                    User.Schema.deleteWhere { User.Schema.uniqueId inList chunk }
+            deleted || chunkDeleted > 0
         }
     }
 
