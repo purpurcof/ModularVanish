@@ -21,24 +21,29 @@ package me.purpurcof.modularvanish.internal.paper.utils
 
 import org.bukkit.Bukkit
 
+internal fun serverVersionKey(raw: String): List<Int> {
+    val parts = raw.substringBefore('-').split(".").map { part -> part.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+    val major = parts.firstOrNull() ?: 1
+    return if (major >= 2) listOf(1) + parts.take(3) else listOf(0) + parts.drop(1).take(2)
+}
+
+internal fun requestedVersionKey(serverVersion: List<Int>, version: Int, patchNumber: Int): List<Int> = if (serverVersion.firstOrNull() == 1) listOf(1, version, patchNumber) else listOf(0, version, patchNumber)
+
+internal fun compareVersionKeys(first: List<Int>, second: List<Int>): Int {
+    for (index in 0 until maxOf(first.size, second.size)) {
+        val result = first.getOrElse(index) { 0 }.compareTo(second.getOrElse(index) { 0 })
+        if (result != 0) return result
+    }
+    return 0
+}
+
+internal fun supportsVersion(serverVersion: List<Int>, version: Int): Boolean = compareVersionKeys(serverVersion, requestedVersionKey(serverVersion, version, 0)) >= 0
+
+internal fun isAtLeastVersion(serverVersion: List<Int>, version: Int, patchNumber: Int): Boolean = compareVersionKeys(serverVersion, requestedVersionKey(serverVersion, version, patchNumber)) >= 0
+
 object ServerVersion {
 
-    private val serverVersion: List<Int> = run {
-        val raw = Bukkit.getBukkitVersion().substringBefore('-')
-        val parts = raw.split(".").map { part -> part.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
-        val major = parts.firstOrNull() ?: 1
-        if (major >= 2) listOf(1) + parts.take(3) else listOf(0) + parts.drop(1).take(2)
-    }
-
-    private fun requestedVersion(version: Int, patchNumber: Int): List<Int> = if (version >= 2) listOf(1, version, patchNumber) else listOf(0, version, patchNumber)
-
-    private fun compare(first: List<Int>, second: List<Int>): Int {
-        for (index in 0 until maxOf(first.size, second.size)) {
-            val result = first.getOrElse(index) { 0 }.compareTo(second.getOrElse(index) { 0 })
-            if (result != 0) return result
-        }
-        return 0
-    }
+    private val serverVersion: List<Int> = serverVersionKey(Bukkit.getBukkitVersion())
 
     /**
      * @return The server's minor version, or its major version on calendar-versioned servers. Example return: 1.19 -> 19, 26.3 -> 26
@@ -58,7 +63,7 @@ object ServerVersion {
      * @return true if the version is equal or newer, otherwise false
      */
     @JvmStatic
-    fun supports(version: Int) = compare(serverVersion, requestedVersion(version, 0)) >= 0
+    fun supports(version: Int) = supportsVersion(serverVersion, version)
 
     /**
      * Checks whether the server version is equal to the given version and patch or newer.
@@ -67,5 +72,5 @@ object ServerVersion {
      * @return true if the version and patch are equal or newer, otherwise false
      */
     @JvmStatic
-    fun isAtLeast(version: Int, patchNumber: Int): Boolean = compare(serverVersion, requestedVersion(version, patchNumber)) >= 0
+    fun isAtLeast(version: Int, patchNumber: Int): Boolean = isAtLeastVersion(serverVersion, version, patchNumber)
 }
