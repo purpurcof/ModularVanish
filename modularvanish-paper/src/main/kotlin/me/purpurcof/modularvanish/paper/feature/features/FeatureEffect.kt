@@ -89,10 +89,11 @@ data class FeatureEffect(
         if (!isActive(user)) return
         val player = user.player() ?: return
         for (effect in effects) {
+            val potionEffect = effect.toPotionEffect() ?: continue
             if (effect.usePacket) {
-                player.sendPotionEffectChange(player, effect.toPotionEffect())
+                player.sendPotionEffectChange(player, potionEffect)
             } else {
-                player.addPotionEffect(effect.toPotionEffect())
+                player.addPotionEffect(potionEffect)
             }
         }
     }
@@ -103,11 +104,12 @@ data class FeatureEffect(
         if (!isActive(user)) return
         val player = user.player() ?: return
         for (effect in effects.filter { !it.keepAfterAppear }) {
+            val type = PotionEffectType.getByName(effect.type) ?: continue
             if (effect.usePacket) {
-                player.sendPotionEffectChangeRemove(player, PotionEffectType.getByName(effect.type)!!)
+                player.sendPotionEffectChangeRemove(player, type)
             } else {
-                if (player.activePotionEffects.find { it.type.name == effect.type && it.amplifier == effect.amplifier && it.isAmbient == effect.ambient && it.hasParticles() == effect.particles } != null) {
-                    player.removePotionEffect(PotionEffectType.getByName(effect.type)!!)
+                if (player.activePotionEffects.any { it.type == type && it.amplifier == effect.amplifier && it.isAmbient == effect.ambient && it.hasParticles() == effect.particles }) {
+                    player.removePotionEffect(type)
                 }
             }
         }
@@ -130,13 +132,15 @@ class PotionEffectData(
     val ambient: Boolean = false,
     val particles: Boolean = false,
 ) {
-    fun toPotionEffect() = PotionEffect(
-        PotionEffectType.getByName(type)!!,
-        if (ServerVersion.supports(19) && duration == Int.MAX_VALUE) -1 else duration,
-        amplifier,
-        ambient,
-        particles,
-    )
+    fun toPotionEffect(): PotionEffect? = PotionEffectType.getByName(type)?.let { effectType ->
+        PotionEffect(
+            effectType,
+            if (ServerVersion.supports(19) && duration == Int.MAX_VALUE) -1 else duration,
+            amplifier,
+            ambient,
+            particles,
+        )
+    }
 }
 
 object PotionEffectTypeSerializer : KSerializer<PotionEffectType> {
