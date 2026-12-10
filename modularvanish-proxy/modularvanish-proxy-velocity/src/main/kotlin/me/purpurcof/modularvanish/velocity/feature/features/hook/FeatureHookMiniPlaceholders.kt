@@ -75,7 +75,7 @@ private class MiniPlaceholdersHookImpl(val feature: FeatureHookMiniPlaceholders)
         }
 
         builder.globalPlaceholder("count") { queue, context ->
-            Tag.selfClosingInserting(VanishAPI.get().getCacheService().getVanishUsers().values.filter { it.isVanished && it.isOnline }.size.toString().component())
+            Tag.selfClosingInserting(VanishAPI.get().getCacheService().getVanishUsers().values.count { it.isVanished && it.isOnline }.toString().component())
         }
 
         builder.audiencePlaceholder("vanish_prefix") { audience, queue, context ->
@@ -91,20 +91,22 @@ private class MiniPlaceholdersHookImpl(val feature: FeatureHookMiniPlaceholders)
                 return@globalPlaceholder Tags.EMPTY_TAG
             }
 
-            val vanishedOnlineUsers = VanishAPI.get().getCacheService().getVanishUsers().values.filter { user -> user.isVanished && user.isOnline }
+            val vanishedOnlineNames = VanishAPI.get().getCacheService().getVanishUsers().values
+                .filter { user -> user.isVanished && user.isOnline }
+                .mapTo(HashSet()) { user -> user.username }
             val serverName = queue.pop().value()
 
             val result = when (serverName) {
                 "here" -> {
-                    onlinePlayers.filter { onlinePlayer -> !vanishedOnlineUsers.map { vanishedOnlineUser -> vanishedOnlineUser.username }.contains(onlinePlayer.username) }.size.toString()
+                    onlinePlayers.count { onlinePlayer -> onlinePlayer.username !in vanishedOnlineNames }.toString()
                 }
 
                 "total" -> {
-                    VanishAPI.get().getCacheService().getUsers().values.filter { !vanishedOnlineUsers.map { vanishUser -> vanishUser.username }.contains(it.username) }.size.toString()
+                    VanishAPI.get().getCacheService().getUsers().values.count { it.username !in vanishedOnlineNames }.toString()
                 }
 
                 else -> {
-                    VanishAPI.get().getCacheService().getUsers().values.filter { it.serverId == serverName && !vanishedOnlineUsers.map { vanishUser -> vanishUser.username }.contains(it.username) }.size.toString()
+                    VanishAPI.get().getCacheService().getUsers().values.count { it.serverId == serverName && it.username !in vanishedOnlineNames }.toString()
                 }
             }
 

@@ -30,7 +30,6 @@ import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import me.purpurcof.modularvanish.internal.paper.hook.PlaceholderAPIHook
 import me.purpurcof.modularvanish.internal.paper.onlinePlayers
-import me.purpurcof.modularvanish.internal.paper.warn
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.config.language
 import me.purpurcof.modularvanish.paper.feature.HookFeature
@@ -101,7 +100,7 @@ private class HookPlaceholderAPI : PlaceholderExpansion() {
     override fun onRequest(player: OfflinePlayer?, params: String): String? {
         if (params.equals("vanished", true)) {
             if (player == null) return "false"
-            return if (VanishAPI.get().getCacheService().getVanishUsers().getVanished().map { it.username }.contains(player.name)) "true" else "false"
+            return if (VanishAPI.get().getCacheService().getVanishUsers().values.any { it.isVanished && it.username == player.name }) "true" else "false"
         }
 
         if (params.equals("level", true)) {
@@ -110,7 +109,7 @@ private class HookPlaceholderAPI : PlaceholderExpansion() {
         }
 
         if (params.equals("count", true)) {
-            return VanishAPI.get().getCacheService().getVanishUsers().getVanished().filter { user -> user.isOnline }.size.toString()
+            return VanishAPI.get().getCacheService().getVanishUsers().values.count { user -> user.isVanished && user.isOnline }.toString()
         }
 
         if (params.equals("vanish_prefix", true)) {
@@ -125,16 +124,18 @@ private class HookPlaceholderAPI : PlaceholderExpansion() {
 
         if (params.startsWith("online_")) {
             val type = params.removePrefix("online_")
-            val vanishedOnlineUsers = VanishAPI.get().getCacheService().getVanishUsers().getOnlineVanished()
+            val cache = VanishAPI.get().getCacheService()
+            val vanishedOnlineNames = cache.getVanishUsers().getOnlineVanished().mapTo(HashSet()) { it.username }
 
-            return if (type.equals("here", true)) {
-                onlinePlayers.filter { onlinePlayer -> !vanishedOnlineUsers.map { vanishedOnlineUser -> vanishedOnlineUser.username }.contains(onlinePlayer.name) }.size.toString()
-            } else if (type.equals("total", true)) {
-                return VanishAPI.get().getCacheService().getUsers().values.filter { !vanishedOnlineUsers.map { vanishUser -> vanishUser.username }.contains(it.username) }.size.toString()
-            } else {
-                warn("vanished online users: ${vanishedOnlineUsers.joinToString(", ") { it.username }}")
-                warn("users by server: ${VanishAPI.get().getCacheService().getUsers().values.joinToString(", ") { "${it.username}:${it.serverId}" }}")
-                return VanishAPI.get().getCacheService().getUsers().getByServer(type).filter { !vanishedOnlineUsers.map { vanishUser -> vanishUser.username }.contains(it.username) }.size.toString()
+            return when {
+                type.equals("here", true) ->
+                    onlinePlayers.count { onlinePlayer -> onlinePlayer.name !in vanishedOnlineNames }.toString()
+
+                type.equals("total", true) ->
+                    cache.getUsers().values.count { it.username !in vanishedOnlineNames }.toString()
+
+                else ->
+                    cache.getUsers().getByServer(type).count { it.username !in vanishedOnlineNames }.toString()
             }
         }
 

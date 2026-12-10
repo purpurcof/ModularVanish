@@ -72,7 +72,7 @@ private class AdvancedServerListImpl : PlaceholderProvider("modularvanish") {
         }
 
         if (placeholder.equals("count", true)) {
-            return VanishAPI.get().getCacheService().getVanishUsers().values.filter { user -> user.isOnline && user.isVanished }.size.toString()
+            return VanishAPI.get().getCacheService().getVanishUsers().values.count { user -> user.isOnline && user.isVanished }.toString()
         }
 
         if (placeholder.equals("vanish_prefix", true)) {
@@ -85,12 +85,17 @@ private class AdvancedServerListImpl : PlaceholderProvider("modularvanish") {
 
         if (placeholder.startsWith("online_")) {
             val type = placeholder.substring(7)
-            val vanishedOnlineUsers = VanishAPI.get().getCacheService().getVanishUsers().values.filter { user -> user.isVanished && user.isOnline }
+            val cache = VanishAPI.get().getCacheService()
+            val vanishedOnlineNames = cache.getVanishUsers().values
+                .filter { user -> user.isVanished && user.isOnline }
+                .mapTo(HashSet()) { user -> user.username }
 
-            return if (type.equals("total", true)) {
-                VanishAPI.get().getCacheService().getUsers().size.minus(vanishedOnlineUsers.size).toString()
-            } else {
-                VanishAPI.get().getCacheService().getUsers().values.filter { it.serverId.equals(type, ignoreCase = true) }.toString()
+            return when {
+                type.equals("total", true) ->
+                    cache.getUsers().values.count { it.username !in vanishedOnlineNames }.toString()
+
+                else ->
+                    cache.getUsers().values.count { it.serverId.equals(type, ignoreCase = true) && it.username !in vanishedOnlineNames }.toString()
             }
         }
 

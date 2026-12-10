@@ -67,14 +67,17 @@ class AdvancedServerListImpl : PlaceholderProvider("modularvanish") {
         if (placeholder.startsWith("online_")) {
             val type = placeholder.substring(7)
             val vanishedOnlineUsers = VanishAPI.get().getCacheService().getVanishUsers().getOnlineVanished()
-            val vanishedOnlineUserNames = vanishedOnlineUsers.map { vanishedOnlineUser -> vanishedOnlineUser.username }
+            val vanishedOnlineUserNames = vanishedOnlineUsers.mapTo(HashSet()) { vanishedOnlineUser -> vanishedOnlineUser.username }
 
-            return if (type.equals("here", true)) {
-                onlinePlayers.filter { onlinePlayer -> !vanishedOnlineUserNames.contains(onlinePlayer.name) }.size.toString()
-            } else if (type.equals("total", true)) {
-                ModularVanishAPI.get().getCacheService().getUsers().values.filter { user -> !vanishedOnlineUserNames.contains(user.username) }.size.toString()
-            } else {
-                VanishAPI.get().getCacheService().getUsers().getByServer(type).filter { it.isOnline && !vanishedOnlineUserNames.contains(it.username) }.size.toString()
+            return when {
+                type.equals("here", true) ->
+                    onlinePlayers.count { onlinePlayer -> onlinePlayer.name !in vanishedOnlineUserNames }.toString()
+
+                type.equals("total", true) ->
+                    ModularVanishAPI.get().getCacheService().getUsers().values.count { user -> user.username !in vanishedOnlineUserNames }.toString()
+
+                else ->
+                    VanishAPI.get().getCacheService().getUsers().getByServer(type).count { it.isOnline && it.username !in vanishedOnlineUserNames }.toString()
             }
         }
 
