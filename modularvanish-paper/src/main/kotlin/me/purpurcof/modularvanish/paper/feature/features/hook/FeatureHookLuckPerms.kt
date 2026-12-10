@@ -26,18 +26,8 @@ import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.internal.paper.warn
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.feature.HookFeature
-import net.luckperms.api.LuckPermsProvider
-import net.luckperms.api.context.ContextCalculator
-import net.luckperms.api.context.ContextConsumer
-import net.luckperms.api.context.ContextSet
-import net.luckperms.api.context.ImmutableContextSet
-import net.luckperms.api.node.NodeEqualityPredicate
-import net.luckperms.api.node.types.PermissionNode
-import net.luckperms.api.query.QueryOptions
 import org.bukkit.Bukkit
-import org.bukkit.entity.Player
 import java.util.*
 
 @RegisteredFeature
@@ -59,20 +49,17 @@ class FeatureHookLuckPerms(
     override var enabled: Boolean = true
     override val plugin: String = "LuckPerms"
 
-    @Transient var vanishContext: VanishedContext? = null
-
     override fun enable() {
-        if (hasPlugin()) {
-            if (registerCustomContext) {
-                vanishContext = VanishedContext()
-                LuckPermsProvider.get().contextManager.registerCalculator(vanishContext!!)
-            }
+        if (hasPlugin() && registerCustomContext) {
+            LuckPermsHook.registerCalculator()
         }
         super.enable()
     }
 
     override fun disable(reload: Boolean) {
-        vanishContext?.let { LuckPermsProvider.get().contextManager.unregisterCalculator(it) }
+        if (hasPlugin()) {
+            LuckPermsHook.unregisterCalculator()
+        }
         super.disable(reload)
     }
 
@@ -82,29 +69,6 @@ class FeatureHookLuckPerms(
             warn("tried to check permission using LuckPerms, but the `${this.id}` feature is not active, fallback to bukkit permission check.")
             return Bukkit.getPlayer(uniqueId)?.hasPermission(permission) == true
         }
-        val user = LuckPermsProvider.get().userManager.getUser(uniqueId) ?: return false
-        val permissionNode = PermissionNode.builder(permission).value(true).build()
-        val userPermission = user
-            .data()
-            .contains(permissionNode, NodeEqualityPredicate.IGNORE_EXPIRY_TIME)
-            .asBoolean()
-        if (!userPermission) {
-            return user.getInheritedGroups(QueryOptions.defaultContextualOptions()).any { it.data().contains(permissionNode, NodeEqualityPredicate.IGNORE_EXPIRY_TIME).asBoolean() }
-        }
-        return userPermission
-    }
-}
-
-class VanishedContext : ContextCalculator<Player> {
-
-    override fun calculate(target: Player, contextConsumer: ContextConsumer) {
-        contextConsumer.accept("vanished", target.getCachedOrCreateVanishUser().isVanished.toString())
-    }
-
-    override fun estimatePotentialContexts(): ContextSet {
-        val builder = ImmutableContextSet.builder()
-        builder.add("vanished", "true")
-        builder.add("vanished", "false")
-        return builder.build()
+        return LuckPermsHook.hasPermission(uniqueId, permission)
     }
 }
