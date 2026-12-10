@@ -50,6 +50,7 @@ import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventB
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventBlockGrief
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventBlockPlace
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventChat
+import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventCommandDisclosure
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventCreatureTarget
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventDamage
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventFoodLevelChange
@@ -91,6 +92,7 @@ class PaperPlatform :
                 subclass(FeaturePreventBlockGrief::class)
                 subclass(FeaturePreventBlockPlace::class)
                 subclass(FeaturePreventChat::class)
+                subclass(FeaturePreventCommandDisclosure::class)
                 subclass(FeaturePreventCreatureTarget::class)
                 subclass(FeaturePreventDamage::class)
                 subclass(FeaturePreventFoodLevelChange::class)
