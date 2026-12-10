@@ -30,6 +30,7 @@ import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import me.purpurcof.modularvanish.internal.paper.command.CommandApiLifecycle
 import me.purpurcof.modularvanish.internal.paper.error
 import me.purpurcof.modularvanish.paper.api.Metrics
+import me.purpurcof.modularvanish.paper.api.PaperVanishEventBridge
 import me.purpurcof.modularvanish.paper.command.ModularVanishCommand
 import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.config.language
@@ -64,6 +65,7 @@ class ModularVanishPlugin : JavaPlugin() {
         language
 
         VanishManager
+        PaperVanishEventBridge.register()
 
         ModularVanishCommand()
 
@@ -86,6 +88,9 @@ class ModularVanishPlugin : JavaPlugin() {
 
     override fun onDisable() {
         runBlocking {
+            runCatching { PaperVanishEventBridge.unregister() }.onFailure {
+                logger.log(Level.SEVERE, "Failed to unregister the vanish event bridge", it)
+            }
             runCatching { VanishAPI.shutdown() }.onFailure {
                 logger.log(Level.SEVERE, "Failed to shut down ModularVanish API cleanly", it)
             }

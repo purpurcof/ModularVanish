@@ -130,6 +130,13 @@ class TypedMessagingService : MessagingService {
         return messagingService(MessagingCategoryTypes.SYNC_VANISH_USER).syncVanishUser(vanishUser)
     }
 
+    override suspend fun syncVanishEvent(payload: VanishEventPayload): Deferred<Boolean> {
+        if (!enabled || messageTypes.isEmpty()) {
+            return CompletableDeferred(true)
+        }
+        return messagingService(MessagingCategoryTypes.SYNC_VANISH_EVENT).syncVanishEvent(payload)
+    }
+
     fun messagingService(type: MessagingType): MessagingService {
         if (!enabled || messageTypes.isEmpty()) {
             return noOpMessagingService

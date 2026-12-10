@@ -65,4 +65,10 @@ interface MessagingService {
     fun syncVanishUserFuture(vanishUser: VanishUser): CompletableFuture<Boolean> = async(dispatcher) { syncVanishUser(vanishUser).await() }.asCompletableFuture()
 
     fun syncVanishUserBlocking(vanishUser: VanishUser): Boolean = runBlocking { syncVanishUser(vanishUser).await() }
+
+    suspend fun syncVanishEvent(payload: VanishEventPayload): Deferred<Boolean> = CompletableDeferred(true)
+
+    fun syncVanishEventFuture(payload: VanishEventPayload): CompletableFuture<Boolean> = async(dispatcher) { syncVanishEvent(payload).await() }.asCompletableFuture()
+
+    fun syncVanishEventBlocking(payload: VanishEventPayload): Boolean = runBlocking { syncVanishEvent(payload).await() }
 }

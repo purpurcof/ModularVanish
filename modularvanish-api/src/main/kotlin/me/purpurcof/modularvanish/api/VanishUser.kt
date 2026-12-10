@@ -26,6 +26,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.future.asCompletableFuture
 import kotlinx.coroutines.runBlocking
 import me.purpurcof.modularvanish.api.User.Companion.user
+import me.purpurcof.modularvanish.api.event.UserUnVanishEvent
+import me.purpurcof.modularvanish.api.event.UserVanishEvent
+import me.purpurcof.modularvanish.api.event.VanishEventBus
+import me.purpurcof.modularvanish.api.message.VanishEventPayload
 import me.purpurcof.modularvanish.api.storage.PlatformTable
 import me.purpurcof.modularvanish.internal.core.utils.async
 import me.purpurcof.modularvanish.internal.core.utils.launch
@@ -59,6 +63,10 @@ interface VanishUser : User {
     fun saveDisappear(options: VanishOptions) {
         isVanished = true
         VanishAPI.get().getCacheService().getVanishUsers()[uniqueId] = this
+        VanishEventBus.fire(UserVanishEvent(this, options))
+        launch(VanishAPI.get().getDatabase().dispatcher) {
+            VanishAPI.get().getMessagingService().syncVanishEvent(VanishEventPayload.from(this@VanishUser, true, options)).await()
+        }
         launch(VanishAPI.get().getDatabase().dispatcher) {
             saveAndSync()
         }
@@ -79,6 +87,10 @@ interface VanishUser : User {
     fun saveAppear(options: VanishOptions) {
         isVanished = false
         VanishAPI.get().getCacheService().getVanishUsers()[uniqueId] = this
+        VanishEventBus.fire(UserUnVanishEvent(this, options))
+        launch(VanishAPI.get().getDatabase().dispatcher) {
+            VanishAPI.get().getMessagingService().syncVanishEvent(VanishEventPayload.from(this@VanishUser, false, options)).await()
+        }
         launch(VanishAPI.get().getDatabase().dispatcher) {
             saveAndSync()
         }

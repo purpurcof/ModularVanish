@@ -24,16 +24,49 @@ import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.player.ServerPostConnectEvent
 import kotlinx.coroutines.awaitAll
 import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.event.UserUnVanishEvent
+import me.purpurcof.modularvanish.api.event.UserVanishEvent
+import me.purpurcof.modularvanish.api.event.VanishEventBus
+import me.purpurcof.modularvanish.api.event.VanishEventListener
 import me.purpurcof.modularvanish.internal.velocity.launch
 import me.purpurcof.modularvanish.internal.velocity.server
+import me.purpurcof.modularvanish.velocity.VelocityPlatformAdapter
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getOrCreateVanishUser
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.getVanishUser
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.velocityAdapt
 import me.purpurcof.modularvanish.velocity.event.VelocityUserUnVanishEvent
 import me.purpurcof.modularvanish.velocity.event.VelocityUserVanishEvent
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.jvm.optionals.getOrNull
 
 object VanishManager {
+
+    private val knownStates = ConcurrentHashMap<UUID, Boolean>()
+
+    private val remoteEvents = object : VanishEventListener {
+        override fun onVanish(event: UserVanishEvent) {
+            if (!event.remote) return
+            val user = VelocityPlatformAdapter.adapt(event.user)
+            if (knownStates.put(user.uniqueId, true) == true) return
+            server.eventManager.fireAndForget(VelocityUserVanishEvent(user, event.options))
+        }
+
+        override fun onUnVanish(event: UserUnVanishEvent) {
+            if (!event.remote) return
+            val user = VelocityPlatformAdapter.adapt(event.user)
+            if (knownStates.put(user.uniqueId, false) == false) return
+            server.eventManager.fireAndForget(VelocityUserUnVanishEvent(user, event.options))
+        }
+    }
+
+    init {
+        VanishEventBus.register(remoteEvents)
+    }
+
+    fun unregisterEventBridge() {
+        VanishEventBus.unregister(remoteEvents)
+    }
 
     @Subscribe
     private fun onPostLogin(event: ServerPostConnectEvent) {
@@ -52,6 +85,7 @@ object VanishManager {
             } else {
                 server.eventManager.fireAndForget(VelocityUserUnVanishEvent(user, joinOptions))
             }
+            knownStates[user.uniqueId] = user.isVanished
         }
     }
 
@@ -65,6 +99,7 @@ object VanishManager {
                 if (user.isVanished) {
                     server.eventManager.fireAndForget(VelocityUserUnVanishEvent(user, user.currentOptions.copy(isOnQuit = true)))
                 }
+                knownStates[user.uniqueId] = false
             }
             VanishAPI.get().getDatabase().removeUser(player.uniqueId).await()
         }

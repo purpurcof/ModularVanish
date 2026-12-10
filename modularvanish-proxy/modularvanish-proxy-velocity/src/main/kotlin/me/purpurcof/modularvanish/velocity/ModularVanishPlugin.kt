@@ -97,6 +97,9 @@ class ModularVanishPlugin @Inject constructor(
 
     @Subscribe
     fun onProxyShutdown(event: ProxyShutdownEvent) {
+        runCatching { VanishManager.unregisterEventBridge() }.onFailure {
+            logger.error("Failed to unregister the vanish event bridge", it)
+        }
         runCatching { VanishAPI.shutdown() }.onFailure {
             logger.error("Failed to shut down ModularVanish API cleanly", it)
         }

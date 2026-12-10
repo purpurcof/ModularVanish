@@ -26,8 +26,10 @@ import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishUser
+import me.purpurcof.modularvanish.api.event.VanishEventBus
 import me.purpurcof.modularvanish.api.message.MessagingCategoryTypes
 import me.purpurcof.modularvanish.api.message.MessagingService
+import me.purpurcof.modularvanish.api.message.VanishEventPayload
 import me.purpurcof.modularvanish.api.storage.redis.RedisConfig
 import me.purpurcof.modularvanish.api.storage.redis.RedisConnection
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
@@ -48,14 +50,18 @@ class RedisMessagingService(
 
     val syncUserPublisher = SyncUserPublisher().apply { this.register() }
     val syncVanishUserPublisher = SyncVanishUserPublisher().apply { this.register() }
+    val syncVanishEventPublisher = SyncVanishEventPublisher().apply { this.register() }
 
     override suspend fun syncUser(user: User): Deferred<Boolean> = syncUserPublisher.sync(user)
 
     override suspend fun syncVanishUser(vanishUser: VanishUser): Deferred<Boolean> = syncVanishUserPublisher.sync(vanishUser)
 
+    override suspend fun syncVanishEvent(payload: VanishEventPayload): Deferred<Boolean> = syncVanishEventPublisher.sync(payload)
+
     override suspend fun shutdown(): Deferred<Boolean> {
         syncUserPublisher.shutdown()
         syncVanishUserPublisher.shutdown()
+        syncVanishEventPublisher.shutdown()
 
         if (connection.connected) {
             connection.disconnect().await()
@@ -121,6 +127,30 @@ class RedisMessagingService(
                     excludeSource = true,
                 ),
             )
+        }
+    }
+
+    inner class SyncVanishEventPublisher :
+        RedisPublisher<VanishEventPayload, Boolean>(
+            MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_VANISH_EVENT.id),
+            RedisConnectionMeta(connection.redis, dispatcher),
+            Platform.get().logger,
+        ) {
+        override fun handle(payload: VanishEventPayload): Boolean? {
+            VanishEventBus.fire(payload.toEvent(remote = true))
+            return true
+        }
+
+        suspend fun sync(payload: VanishEventPayload): CompletableDeferred<Boolean> {
+            publish(
+                PayloadWrapper(
+                    uniqueId = UUID.randomUUID(),
+                    payload = payload,
+                    behaviour = PayloadBehaviour.FORWARD,
+                    excludeSource = true,
+                ),
+            )
+            return CompletableDeferred(true)
         }
     }
 }
