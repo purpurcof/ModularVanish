@@ -19,10 +19,12 @@
  */
 package me.purpurcof.modularvanish.api.cache
 
+import java.util.concurrent.ConcurrentHashMap
+
 class Cache<K, V>(
     override val id: String,
 ) : ICache<K, V>,
-    MutableMap<K, V> by mutableMapOf() {
+    MutableMap<K, V> by ConcurrentHashMap() {
 
     fun getValue(key: K): V? = this[key]
 }

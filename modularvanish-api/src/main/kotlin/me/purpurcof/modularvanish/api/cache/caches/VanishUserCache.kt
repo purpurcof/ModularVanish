@@ -51,7 +51,7 @@ class VanishUserCache :
 
     override fun getOnlineVanished(): List<VanishUser> = this.getVanished().filter { it.isOnline }
 
-    override fun getVanishedCount(): Int = this.getVanished().size
+    override fun getVanishedCount(): Int = this.values.count { it.isVanished }
 
-    override fun getOnlineVanishedCount(): Int = this.getOnlineVanished().size
+    override fun getOnlineVanishedCount(): Int = this.values.count { it.isVanished && it.isOnline }
 }
