@@ -31,6 +31,8 @@ import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.internal.paper.launch
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
+import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
+import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.config.language
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
@@ -58,6 +60,12 @@ class FeatureState(
     @Configurable val checkPermissionOnQuit: Boolean = true,
     @YamlComment("Whether to check permission when a player quits the server")
     @Configurable val checkPermissionOnJoin: Boolean = true,
+    @YamlComment(
+        "Whether to set the player's invisible flag while vanished using the Bukkit API.",
+        "Improves compatibility with plugins that check Player#isInvisible, such as PurpurExtras.",
+        "Players who are allowed to see vanished players will also see them as invisible entities.",
+    )
+    @Configurable val useBukkitInvisibilityApi: Boolean = false,
 ) : ListenedFeature() {
 
     @Transient override val id = "state"
@@ -145,5 +153,16 @@ class FeatureState(
         launch {
             user.saveAndSync()
         }
+    }
+
+    @EventHandler
+    private fun onVanish(event: PaperUserVanishEvent) {
+        if (!useBukkitInvisibilityApi) return
+        event.user.player()?.isInvisible = true
+    }
+
+    @EventHandler
+    private fun onUnVanish(event: PaperUserUnVanishEvent) {
+        event.user.player()?.isInvisible = false
     }
 }
