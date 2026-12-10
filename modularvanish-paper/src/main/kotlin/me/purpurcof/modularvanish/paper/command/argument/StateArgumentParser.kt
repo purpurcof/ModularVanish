@@ -28,14 +28,12 @@ class StateArgumentParser(
     private val allowedStates: Set<String> = setOf("on", "off"),
 ) {
 
-    fun argument(name: String): CustomArgument<String, String> {
-        return CustomArgument(StringArgument(name)) { info ->
-            val state = info.input().lowercase()
-            if (state in allowedStates) {
-                state
-            } else {
-                throw CustomArgument.CustomArgumentException.fromString(invalidStateMessage())
-            }
-        }.suggest(allowedStates.toList())
-    }
+    fun argument(name: String): CustomArgument<String, String> = CustomArgument(StringArgument(name)) { info ->
+        val state = info.input().lowercase()
+        if (state in allowedStates) {
+            state
+        } else {
+            throw CustomArgument.CustomArgumentException.fromString(invalidStateMessage())
+        }
+    }.suggest(allowedStates.toList())
 }

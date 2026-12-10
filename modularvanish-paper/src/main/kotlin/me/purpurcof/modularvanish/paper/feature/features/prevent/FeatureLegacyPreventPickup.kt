@@ -22,21 +22,22 @@ package me.purpurcof.modularvanish.paper.feature.features.prevent
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import org.bukkit.event.EventHandler
-import org.bukkit.event.player.PlayerPickupItemEvent
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
+import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
+import org.bukkit.event.EventHandler
+import org.bukkit.event.player.PlayerPickupItemEvent
 
 @RegisteredFeature
 @Serializable
 @SerialName("legacy_prevent_pickup")
-class FeatureLegacyPreventPickup: ListenedFeature() {
+class FeatureLegacyPreventPickup : ListenedFeature() {
 
     @Transient override val id = "legacy_prevent_pickup"
     override var enabled: Boolean = true
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     override var condition: Boolean = !ServerVersion.supports(9)

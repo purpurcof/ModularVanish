@@ -23,13 +23,8 @@ import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.EntitySelectorArgument.OnePlayer
 import dev.jorel.commandapi.arguments.IntegerArgument
 import dev.jorel.commandapi.executors.CommandArguments
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
-import org.bukkit.OfflinePlayer
-import org.bukkit.command.CommandSender
-import org.bukkit.entity.Player
-import org.bukkit.event.Listener
-import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.ModularVanishAPI
+import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishOptions
 import me.purpurcof.modularvanish.api.feature.Feature
@@ -38,11 +33,24 @@ import me.purpurcof.modularvanish.api.feature.RegisteredFeatureHandler
 import me.purpurcof.modularvanish.api.message.MessageConfig
 import me.purpurcof.modularvanish.api.storage.StorageConfig
 import me.purpurcof.modularvanish.api.utils.Paste
+import me.purpurcof.modularvanish.internal.core.utils.MilliCounter
+import me.purpurcof.modularvanish.internal.paper.async
+import me.purpurcof.modularvanish.internal.paper.command.PaperCommand
+import me.purpurcof.modularvanish.internal.paper.command.commandNodePermission
+import me.purpurcof.modularvanish.internal.paper.command.dsl
+import me.purpurcof.modularvanish.internal.paper.command.withGeneratedPermission
+import me.purpurcof.modularvanish.internal.paper.command.withUsePermission
+import me.purpurcof.modularvanish.internal.paper.plugin
+import me.purpurcof.modularvanish.internal.paper.pluginDirectory
+import me.purpurcof.modularvanish.internal.paper.runAsync
+import me.purpurcof.modularvanish.internal.paper.runSync
+import me.purpurcof.modularvanish.internal.paper.unregisterListener
+import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils.component
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getOrAddVanishUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.user
-import me.purpurcof.modularvanish.paper.command.argument.FeatureOption
 import me.purpurcof.modularvanish.paper.command.argument.FeatureArgumentParser
+import me.purpurcof.modularvanish.paper.command.argument.FeatureOption
 import me.purpurcof.modularvanish.paper.command.argument.FeatureOptionArgumentParser
 import me.purpurcof.modularvanish.paper.command.argument.FeatureValueArgumentParser
 import me.purpurcof.modularvanish.paper.command.argument.OfflinePlayerArgumentParser
@@ -54,28 +62,21 @@ import me.purpurcof.modularvanish.paper.feature.features.FeatureLevel
 import me.purpurcof.modularvanish.paper.feature.features.FeatureUpdate
 import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendPrefixComponent
 import me.purpurcof.modularvanish.paper.utils.ServerUtils
-import me.purpurcof.modularvanish.internal.paper.async
-import me.purpurcof.modularvanish.internal.paper.plugin
-import me.purpurcof.modularvanish.internal.paper.pluginDirectory
-import me.purpurcof.modularvanish.internal.paper.runAsync
-import me.purpurcof.modularvanish.internal.paper.runSync
-import me.purpurcof.modularvanish.internal.paper.unregisterListener
-import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils.component
-import me.purpurcof.modularvanish.internal.paper.command.PaperCommand
-import me.purpurcof.modularvanish.internal.paper.command.commandNodePermission
-import me.purpurcof.modularvanish.internal.paper.command.command as commandNode
-import me.purpurcof.modularvanish.internal.paper.command.dsl
-import me.purpurcof.modularvanish.internal.paper.command.withGeneratedPermission
-import me.purpurcof.modularvanish.internal.paper.command.withUsePermission
-import me.purpurcof.modularvanish.internal.core.utils.MilliCounter
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
+import org.bukkit.OfflinePlayer
+import org.bukkit.command.CommandSender
+import org.bukkit.entity.Player
+import org.bukkit.event.Listener
 import java.io.File
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
+import me.purpurcof.modularvanish.internal.paper.command.command as commandNode
 
-class ModularVanishCommand : PaperCommand(
-    Settings.get().vanishCommand.name,
-    *Settings.get().vanishCommand.aliases.toTypedArray(),
-) {
+class ModularVanishCommand :
+    PaperCommand(
+        Settings.get().vanishCommand.name,
+        *Settings.get().vanishCommand.aliases.toTypedArray(),
+    ) {
 
     private val commandRoot = Settings.get().vanishCommand.name.lowercase()
 
@@ -124,27 +125,23 @@ class ModularVanishCommand : PaperCommand(
         createToggleFeatureAliasCommand().register(plugin)
     }
 
-    private fun createRootStateCommand(state: String): CommandAPICommand {
-        return commandNode(state) {
-            withUsePermission()
-            executesSuspend { sender, _ ->
-                handleRootCommand(sender, null, state)
-            }
+    private fun createRootStateCommand(state: String): CommandAPICommand = commandNode(state) {
+        withUsePermission()
+        executesSuspend { sender, _ ->
+            handleRootCommand(sender, null, state)
         }
     }
 
-    private fun createPlayerCommand(): CommandAPICommand {
-        return commandNode("player") {
-            withUsePermission()
-            arguments(offlinePlayerArgumentParser.argument("player"))
-            optionalArguments(stateArgumentParser.argument("state"))
-            executesSuspend { sender, args ->
-                handleRootCommand(
-                    sender = sender,
-                    targetPlayer = args.required("player", OfflinePlayer::class.java),
-                    state = args.optional("state", String::class.java),
-                )
-            }
+    private fun createPlayerCommand(): CommandAPICommand = commandNode("player") {
+        withUsePermission()
+        arguments(offlinePlayerArgumentParser.argument("player"))
+        optionalArguments(stateArgumentParser.argument("state"))
+        executesSuspend { sender, args ->
+            handleRootCommand(
+                sender = sender,
+                targetPlayer = args.required("player", OfflinePlayer::class.java),
+                state = args.optional("state", String::class.java),
+            )
         }
     }
 
@@ -188,72 +185,68 @@ class ModularVanishCommand : PaperCommand(
         }
     }
 
-    private fun createPasteCommand(): CommandAPICommand {
-        return commandNode("paste") {
-            withGeneratedPermission(commandRoot, "paste")
-            executesSuspend { sender, _ ->
-                sender.sendPrefixComponent(language.paste.generating)
-                async {
-                    try {
-                        val blockedWords = listOf("host", "port", "database", "username", "password")
-                        val databaseKey = Paste(
-                            "yaml",
-                            StorageConfig.file.readLines().filter { line ->
-                                blockedWords.none { blockedWord -> line.contains(blockedWord) }
-                            },
-                        ).post().await()
-                        val settingsKey = Paste("yaml", Settings.settingsFile.readLines()).post().await()
-                        val latestLogFile = File(File(pluginDirectory.parentFile.parentFile, "logs"), "latest.log")
-                        if (latestLogFile.exists()) {
-                            val logKey = Paste("log", latestLogFile.readLines()).post().await()
-                            val featurePastes = Features.features().associate { feature ->
-                                feature.id to File(Feature.directory(feature.category), "${feature.id}.yml").readLines()
-                            }
-                            val featureKey = Paste(
-                                "yaml",
-                                featurePastes.map { "${it.key}:\n     ${it.value.joinToString("\n     ")}" },
-                            ).post().await()
-                            generateMainPaste(
-                                sender,
-                                mapOf(
-                                    "storage.yml" to Paste.url(databaseKey),
-                                    "settings.yml" to Paste.url(settingsKey),
-                                    "latest.log" to Paste.url(logKey),
-                                    "features" to Paste.url(featureKey),
-                                ),
-                            )
-                        } else {
-                            generateMainPaste(sender, mapOf("settings.yml" to Paste.url(settingsKey)))
+    private fun createPasteCommand(): CommandAPICommand = commandNode("paste") {
+        withGeneratedPermission(commandRoot, "paste")
+        executesSuspend { sender, _ ->
+            sender.sendPrefixComponent(language.paste.generating)
+            async {
+                try {
+                    val blockedWords = listOf("host", "port", "database", "username", "password")
+                    val databaseKey = Paste(
+                        "yaml",
+                        StorageConfig.file.readLines().filter { line ->
+                            blockedWords.none { blockedWord -> line.contains(blockedWord) }
+                        },
+                    ).post().await()
+                    val settingsKey = Paste("yaml", Settings.settingsFile.readLines()).post().await()
+                    val latestLogFile = File(File(pluginDirectory.parentFile.parentFile, "logs"), "latest.log")
+                    if (latestLogFile.exists()) {
+                        val logKey = Paste("log", latestLogFile.readLines()).post().await()
+                        val featurePastes = Features.features().associate { feature ->
+                            feature.id to File(Feature.directory(feature.category), "${feature.id}.yml").readLines()
                         }
-                    } catch (exception: Exception) {
-                        exception.printStackTrace()
-                        sender.sendPrefixComponent(language.paste.failedToGenerate)
+                        val featureKey = Paste(
+                            "yaml",
+                            featurePastes.map { "${it.key}:\n     ${it.value.joinToString("\n     ")}" },
+                        ).post().await()
+                        generateMainPaste(
+                            sender,
+                            mapOf(
+                                "storage.yml" to Paste.url(databaseKey),
+                                "settings.yml" to Paste.url(settingsKey),
+                                "latest.log" to Paste.url(logKey),
+                                "features" to Paste.url(featureKey),
+                            ),
+                        )
+                    } else {
+                        generateMainPaste(sender, mapOf("settings.yml" to Paste.url(settingsKey)))
                     }
+                } catch (exception: Exception) {
+                    exception.printStackTrace()
+                    sender.sendPrefixComponent(language.paste.failedToGenerate)
                 }
             }
         }
     }
 
-    private fun createReloadCommand(): CommandAPICommand {
-        return commandNode("reload") {
-            withGeneratedPermission(commandRoot, "reload")
-            executes { sender, _ ->
-                Features.features().forEach { feature ->
-                    feature.disable(true)
-                    if (feature is Listener) {
-                        unregisterListener(feature)
-                    }
+    private fun createReloadCommand(): CommandAPICommand = commandNode("reload") {
+        withGeneratedPermission(commandRoot, "reload")
+        executes { sender, _ ->
+            Features.features().forEach { feature ->
+                feature.disable(true)
+                if (feature is Listener) {
+                    unregisterListener(feature)
                 }
-                Features.clearFeatures()
-                Features.resetAllUserFeatureStates()
-                Settings.reload()
-                StorageConfig.reload()
-                MessageConfig.reload()
-                ModularVanishAPI.reloadMessaging(Settings.get().general.proxyMode)
-                language = LanguageConfig.fromConfig() ?: LanguageConfig.defaultConfig()
-                RegisteredFeatureHandler.process()
-                sender.sendPrefixComponent(language.general.reloaded)
             }
+            Features.clearFeatures()
+            Features.resetAllUserFeatureStates()
+            Settings.reload()
+            StorageConfig.reload()
+            MessageConfig.reload()
+            ModularVanishAPI.reloadMessaging(Settings.get().general.proxyMode)
+            language = LanguageConfig.fromConfig() ?: LanguageConfig.defaultConfig()
+            RegisteredFeatureHandler.process()
+            sender.sendPrefixComponent(language.general.reloaded)
         }
     }
 
@@ -427,85 +420,81 @@ class ModularVanishCommand : PaperCommand(
         }
     }
 
-    private fun createToggleFeatureAliasCommand(): CommandAPICommand {
-        return commandNode("togglefeature") {
-            withGeneratedPermission(commandRoot, "feature", "toggleplayer")
-            arguments(featureArgumentParser.argument("feature"))
-            optionalArguments(OnePlayer("player"))
-            executesSuspend { sender, args ->
-                toggleFeatureForPlayer(sender, args)
-            }
+    private fun createToggleFeatureAliasCommand(): CommandAPICommand = commandNode("togglefeature") {
+        withGeneratedPermission(commandRoot, "feature", "toggleplayer")
+        arguments(featureArgumentParser.argument("feature"))
+        optionalArguments(OnePlayer("player"))
+        executesSuspend { sender, args ->
+            toggleFeatureForPlayer(sender, args)
         }
     }
 
-    private fun createTestCommand(): CommandAPICommand {
-        return commandNode("test") {
-            withGeneratedPermission(commandRoot, "test")
+    private fun createTestCommand(): CommandAPICommand = commandNode("test") {
+        withGeneratedPermission(commandRoot, "test")
 
-            subcommand("users", commandNodePermission(commandRoot, "test", "users")) {
-                executesSuspend { sender, _ ->
-                    sender.sendPrefixComponent("<gray>Fetching vanish users from database...")
-                    sender.sendPrefixComponent(
-                        "<green>Database Vanished Users: <yellow>${
-                            VanishAPI.get().getDatabase().getVanishUsers().await()
-                                .filter { it.isVanished }
-                                .map { it.username }
-                        }",
-                    )
-                    sender.sendPrefixComponent(
-                        "<green>Cache Vanished Users: <yellow>${
-                            VanishAPI.get().getCacheService().getVanishUsers().values.map { it.username }
-                        }",
-                    )
+        subcommand("users", commandNodePermission(commandRoot, "test", "users")) {
+            executesSuspend { sender, _ ->
+                sender.sendPrefixComponent("<gray>Fetching vanish users from database...")
+                sender.sendPrefixComponent(
+                    "<green>Database Vanished Users: <yellow>${
+                        VanishAPI.get().getDatabase().getVanishUsers().await()
+                            .filter { it.isVanished }
+                            .map { it.username }
+                    }",
+                )
+                sender.sendPrefixComponent(
+                    "<green>Cache Vanished Users: <yellow>${
+                        VanishAPI.get().getCacheService().getVanishUsers().values.map { it.username }
+                    }",
+                )
+            }
+        }
+
+        subcommand("database", commandNodePermission(commandRoot, "test", "database")) {
+            subcommand("data", commandNodePermission(commandRoot, "test", "database", "data")) {
+                optionalArguments(IntegerArgument("limit", 1, 10000))
+                executesSuspend { sender, args ->
+                    val limit = args.optional("limit", Int::class.javaObjectType) ?: 50
+                    val database = VanishAPI.get().getDatabase()
+
+                    val counter = MilliCounter().apply { start() }
+                    database.getVanishUsers().await().take(limit).forEachIndexed { index, user ->
+                        val properties = user::class.memberProperties
+                            .filterIsInstance<KProperty1<Any, *>>()
+                            .joinToString(" <green>|</green> ") { property ->
+                                runCatching { "<gray>${property.name}: <white>${property.call(user)}" }
+                                    .getOrDefault("<gray>${property.name}: <red>Access Error")
+                            }
+
+                        sender.sendPrefixComponent("<gold>[${index + 1}] <gray>$properties")
+                    }
+                    counter.stop()
+                    sender.sendPrefixComponent("<gray>Took <green>${counter.get()}ms</green>")
                 }
             }
 
-            subcommand("database", commandNodePermission(commandRoot, "test", "database")) {
-                subcommand("data", commandNodePermission(commandRoot, "test", "database", "data")) {
-                    optionalArguments(IntegerArgument("limit", 1, 10000))
-                    executesSuspend { sender, args ->
-                        val limit = args.optional("limit", Int::class.javaObjectType) ?: 50
-                        val database = VanishAPI.get().getDatabase()
+            subcommand("performance", commandNodePermission(commandRoot, "test", "database", "performance")) {
+                optionalArguments(
+                    IntegerArgument("amount", 1, 10000),
+                    IntegerArgument("tries", 1, 10),
+                )
+                executesSuspend { sender, args ->
+                    val amount = args.optional("amount", Int::class.javaObjectType) ?: 1
+                    val tries = args.optional("tries", Int::class.javaObjectType) ?: 1
+                    val database = VanishAPI.get().getDatabase()
 
+                    repeat(tries) { iteration ->
                         val counter = MilliCounter().apply { start() }
-                        database.getVanishUsers().await().take(limit).forEachIndexed { index, user ->
-                            val properties = user::class.memberProperties
-                                .filterIsInstance<KProperty1<Any, *>>()
-                                .joinToString(" <green>|</green> ") { property ->
-                                    runCatching { "<gray>${property.name}: <white>${property.call(user)}" }
-                                        .getOrDefault("<gray>${property.name}: <red>Access Error")
-                                }
-
-                            sender.sendPrefixComponent("<gold>[${index + 1}] <gray>$properties")
+                        sender.sendPrefixComponent(
+                            "<gold>[${iteration + 1}] <gray>Trying <green>$amount Get Users</green> from data storage",
+                        )
+                        repeat(amount) {
+                            database.getVanishUsers().await()
                         }
                         counter.stop()
-                        sender.sendPrefixComponent("<gray>Took <green>${counter.get()}ms</green>")
-                    }
-                }
-
-                subcommand("performance", commandNodePermission(commandRoot, "test", "database", "performance")) {
-                    optionalArguments(
-                        IntegerArgument("amount", 1, 10000),
-                        IntegerArgument("tries", 1, 10),
-                    )
-                    executesSuspend { sender, args ->
-                        val amount = args.optional("amount", Int::class.javaObjectType) ?: 1
-                        val tries = args.optional("tries", Int::class.javaObjectType) ?: 1
-                        val database = VanishAPI.get().getDatabase()
-
-                        repeat(tries) { iteration ->
-                            val counter = MilliCounter().apply { start() }
-                            sender.sendPrefixComponent(
-                                "<gold>[${iteration + 1}] <gray>Trying <green>${amount} Get Users</green> from data storage",
-                            )
-                            repeat(amount) {
-                                database.getVanishUsers().await()
-                            }
-                            counter.stop()
-                            sender.sendPrefixComponent(
-                                "<gold>[${iteration + 1}] <gray>Took <green>${counter.get()}ms</green>",
-                            )
-                        }
+                        sender.sendPrefixComponent(
+                            "<gold>[${iteration + 1}] <gray>Took <green>${counter.get()}ms</green>",
+                        )
                     }
                 }
             }
@@ -615,11 +604,7 @@ class ModularVanishCommand : PaperCommand(
         )
     }
 
-    private fun <T : Any> CommandArguments.required(name: String, type: Class<T>): T? {
-        return getByClass(name, type)
-    }
+    private fun <T : Any> CommandArguments.required(name: String, type: Class<T>): T? = getByClass(name, type)
 
-    private fun <T : Any> CommandArguments.optional(name: String, type: Class<T>): T? {
-        return getOptionalByClass(name, type).orElse(null)
-    }
+    private fun <T : Any> CommandArguments.optional(name: String, type: Class<T>): T? = getOptionalByClass(name, type).orElse(null)
 }

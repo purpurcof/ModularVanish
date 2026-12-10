@@ -20,21 +20,21 @@
 package me.purpurcof.modularvanish.velocity.api
 
 import com.velocitypowered.api.proxy.Player
-import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.Permissions
+import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishOptions
 import me.purpurcof.modularvanish.api.VanishUser
 import me.purpurcof.modularvanish.api.feature.Features
+import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import me.purpurcof.modularvanish.velocity.VelocityPlatformAdapter
 import me.purpurcof.modularvanish.velocity.feature.features.hook.FeatureHookLuckPerms
-import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
 
 open class VelocityVanishUser(
     override val uniqueId: UUID,
-    override var username: String
+    override var username: String,
 ) : VanishUser {
 
     override var serverId: String = Platform.get().serverId
@@ -44,18 +44,20 @@ open class VelocityVanishUser(
     override var isOnline: Boolean = player() != null
     override var vanishLevel: Int = 0
         get() = player()?.let { player ->
-                val luckPermsHook = Features.getFeatureById("hook_luckperms") as? FeatureHookLuckPerms
-                if (luckPermsHook?.isActive() == true) {
-                    luckPermsHook.getPermissions(uniqueId)
-                        .filter { it.startsWith("modularvanish.level.") }
-                        .maxOfOrNull { it.substringAfter("modularvanish.level.").toIntOrNull() ?: field }
-                        ?: if (hasPermission(Permissions.VANISH)) 1 else {
-                            if (isVanished) 1 else field
-                        }
-                } else {
-                    field
-                }
-            } ?: field
+            val luckPermsHook = Features.getFeatureById("hook_luckperms") as? FeatureHookLuckPerms
+            if (luckPermsHook?.isActive() == true) {
+                luckPermsHook.getPermissions(uniqueId)
+                    .filter { it.startsWith("modularvanish.level.") }
+                    .maxOfOrNull { it.substringAfter("modularvanish.level.").toIntOrNull() ?: field }
+                    ?: if (hasPermission(Permissions.VANISH)) {
+                        1
+                    } else {
+                        if (isVanished) 1 else field
+                    }
+            } else {
+                field
+            }
+        } ?: field
 
     override fun stateText(isVanished: Boolean) = if (isVanished) "<green>ON</green>" else "<red>OFF</red>"
 
@@ -71,18 +73,14 @@ open class VelocityVanishUser(
         super.appear(options)
     }
 
-    override fun hasPermission(permission: String): Boolean {
-        return player()?.hasPermission(permission) == true
-    }
+    override fun hasPermission(permission: String): Boolean = player()?.hasPermission(permission) == true
 
     companion object {
         @JvmStatic
-        fun fromUser(vanishUser: VanishUser): VelocityVanishUser {
-            return VelocityVanishUser(vanishUser.uniqueId, vanishUser.username).apply {
-                this.isOnline = vanishUser.isOnline
-                this.isVanished = vanishUser.isVanished
-                this.vanishLevel = vanishUser.vanishLevel
-            }
+        fun fromUser(vanishUser: VanishUser): VelocityVanishUser = VelocityVanishUser(vanishUser.uniqueId, vanishUser.username).apply {
+            this.isOnline = vanishUser.isOnline
+            this.isVanished = vanishUser.isVanished
+            this.vanishLevel = vanishUser.vanishLevel
         }
 
         @JvmStatic
@@ -98,9 +96,6 @@ open class VelocityVanishUser(
         }
 
         @JvmStatic
-        fun VanishUser.velocityAdapt(): VelocityVanishUser {
-            return VelocityPlatformAdapter.adapt(this)
-        }
+        fun VanishUser.velocityAdapt(): VelocityVanishUser = VelocityPlatformAdapter.adapt(this)
     }
-
 }

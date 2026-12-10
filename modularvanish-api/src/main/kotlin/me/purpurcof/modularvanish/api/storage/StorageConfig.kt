@@ -19,15 +19,15 @@
  */
 package me.purpurcof.modularvanish.api.storage
 
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.Platform
+import me.purpurcof.modularvanish.api.feature.Feature.Companion.directory
 import me.purpurcof.modularvanish.api.storage.redis.RedisConfig
 import me.purpurcof.modularvanish.api.storage.sql.SQLConfig
 import me.purpurcof.modularvanish.api.storage.websocket.WebSocketConfig
 import me.purpurcof.modularvanish.internal.core.configuration.Config
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
-import com.charleskorn.kaml.YamlComment
-import me.purpurcof.modularvanish.api.feature.Feature.Companion.directory
 import org.spongepowered.configurate.serialize.TypeSerializerCollection
 import java.io.File
 
@@ -61,6 +61,7 @@ class StorageConfig(
 
     companion object {
         private const val FILE_NAME = "storage.yml"
+
         @JvmStatic
         val file = File(Platform.get().rootDirectory, FILE_NAME)
 
@@ -68,19 +69,13 @@ class StorageConfig(
         private var config: StorageConfig = fromConfig() ?: defaultConfig()
 
         @JvmStatic
-        fun get(): StorageConfig {
-            return config
-        }
+        fun get(): StorageConfig = config
 
         @JvmStatic
-        fun defaultConfig(): StorageConfig {
-            return StorageConfig().also { it.save() }
-        }
+        fun defaultConfig(): StorageConfig = StorageConfig().also { it.save() }
 
         @JvmStatic
-        fun fromConfig(): StorageConfig? {
-            return Config.fromFile<StorageConfig>(File(Platform.get().rootDirectory, FILE_NAME))
-        }
+        fun fromConfig(): StorageConfig? = Config.fromFile<StorageConfig>(File(Platform.get().rootDirectory, FILE_NAME))
 
         @JvmStatic
         fun reload(): StorageConfig {

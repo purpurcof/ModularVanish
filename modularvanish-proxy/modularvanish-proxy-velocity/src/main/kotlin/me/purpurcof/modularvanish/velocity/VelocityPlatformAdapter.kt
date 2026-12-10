@@ -23,9 +23,9 @@ import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.PlatformAdapter
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishUser
+import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import me.purpurcof.modularvanish.velocity.api.VelocityUser
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser
-import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import java.util.UUID
 import kotlin.jvm.optionals.getOrNull
 
@@ -35,21 +35,15 @@ object VelocityPlatformAdapter : PlatformAdapter<VelocityUser, VelocityVanishUse
         return VelocityUser(user.uniqueId, user.username, user.isOnline, serverId)
     }
 
-    override fun adapt(vanishUser: VanishUser): VelocityVanishUser {
-        return VelocityVanishUser(vanishUser.uniqueId, vanishUser.username).also {
-            it.currentOptions = vanishUser.currentOptions
-            it.isVanished = vanishUser.isVanished
-            it.vanishLevel = vanishUser.vanishLevel
-        }
+    override fun adapt(vanishUser: VanishUser): VelocityVanishUser = VelocityVanishUser(vanishUser.uniqueId, vanishUser.username).also {
+        it.currentOptions = vanishUser.currentOptions
+        it.isVanished = vanishUser.isVanished
+        it.vanishLevel = vanishUser.vanishLevel
     }
 
-    fun get(): VelocityPlatformAdapter {
-        return this
-    }
+    fun get(): VelocityPlatformAdapter = this
 
-    private fun resolveServerId(uniqueId: UUID, serverId: String?): String {
-        return serverId
-            ?: VelocityRuntime.getPlayer(uniqueId)?.currentServer?.getOrNull()?.serverInfo?.name?.takeUnless { it.isEmpty() }
-            ?: Platform.get().serverId
-    }
+    private fun resolveServerId(uniqueId: UUID, serverId: String?): String = serverId
+        ?: VelocityRuntime.getPlayer(uniqueId)?.currentServer?.getOrNull()?.serverInfo?.name?.takeUnless { it.isEmpty() }
+        ?: Platform.get().serverId
 }

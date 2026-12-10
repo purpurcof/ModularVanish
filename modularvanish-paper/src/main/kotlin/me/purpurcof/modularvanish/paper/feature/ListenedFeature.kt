@@ -20,13 +20,15 @@
 package me.purpurcof.modularvanish.paper.feature
 
 import kotlinx.serialization.Serializable
-import org.bukkit.event.Listener
 import me.purpurcof.modularvanish.api.feature.Feature
 import me.purpurcof.modularvanish.internal.paper.registerListener
 import me.purpurcof.modularvanish.internal.paper.unregisterListener
+import org.bukkit.event.Listener
 
 @Serializable
-abstract class ListenedFeature : Feature(), Listener {
+abstract class ListenedFeature :
+    Feature(),
+    Listener {
 
     override fun enable() {
         if (!condition) return
@@ -38,5 +40,4 @@ abstract class ListenedFeature : Feature(), Listener {
         unregisterListener(this)
         super.disable(reload)
     }
-
 }

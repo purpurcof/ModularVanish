@@ -19,11 +19,11 @@
  */
 package me.purpurcof.modularvanish.internal.paper.extension
 
-import org.bukkit.command.CommandSender
-import org.bukkit.entity.Player
+import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
-import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils
+import org.bukkit.command.CommandSender
+import org.bukkit.entity.Player
 
 fun CommandSender.sendComponent(message: String, vararg placeholder: TagResolver) {
     AdventureUtils.sendComponent(this, message, *placeholder)

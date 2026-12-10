@@ -20,11 +20,7 @@
 package me.purpurcof.modularvanish.api
 
 class APIPlatformAdapter : PlatformAdapter<User, VanishUser> {
-    override fun adapt(user: User): User {
-        return user
-    }
+    override fun adapt(user: User): User = user
 
-    override fun adapt(vanishUser: VanishUser): VanishUser {
-        return vanishUser
-    }
+    override fun adapt(vanishUser: VanishUser): VanishUser = vanishUser
 }

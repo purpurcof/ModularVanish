@@ -20,17 +20,17 @@
 package me.purpurcof.modularvanish.paper.feature.features.hook
 
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.registerListener
+import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
+import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
+import me.purpurcof.modularvanish.paper.feature.HookFeature
 import org.bukkit.Bukkit
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.dynmap.DynmapAPI
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
-import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
-import me.purpurcof.modularvanish.paper.feature.HookFeature
-import me.purpurcof.modularvanish.internal.paper.registerListener
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 
 @RegisteredFeature
 @Serializable
@@ -49,7 +49,7 @@ class FeatureHookDynmap : HookFeature() {
     }
 }
 
-private class DynmapHookImpl(val feature: FeatureHookDynmap): Listener {
+private class DynmapHookImpl(val feature: FeatureHookDynmap) : Listener {
     val api = Bukkit.getPluginManager().getPlugin("dynmap") as DynmapAPI
 
     init {

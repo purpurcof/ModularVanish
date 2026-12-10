@@ -26,9 +26,9 @@ import ch.andre601.advancedserverlist.api.objects.GenericPlayer
 import ch.andre601.advancedserverlist.api.objects.GenericServer
 import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.internal.paper.onlinePlayers
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.config.language
-import me.purpurcof.modularvanish.internal.paper.onlinePlayers
 
 // TODO: we have so many placeholder providers, maybe we should create a common base class for them?
 class AdvancedServerListImpl : PlaceholderProvider("modularvanish") {
@@ -42,7 +42,7 @@ class AdvancedServerListImpl : PlaceholderProvider("modularvanish") {
     override fun parsePlaceholder(
         placeholder: String,
         player: GenericPlayer,
-        server: GenericServer
+        server: GenericServer,
     ): String? {
         if (placeholder.equals("vanished", true)) {
             return if (player.uuid.getCachedOrCreateVanishUser().isVanished) "true" else "false"

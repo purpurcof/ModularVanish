@@ -20,8 +20,8 @@
 package me.purpurcof.modularvanish.paper.config
 
 import kotlinx.serialization.Serializable
-import me.purpurcof.modularvanish.internal.paper.pluginDirectory
 import me.purpurcof.modularvanish.internal.core.configuration.Config
+import me.purpurcof.modularvanish.internal.paper.pluginDirectory
 import java.io.File
 
 public var language: LanguageConfig = LanguageConfig.fromConfig() ?: LanguageConfig.defaultConfig()
@@ -31,7 +31,7 @@ data class LanguageConfig(
     val general: General = General(),
     val vanish: Vanish = Vanish(),
     val feature: Feature = Feature(),
-    val paste: Paste = Paste()
+    val paste: Paste = Paste(),
 ) {
 
     @Serializable
@@ -46,7 +46,7 @@ data class LanguageConfig(
         val updating: String = "<gray>Updating the plugin... please wait.",
         val updated: String = "<green>Plugin has been successfully updated to version <gold><version></gold> and the update will be applied on next server restart.",
         val proxyUpdateWarning: String = "<red>Please note that this update could impact your proxy server. Be sure to update your proxy server separately to ensure compatibility.",
-        val updateFailed: String = "<red>Failed to update the plugin. Please try again later."
+        val updateFailed: String = "<red>Failed to update the plugin. Please try again later.",
     )
 
     @Serializable
@@ -104,13 +104,9 @@ data class LanguageConfig(
         val languageDirectory = File(pluginDirectory, "languages")
 
         @JvmStatic
-        fun defaultConfig(): LanguageConfig {
-            return LanguageConfig().also { it.save() }
-        }
+        fun defaultConfig(): LanguageConfig = LanguageConfig().also { it.save() }
 
         @JvmStatic
-        fun fromConfig(): LanguageConfig? {
-            return Config.fromFile<LanguageConfig>(File(languageDirectory, "${Settings.get().general.language}.yml"))
-        }
+        fun fromConfig(): LanguageConfig? = Config.fromFile<LanguageConfig>(File(languageDirectory, "${Settings.get().general.language}.yml"))
     }
 }

@@ -29,17 +29,15 @@ interface MessagingType {
     object Serializer : TypeSerializer<MessagingType> {
         override fun deserialize(
             type: Type,
-            node: ConfigurationNode
-        ): MessagingType {
-            return object : MessagingType {
-                override val id: String = node.node("id").string!!
-            }
+            node: ConfigurationNode,
+        ): MessagingType = object : MessagingType {
+            override val id: String = node.node("id").string!!
         }
 
         override fun serialize(
             type: Type,
             obj: MessagingType?,
-            node: ConfigurationNode
+            node: ConfigurationNode,
         ) {
             if (obj == null) {
                 node.raw(null)

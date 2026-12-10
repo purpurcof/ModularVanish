@@ -22,6 +22,11 @@ package me.purpurcof.modularvanish.paper.feature.features
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.Configurable
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.plugin
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -29,19 +34,14 @@ import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.event.player.PlayerInteractAtEntityEvent
-import me.purpurcof.modularvanish.api.feature.Configurable
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.plugin
 import java.util.*
 
 @RegisteredFeature
 @Serializable
 @SerialName("inventory_inspect")
 class FeatureInventoryInspect(
-    @Configurable val modificationPermission: String = "${plugin.name}.features.inventory_inspect.modify"
-): ListenedFeature() {
+    @Configurable val modificationPermission: String = "${plugin.name}.features.inventory_inspect.modify",
+) : ListenedFeature() {
 
     @Transient override val id = "inventory_inspect"
     override var enabled: Boolean = true
@@ -76,8 +76,4 @@ class FeatureInventoryInspect(
         val player = event.player as? Player ?: return
         playerInventoryMap.remove(player.uniqueId)
     }
-
-
-
-
 }

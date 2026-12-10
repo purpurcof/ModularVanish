@@ -32,67 +32,37 @@ import java.util.concurrent.CompletableFuture
 interface MessagingService {
     val dispatcher: AsyncDispatcher
 
-    suspend fun initialize(enabled: Boolean = true): Deferred<Boolean> {
-        return CompletableDeferred(true)
-    }
+    suspend fun initialize(enabled: Boolean = true): Deferred<Boolean> = CompletableDeferred(true)
 
-    fun initializeFuture(enabled: Boolean): CompletableFuture<Boolean> {
-        return async(dispatcher) { initialize(enabled).await() }.asCompletableFuture()
-    }
+    fun initializeFuture(enabled: Boolean): CompletableFuture<Boolean> = async(dispatcher) { initialize(enabled).await() }.asCompletableFuture()
 
-    fun initializeFuture(): CompletableFuture<Boolean> {
-        return initializeFuture(true)
-    }
+    fun initializeFuture(): CompletableFuture<Boolean> = initializeFuture(true)
 
-    fun initializeBlocking(enabled: Boolean): Boolean {
-        return runBlocking { initialize(enabled).await() }
-    }
+    fun initializeBlocking(enabled: Boolean): Boolean = runBlocking { initialize(enabled).await() }
 
-    fun initializeBlocking(): Boolean {
-        return initializeBlocking(true)
-    }
+    fun initializeBlocking(): Boolean = initializeBlocking(true)
 
-    suspend fun reload(enabled: Boolean): Deferred<Boolean> {
-        return initialize(enabled)
-    }
+    suspend fun reload(enabled: Boolean): Deferred<Boolean> = initialize(enabled)
 
-    fun reloadFuture(enabled: Boolean): CompletableFuture<Boolean> {
-        return async(dispatcher) { reload(enabled).await() }.asCompletableFuture()
-    }
+    fun reloadFuture(enabled: Boolean): CompletableFuture<Boolean> = async(dispatcher) { reload(enabled).await() }.asCompletableFuture()
 
-    fun reloadBlocking(enabled: Boolean): Boolean {
-        return runBlocking { reload(enabled).await() }
-    }
+    fun reloadBlocking(enabled: Boolean): Boolean = runBlocking { reload(enabled).await() }
 
-    suspend fun shutdown(): Deferred<Boolean> {
-        return CompletableDeferred(true)
-    }
+    suspend fun shutdown(): Deferred<Boolean> = CompletableDeferred(true)
 
-    fun shutdownFuture(): CompletableFuture<Boolean> {
-        return async(dispatcher) { shutdown().await() }.asCompletableFuture()
-    }
+    fun shutdownFuture(): CompletableFuture<Boolean> = async(dispatcher) { shutdown().await() }.asCompletableFuture()
 
-    fun shutdownBlocking(): Boolean {
-        return runBlocking { shutdown().await() }
-    }
+    fun shutdownBlocking(): Boolean = runBlocking { shutdown().await() }
 
     suspend fun syncUser(user: User): Deferred<Boolean>
 
-    fun syncUserFuture(user: User): CompletableFuture<Boolean> {
-        return async(dispatcher) { syncUser(user).await() }.asCompletableFuture()
-    }
+    fun syncUserFuture(user: User): CompletableFuture<Boolean> = async(dispatcher) { syncUser(user).await() }.asCompletableFuture()
 
-    fun syncUserBlocking(user: User): Boolean {
-        return runBlocking { syncUser(user).await() }
-    }
+    fun syncUserBlocking(user: User): Boolean = runBlocking { syncUser(user).await() }
 
     suspend fun syncVanishUser(vanishUser: VanishUser): Deferred<Boolean>
 
-    fun syncVanishUserFuture(vanishUser: VanishUser): CompletableFuture<Boolean> {
-        return async(dispatcher) { syncVanishUser(vanishUser).await() }.asCompletableFuture()
-    }
+    fun syncVanishUserFuture(vanishUser: VanishUser): CompletableFuture<Boolean> = async(dispatcher) { syncVanishUser(vanishUser).await() }.asCompletableFuture()
 
-    fun syncVanishUserBlocking(vanishUser: VanishUser): Boolean {
-        return runBlocking { syncVanishUser(vanishUser).await() }
-    }
+    fun syncVanishUserBlocking(vanishUser: VanishUser): Boolean = runBlocking { syncVanishUser(vanishUser).await() }
 }

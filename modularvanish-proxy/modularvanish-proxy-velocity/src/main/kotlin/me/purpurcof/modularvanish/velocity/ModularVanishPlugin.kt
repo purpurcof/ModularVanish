@@ -26,23 +26,23 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
-import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.ModularVanishAPI
+import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
+import me.purpurcof.modularvanish.internal.velocity.command.CommandApiLifecycle
+import me.purpurcof.modularvanish.internal.velocity.launch
+import me.purpurcof.modularvanish.internal.velocity.registerListener
 import me.purpurcof.modularvanish.proxy.config.Settings
 import me.purpurcof.modularvanish.proxy.config.language
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI
 import me.purpurcof.modularvanish.velocity.command.ModularVanishProxyCommandVelocity
-import me.purpurcof.modularvanish.internal.velocity.command.CommandApiLifecycle
-import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
-import me.purpurcof.modularvanish.internal.velocity.launch
-import me.purpurcof.modularvanish.internal.velocity.registerListener
 import org.slf4j.Logger
 import java.io.File
 import java.nio.file.Path
 
 class ModularVanishPlugin @Inject constructor(
-    val suspendingPluginContainer: SuspendingPluginContainer
+    val suspendingPluginContainer: SuspendingPluginContainer,
 ) {
 
     @Inject
@@ -106,22 +106,17 @@ class ModularVanishPlugin @Inject constructor(
         CommandApiLifecycle.disable()
     }
 
-    fun pluginFile(): File? {
-        return dataDirectory.parent.toFile().listFiles().filter { it.isFile }.find { it.name.lowercase().contains("modularvanish") && it.extension == "jar" }
-    }
+    fun pluginFile(): File? = dataDirectory.parent.toFile().listFiles().filter { it.isFile }.find { it.name.lowercase().contains("modularvanish") && it.extension == "jar" }
 
     companion object {
         const val PLUGIN_ID = "modularvanish"
-        
+
         private lateinit var instance: ModularVanishPlugin
 
-        fun getInstance(): ModularVanishPlugin {
-            return instance
-        }
+        fun getInstance(): ModularVanishPlugin = instance
 
         private fun setInstance(plugin: ModularVanishPlugin) {
             instance = plugin
         }
     }
-
 }

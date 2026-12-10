@@ -19,19 +19,19 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features.hook
 
+import com.charleskorn.kaml.YamlComment
 import github.scarsz.discordsrv.DiscordSRV
-import org.bukkit.event.EventHandler
-import org.bukkit.event.Listener
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.registerListener
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.HookFeature
-import me.purpurcof.modularvanish.internal.paper.registerListener
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
+import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 
 @RegisteredFeature
 @Serializable
@@ -45,7 +45,7 @@ class FeatureHookDiscordSRV(
     @Configurable val quitMessage: String = "%player% left the server",
     @YamlComment("Join message format")
     @Configurable val joinMessage: String = "%player% joined the server",
-): HookFeature() {
+) : HookFeature() {
 
     @Transient override val id = "hook_discordsrv"
     override var enabled: Boolean = true
@@ -59,7 +59,7 @@ class FeatureHookDiscordSRV(
     }
 }
 
-private class DiscordSRVImpl(val feature: FeatureHookDiscordSRV): Listener {
+private class DiscordSRVImpl(val feature: FeatureHookDiscordSRV) : Listener {
 
     init {
         registerListener(this)
@@ -84,5 +84,4 @@ private class DiscordSRVImpl(val feature: FeatureHookDiscordSRV): Listener {
         if (event.options.isOnJoin || event.options.isOnQuit) return
         DiscordSRV.getPlugin().sendLeaveMessage(player, feature.quitMessage)
     }
-
 }

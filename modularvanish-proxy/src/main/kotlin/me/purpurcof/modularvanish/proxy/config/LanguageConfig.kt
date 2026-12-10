@@ -19,9 +19,9 @@
  */
 package me.purpurcof.modularvanish.proxy.config
 
+import kotlinx.serialization.Serializable
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.internal.core.configuration.Config
-import kotlinx.serialization.Serializable
 import java.io.File
 
 public var language: LanguageConfig = LanguageConfig.fromConfig() ?: LanguageConfig.defaultConfig()
@@ -44,7 +44,7 @@ class LanguageConfig(
         val updating: String = "<gray>Updating the plugin... please wait.",
         val updated: String = "<green>Plugin has been successfully updated to version <gold><version></gold>. make sure to restart the server to prevent unexpected behaviour.",
         val proxyUpdateWarning: String = "<red>Please note that this update could impact your proxy server. Be sure to update your proxy server separately to ensure compatibility.",
-        val updateFailed: String = "<red>Failed to update the plugin. Please try again later."
+        val updateFailed: String = "<red>Failed to update the plugin. Please try again later.",
     )
 
     @Serializable
@@ -52,7 +52,7 @@ class LanguageConfig(
         val placeholderPrefix: String = "&7[Vanished]&r ",
         val placeholderSuffix: String = " &r&7[Vanished]",
         val vanishToggle: String = "<gray>Successfully updated <aqua><player></aqua> vanish state to <state>",
-        val cantChatWhileVanished: String = "<gray>You can't chat while you are vanished, add <gold><bold><char></bold></gold> at the beginning of your message to bypass this."
+        val cantChatWhileVanished: String = "<gray>You can't chat while you are vanished, add <gold><bold><char></bold></gold> at the beginning of your message to bypass this.",
     )
 
     @Serializable
@@ -68,14 +68,9 @@ class LanguageConfig(
         val languageDirectory = File(Platform.get().rootDirectory, "languages")
 
         @JvmStatic
-
-        fun defaultConfig(): LanguageConfig {
-            return LanguageConfig().also { it.save() }
-        }
+        fun defaultConfig(): LanguageConfig = LanguageConfig().also { it.save() }
 
         @JvmStatic
-        fun fromConfig(): LanguageConfig? {
-            return Config.fromFile<LanguageConfig>(File(languageDirectory, "${Settings.get().general.language}.yml"))
-        }
+        fun fromConfig(): LanguageConfig? = Config.fromFile<LanguageConfig>(File(languageDirectory, "${Settings.get().general.language}.yml"))
     }
 }

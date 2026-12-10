@@ -19,40 +19,36 @@
  */
 package me.purpurcof.modularvanish.paper.api
 
+import me.purpurcof.modularvanish.api.Permissions
+import me.purpurcof.modularvanish.api.User
+import me.purpurcof.modularvanish.internal.paper.extension.sendComponent
+import me.purpurcof.modularvanish.internal.paper.extension.sendComponentActionbar
+import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils
+import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils.component
+import me.purpurcof.modularvanish.paper.utils.PermissionUtils.asBukkitPermissionDefault
+import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendPrefixComponent
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import org.bukkit.Bukkit
 import org.bukkit.permissions.Permission
 import org.bukkit.permissions.PermissionDefault
-import me.purpurcof.modularvanish.api.Permissions
-import me.purpurcof.modularvanish.api.User
-import me.purpurcof.modularvanish.paper.utils.PermissionUtils.asBukkitPermissionDefault
-import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendPrefixComponent
-import me.purpurcof.modularvanish.internal.paper.extension.sendComponent
-import me.purpurcof.modularvanish.internal.paper.extension.sendComponentActionbar
-import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils
-import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils.component
 import java.util.*
 
 class PaperUser(
     override val uniqueId: UUID,
     override var username: String,
     override var isOnline: Boolean,
-    override var serverId: String
+    override var serverId: String,
 ) : User {
 
     fun player() = Bukkit.getPlayer(uniqueId)
 
     fun audience(): Audience? = player()?.let { AdventureUtils.senderAudience(it) }
 
-    override fun hasPermission(permission: String): Boolean {
-        return player()?.hasPermission(Permission(permission, PermissionDefault.FALSE)) == true
-    }
+    override fun hasPermission(permission: String): Boolean = player()?.hasPermission(Permission(permission, PermissionDefault.FALSE)) == true
 
-    override fun hasPermission(permission: Permissions): Boolean {
-        return player()?.hasPermission(Permission(permission.permission(), permission.default.asBukkitPermissionDefault())) == true
-    }
+    override fun hasPermission(permission: Permissions): Boolean = player()?.hasPermission(Permission(permission.permission(), permission.default.asBukkitPermissionDefault())) == true
 
     override fun sendMessage(content: String, vararg placeholders: TagResolver) {
         sendMessage(content.component(*placeholders))
@@ -76,8 +72,6 @@ class PaperUser(
 
     companion object {
         @JvmSynthetic
-        fun User.bukkitAdapt(): PaperUser {
-            return PaperPlatformAdapter.adapt(this)
-        }
+        fun User.bukkitAdapt(): PaperUser = PaperPlatformAdapter.adapt(this)
     }
 }

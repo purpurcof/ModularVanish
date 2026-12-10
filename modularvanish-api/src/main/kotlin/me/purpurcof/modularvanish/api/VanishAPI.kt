@@ -44,45 +44,29 @@ interface VanishAPI {
     companion object {
         private var defaultInstance: VanishAPI = ModularVanishAPI
 
-        private fun lifecycleApi(): LifecycleVanishAPI {
-            return get() as? LifecycleVanishAPI
-                ?: throw IllegalStateException("Current VanishAPI instance does not implement LifecycleVanishAPI.")
-        }
+        private fun lifecycleApi(): LifecycleVanishAPI = get() as? LifecycleVanishAPI
+            ?: throw IllegalStateException("Current VanishAPI instance does not implement LifecycleVanishAPI.")
 
         @JvmStatic
-        fun getDefault(): ModularVanishAPI {
-            return ModularVanishAPI
-        }
+        fun getDefault(): ModularVanishAPI = ModularVanishAPI
 
         @JvmStatic
-        fun get(): VanishAPI {
-            return defaultInstance
-        }
+        fun get(): VanishAPI = defaultInstance
 
         @JvmStatic
-        fun database(): Database {
-            return get().getDatabase()
-        }
+        fun database(): Database = get().getDatabase()
 
         @JvmStatic
-        fun messagingService(): MessagingService {
-            return get().getMessagingService()
-        }
+        fun messagingService(): MessagingService = get().getMessagingService()
 
         @JvmStatic
-        fun cacheService(): CacheService {
-            return get().getCacheService()
-        }
+        fun cacheService(): CacheService = get().getCacheService()
 
         @JvmStatic
-        fun featureRegistry(): FeatureRegistry {
-            return get().getFeatureRegistry()
-        }
+        fun featureRegistry(): FeatureRegistry = get().getFeatureRegistry()
 
         @JvmStatic
-        fun platform(): Platform {
-            return get().getPlatform()
-        }
+        fun platform(): Platform = get().getPlatform()
 
         @JvmStatic
         @JvmOverloads
@@ -170,9 +154,6 @@ interface VanishAPI {
         }
 
         @JvmStatic
-        suspend fun UUID.vanishUser(): VanishUser? {
-            return get().getDatabase().getVanishUser(this).await()
-        }
+        suspend fun UUID.vanishUser(): VanishUser? = get().getDatabase().getVanishUser(this).await()
     }
-
 }

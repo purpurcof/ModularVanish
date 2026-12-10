@@ -19,13 +19,13 @@
  */
 package me.purpurcof.modularvanish.api.message
 
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.Serializable
 import me.purpurcof.modularvanish.api.Platform
+import me.purpurcof.modularvanish.api.feature.Feature.Companion.directory
 import me.purpurcof.modularvanish.api.storage.redis.RedisConfig
 import me.purpurcof.modularvanish.api.storage.websocket.WebSocketConfig
 import me.purpurcof.modularvanish.internal.core.configuration.Config
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import me.purpurcof.modularvanish.api.feature.Feature.Companion.directory
 import java.io.File
 
 @Serializable
@@ -48,19 +48,13 @@ class MessageConfig(
         private var config: MessageConfig = fromConfig() ?: defaultConfig()
 
         @JvmStatic
-        fun get(): MessageConfig {
-            return config
-        }
+        fun get(): MessageConfig = config
 
         @JvmStatic
-        fun defaultConfig(): MessageConfig {
-            return MessageConfig().also { it.save() }
-        }
+        fun defaultConfig(): MessageConfig = MessageConfig().also { it.save() }
 
         @JvmStatic
-        fun fromConfig(): MessageConfig? {
-            return Config.fromFile<MessageConfig>(File(Platform.get().rootDirectory, FILE_NAME))
-        }
+        fun fromConfig(): MessageConfig? = Config.fromFile<MessageConfig>(File(Platform.get().rootDirectory, FILE_NAME))
 
         @JvmStatic
         fun reload() {

@@ -41,13 +41,11 @@ class MilliCounter {
         stopped = true
     }
 
-    fun get(): Float {
-        return if (!stopped) {
-            ((System.nanoTime() - time) / 1_000_000.0).toFloat()
-        } else decimalFormat.format(elapsed).toFloat()
+    fun get(): Float = if (!stopped) {
+        ((System.nanoTime() - time) / 1_000_000.0).toFloat()
+    } else {
+        decimalFormat.format(elapsed).toFloat()
     }
 
-    fun getExact(): Double {
-        return elapsed
-    }
+    fun getExact(): Double = elapsed
 }

@@ -22,27 +22,19 @@ package me.purpurcof.modularvanish.api.cache
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.runBlocking
-import me.purpurcof.modularvanish.api.storage.Database
 import me.purpurcof.modularvanish.api.cache.caches.IUserCache
 import me.purpurcof.modularvanish.api.cache.caches.IVanishUserCache
+import me.purpurcof.modularvanish.api.storage.Database
 
 interface CacheService {
     fun getUsers(): IUserCache
     fun getVanishUsers(): IVanishUserCache
 
-    suspend fun initialize(database: Database): Deferred<Boolean> {
-        return CompletableDeferred(true)
-    }
+    suspend fun initialize(database: Database): Deferred<Boolean> = CompletableDeferred(true)
 
-    fun initializeBlocking(database: Database): Boolean {
-        return runBlocking { initialize(database).await() }
-    }
+    fun initializeBlocking(database: Database): Boolean = runBlocking { initialize(database).await() }
 
-    suspend fun clear(): Deferred<Boolean> {
-        return CompletableDeferred(true)
-    }
+    suspend fun clear(): Deferred<Boolean> = CompletableDeferred(true)
 
-    fun clearBlocking(): Boolean {
-        return runBlocking { clear().await() }
-    }
+    fun clearBlocking(): Boolean = runBlocking { clear().await() }
 }

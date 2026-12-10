@@ -19,19 +19,19 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features.prevent
 
-import org.bukkit.event.EventHandler
-import org.bukkit.event.player.PlayerAdvancementDoneEvent
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
+import org.bukkit.event.EventHandler
+import org.bukkit.event.player.PlayerAdvancementDoneEvent
 
 @RegisteredFeature
 @Serializable
@@ -40,11 +40,12 @@ class FeaturePreventAdvancementAnnounce(
     @YamlComment("Whether to disable the advancement announce message when the player is vanished.")
     @Configurable val disableMessage: Boolean = true,
     @YamlComment("Whether to revoke the criteria when the player is vanished.")
-    @Configurable val revokeCriteria: Boolean = false
-): ListenedFeature() {
+    @Configurable val revokeCriteria: Boolean = false,
+) : ListenedFeature() {
 
     @Transient override val id = "prevent_advancement_announce"
     override var enabled: Boolean = true
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     @Transient
@@ -65,5 +66,4 @@ class FeaturePreventAdvancementAnnounce(
             }
         }
     }
-
 }

@@ -23,11 +23,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishUser
-import me.purpurcof.modularvanish.api.storage.Database
 import me.purpurcof.modularvanish.api.cache.caches.IUserCache
 import me.purpurcof.modularvanish.api.cache.caches.IVanishUserCache
 import me.purpurcof.modularvanish.api.cache.caches.UserCache
 import me.purpurcof.modularvanish.api.cache.caches.VanishUserCache
+import me.purpurcof.modularvanish.api.storage.Database
 
 class MemoryCacheService : CacheService {
     override suspend fun initialize(database: Database): Deferred<Boolean> {

@@ -36,15 +36,15 @@ import java.util.stream.Collectors
 import java.util.zip.GZIPOutputStream
 import javax.net.ssl.HttpsURLConnection
 
+/**
+ * Creates a new Metrics instance.
+ *
+ * @param plugin Your plugin instance.
+ * @param serviceId The id of the service. It can be found at [What is my plugin id?](https://bstats.org/what-is-my-plugin-id)
+ */
 class Metrics(private val plugin: Plugin, serviceId: Int) {
     private val metricsBase: MetricsBase
 
-    /**
-     * Creates a new Metrics instance.
-     *
-     * @param plugin Your plugin instance.
-     * @param serviceId The id of the service. It can be found at [What is my plugin id?](https://bstats.org/what-is-my-plugin-id)
-     */
     init {
         // Get the config file
         val bStatsFolder = File(plugin.dataFolder.parentFile, "bStats")
@@ -60,13 +60,15 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
             config
                 .options()
                 .header(
-                    ("""
+                    (
+                        """
                     bStats (https://bStats.org) collects some basic information for plugin authors, like how
                     many people use their plugin and their total player count. It's recommended to keep bStats
                     enabled, but if you're not comfortable with this, you can turn this setting off. There is no
                     performance penalty associated with having metrics enabled, and data sent to bStats is fully
                     anonymous.
-                    """.trimIndent())
+                        """.trimIndent()
+                        ),
                 )
                 .copyDefaults(true)
             try {
@@ -93,21 +95,23 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
                 enabled,
                 { builder: JsonObjectBuilder -> this.appendPlatformData(builder) },
                 { builder: JsonObjectBuilder -> this.appendServiceData(builder) },
-                if (isFolia)
+                if (isFolia) {
                     null
-                else
+                } else {
                     Consumer { submitDataTask: Runnable? ->
                         Bukkit.getScheduler().runTask(
-                            plugin, submitDataTask!!
+                            plugin,
+                            submitDataTask!!,
                         )
-                    },
+                    }
+                },
                 { plugin.isEnabled },
                 { message: String?, error: Throwable? -> plugin.logger.log(Level.WARNING, message, error) },
                 { message: String? -> plugin.logger.log(Level.INFO, message) },
                 logErrors,
                 logSentData,
                 logResponseStatusText,
-                false
+                false,
             )
     }
 
@@ -149,16 +153,39 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
                 // org.bukkit.Bukkit.getOnlinePlayers()Ljava/util/Collection;
                 val onlinePlayersMethod =
                     Class.forName("org.bukkit.Server").getMethod("getOnlinePlayers")
-                return if (onlinePlayersMethod.returnType == MutableCollection::class.java)
+                return if (onlinePlayersMethod.returnType == MutableCollection::class.java) {
                     (onlinePlayersMethod.invoke(Bukkit.getServer()) as Collection<*>).size
-                else
+                } else {
                     (onlinePlayersMethod.invoke(Bukkit.getServer()) as Array<Player?>).size
+                }
             } catch (e: Exception) {
                 // Just use the new method if the reflection failed
                 return Bukkit.getOnlinePlayers().size
             }
         }
 
+    /**
+     * Creates a new MetricsBase class instance.
+     *
+     * @param platform The platform of the service.
+     * @param serviceId The id of the service.
+     * @param serverUuid The server uuid.
+     * @param enabled Whether or not data sending is enabled.
+     * @param appendPlatformDataConsumer A consumer that receives a `JsonObjectBuilder` and
+     * appends all platform-specific data.
+     * @param appendServiceDataConsumer A consumer that receives a `JsonObjectBuilder` and
+     * appends all service-specific data.
+     * @param submitTaskConsumer A consumer that takes a runnable with the submit task. This can be
+     * used to delegate the data collection to a another thread to prevent errors caused by
+     * concurrency. Can be `null`.
+     * @param checkServiceEnabledSupplier A supplier to check if the service is still enabled.
+     * @param errorLogger A consumer that accepts log message and an error.
+     * @param infoLogger A consumer that accepts info log messages.
+     * @param logErrors Whether or not errors should be logged.
+     * @param logSentData Whether or not the sent data should be logged.
+     * @param logResponseStatusText Whether or not the response status text should be logged.
+     * @param skipRelocateCheck Whether or not the relocate check should be skipped.
+     */
     class MetricsBase(
         platform: String,
         serverUuid: String?,
@@ -173,7 +200,7 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
         logErrors: Boolean,
         logSentData: Boolean,
         logResponseStatusText: Boolean,
-        skipRelocateCheck: Boolean
+        skipRelocateCheck: Boolean,
     ) {
         private val scheduler: ScheduledExecutorService
 
@@ -205,32 +232,10 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
 
         private val enabled: Boolean
 
-        /**
-         * Creates a new MetricsBase class instance.
-         *
-         * @param platform The platform of the service.
-         * @param serviceId The id of the service.
-         * @param serverUuid The server uuid.
-         * @param enabled Whether or not data sending is enabled.
-         * @param appendPlatformDataConsumer A consumer that receives a `JsonObjectBuilder` and
-         * appends all platform-specific data.
-         * @param appendServiceDataConsumer A consumer that receives a `JsonObjectBuilder` and
-         * appends all service-specific data.
-         * @param submitTaskConsumer A consumer that takes a runnable with the submit task. This can be
-         * used to delegate the data collection to a another thread to prevent errors caused by
-         * concurrency. Can be `null`.
-         * @param checkServiceEnabledSupplier A supplier to check if the service is still enabled.
-         * @param errorLogger A consumer that accepts log message and an error.
-         * @param infoLogger A consumer that accepts info log messages.
-         * @param logErrors Whether or not errors should be logged.
-         * @param logSentData Whether or not the sent data should be logged.
-         * @param logResponseStatusText Whether or not the response status text should be logged.
-         * @param skipRelocateCheck Whether or not the relocate check should be skipped.
-         */
         init {
             val scheduler =
                 ScheduledThreadPoolExecutor(
-                    1
+                    1,
                 ) { task: Runnable? ->
                     val thread = Thread(task, "bStats-Metrics")
                     thread.isDaemon = true
@@ -299,7 +304,10 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
             val secondDelay = (1000 * 60 * (Math.random() * 30)).toLong()
             scheduler.schedule(submitTask, initialDelay, TimeUnit.MILLISECONDS)
             scheduler.scheduleAtFixedRate(
-                submitTask, initialDelay + secondDelay, (1000 * 60 * 30).toLong(), TimeUnit.MILLISECONDS
+                submitTask,
+                initialDelay + secondDelay,
+                (1000 * 60 * 30).toLong(),
+                TimeUnit.MILLISECONDS,
             )
         }
 
@@ -313,7 +321,7 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
                     .map<JsonObjectBuilder.JsonObject?> { customChart: CustomChart ->
                         customChart.getRequestJsonObject(
                             errorLogger,
-                            logErrors
+                            logErrors,
                         )
                     }
                     .toList()
@@ -373,8 +381,8 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
         /** Checks that the class was properly relocated.  */
         private fun checkRelocation() {
             // You can use the property to disable the check in your test environment
-            if (System.getProperty("bstats.relocatecheck") == null
-                || System.getProperty("bstats.relocatecheck") != "false"
+            if (System.getProperty("bstats.relocatecheck") == null ||
+                System.getProperty("bstats.relocatecheck") != "false"
             ) {
                 // Maven's Relocate is clever and changes strings, too. So we have to use this
                 // little "trick" ... :D
@@ -389,8 +397,8 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
                         't'.code.toByte(),
                         'a'.code.toByte(),
                         't'.code.toByte(),
-                        's'.code.toByte()
-                    )
+                        's'.code.toByte(),
+                    ),
                 )
                 val examplePackage = String(
                     byteArrayOf(
@@ -405,14 +413,16 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
                         'k'.code.toByte(),
                         'a'.code.toByte(),
                         'g'.code.toByte(),
-                        'e'.code.toByte()
-                    )
+                        'e'.code.toByte(),
+                    ),
                 )
                 // We want to make sure no one just copy & pastes the example and uses the wrong
                 // package names
                 check(
-                    !(MetricsBase::class.java.getPackage().name.startsWith(defaultPackage)
-                            || MetricsBase::class.java.getPackage().name.startsWith(examplePackage))
+                    !(
+                        MetricsBase::class.java.getPackage().name.startsWith(defaultPackage) ||
+                            MetricsBase::class.java.getPackage().name.startsWith(examplePackage)
+                        ),
                 ) { "bStats Metrics class has not been relocated correctly!" }
             }
         }
@@ -443,14 +453,13 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
         }
     }
 
-    class AdvancedBarChart
     /**
      * Class constructor.
      *
      * @param chartId The id of the chart.
      * @param callable The callable which is used to request the chart data.
-     */(chartId: String, private val callable: Callable<Map<String, IntArray>>) :
-        CustomChart(chartId) {
+     */
+    class AdvancedBarChart(chartId: String, private val callable: Callable<Map<String, IntArray>>) : CustomChart(chartId) {
         @get:Throws(Exception::class)
         override val chartData: JsonObjectBuilder.JsonObject?
             get() {
@@ -479,13 +488,13 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
             }
     }
 
-    class SimplePie
     /**
      * Class constructor.
      *
      * @param chartId The id of the chart.
      * @param callable The callable which is used to request the chart data.
-     */(chartId: String, private val callable: Callable<String>) : CustomChart(chartId) {
+     */
+    class SimplePie(chartId: String, private val callable: Callable<String>) : CustomChart(chartId) {
         @get:Throws(Exception::class)
         override val chartData: JsonObjectBuilder.JsonObject?
             get() {
@@ -499,14 +508,13 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
             }
     }
 
-    class DrilldownPie
     /**
      * Class constructor.
      *
      * @param chartId The id of the chart.
      * @param callable The callable which is used to request the chart data.
-     */(chartId: String, private val callable: Callable<Map<String, Map<String, Int>>>) :
-        CustomChart(chartId) {
+     */
+    class DrilldownPie(chartId: String, private val callable: Callable<Map<String, Map<String, Int>>>) : CustomChart(chartId) {
         @get:Throws(Exception::class)
         override val chartData: JsonObjectBuilder.JsonObject?
             get() {
@@ -541,13 +549,13 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
             }
     }
 
-    class SingleLineChart
     /**
      * Class constructor.
      *
      * @param chartId The id of the chart.
      * @param callable The callable which is used to request the chart data.
-     */(chartId: String, private val callable: Callable<Int>) : CustomChart(chartId) {
+     */
+    class SingleLineChart(chartId: String, private val callable: Callable<Int>) : CustomChart(chartId) {
         @get:Throws(Exception::class)
         override val chartData: JsonObjectBuilder.JsonObject?
             get() {
@@ -561,14 +569,13 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
             }
     }
 
-    class MultiLineChart
     /**
      * Class constructor.
      *
      * @param chartId The id of the chart.
      * @param callable The callable which is used to request the chart data.
-     */(chartId: String, private val callable: Callable<Map<String, Int>>) :
-        CustomChart(chartId) {
+     */
+    class MultiLineChart(chartId: String, private val callable: Callable<Map<String, Int>>) : CustomChart(chartId) {
         @get:Throws(Exception::class)
         override val chartData: JsonObjectBuilder.JsonObject?
             get() {
@@ -597,14 +604,13 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
             }
     }
 
-    class AdvancedPie
     /**
      * Class constructor.
      *
      * @param chartId The id of the chart.
      * @param callable The callable which is used to request the chart data.
-     */(chartId: String, private val callable: Callable<Map<String, Int>>) :
-        CustomChart(chartId) {
+     */
+    class AdvancedPie(chartId: String, private val callable: Callable<Map<String, Int>>) : CustomChart(chartId) {
         @get:Throws(Exception::class)
         override val chartData: JsonObjectBuilder.JsonObject?
             get() {
@@ -642,7 +648,8 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
         }
 
         fun getRequestJsonObject(
-            errorLogger: BiConsumer<String?, Throwable?>, logErrors: Boolean
+            errorLogger: BiConsumer<String?, Throwable?>,
+            logErrors: Boolean,
         ): JsonObjectBuilder.JsonObject? {
             val builder = JsonObjectBuilder()
             builder.appendField("chartId", chartId)
@@ -664,14 +671,13 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
         protected abstract val chartData: JsonObjectBuilder.JsonObject?
     }
 
-    class SimpleBarChart
     /**
      * Class constructor.
      *
      * @param chartId The id of the chart.
      * @param callable The callable which is used to request the chart data.
-     */(chartId: String, private val callable: Callable<Map<String, Int>>) :
-        CustomChart(chartId) {
+     */
+    class SimpleBarChart(chartId: String, private val callable: Callable<Map<String, Int>>) : CustomChart(chartId) {
         @get:Throws(Exception::class)
         override val chartData: JsonObjectBuilder.JsonObject?
             get() {
@@ -827,7 +833,7 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
         fun build(): JsonObject {
             checkNotNull(builder) { "JSON has already been built" }
             val `object` = JsonObject(
-                builder!!.append("}").toString()
+                builder!!.append("}").toString(),
             )
             builder = null
             return `object`
@@ -841,9 +847,7 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
          * allow a raw string inputs for methods like [JsonObjectBuilder.appendField].
          */
         class JsonObject(private val value: String) {
-            override fun toString(): String {
-                return value
-            }
+            override fun toString(): String = value
         }
 
         companion object {

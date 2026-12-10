@@ -43,139 +43,85 @@ interface Database {
 
     suspend fun saveVanishUser(vanishUser: VanishUser): Deferred<Boolean>
 
-    fun saveVanishUserFuture(vanishUser: VanishUser): CompletableFuture<Boolean> {
-        return async(dispatcher) { saveVanishUser(vanishUser).await() }.asCompletableFuture()
-    }
+    fun saveVanishUserFuture(vanishUser: VanishUser): CompletableFuture<Boolean> = async(dispatcher) { saveVanishUser(vanishUser).await() }.asCompletableFuture()
 
-    fun saveVanishUserBlocking(vanishUser: VanishUser): Boolean {
-        return runBlocking { saveVanishUser(vanishUser).await() }
-    }
+    fun saveVanishUserBlocking(vanishUser: VanishUser): Boolean = runBlocking { saveVanishUser(vanishUser).await() }
 
     suspend fun hasVanishUser(uniqueId: UUID): Deferred<Boolean>
 
-    fun hasVanishUserFuture(uniqueId: UUID): CompletableFuture<Boolean> {
-        return async(dispatcher) { hasVanishUser(uniqueId).await() }.asCompletableFuture()
-    }
+    fun hasVanishUserFuture(uniqueId: UUID): CompletableFuture<Boolean> = async(dispatcher) { hasVanishUser(uniqueId).await() }.asCompletableFuture()
 
-    fun hasVanishUserBlocking(uniqueId: UUID): Boolean {
-        return runBlocking { hasVanishUser(uniqueId).await() }
-    }
+    fun hasVanishUserBlocking(uniqueId: UUID): Boolean = runBlocking { hasVanishUser(uniqueId).await() }
 
     suspend fun updateVanishUser(vanishUser: VanishUser): Deferred<Boolean>
 
-    fun updateVanishUserFuture(vanishUser: VanishUser): CompletableFuture<Boolean> {
-        return async(dispatcher) { updateVanishUser(vanishUser).await() }.asCompletableFuture()
-    }
+    fun updateVanishUserFuture(vanishUser: VanishUser): CompletableFuture<Boolean> = async(dispatcher) { updateVanishUser(vanishUser).await() }.asCompletableFuture()
 
-    fun updateVanishUserBlocking(vanishUser: VanishUser): Boolean {
-        return runBlocking { updateVanishUser(vanishUser).await() }
-    }
+    fun updateVanishUserBlocking(vanishUser: VanishUser): Boolean = runBlocking { updateVanishUser(vanishUser).await() }
 
     suspend fun removeVanishUser(uniqueId: UUID): Deferred<Boolean>
 
-    fun removeVanishUserFuture(uniqueId: UUID): CompletableFuture<Boolean> {
-        return async(dispatcher) { removeVanishUser(uniqueId).await() }.asCompletableFuture()
-    }
+    fun removeVanishUserFuture(uniqueId: UUID): CompletableFuture<Boolean> = async(dispatcher) { removeVanishUser(uniqueId).await() }.asCompletableFuture()
 
-    fun removeVanishUserBlocking(uniqueId: UUID): Boolean {
-        return runBlocking { removeVanishUser(uniqueId).await() }
-    }
+    fun removeVanishUserBlocking(uniqueId: UUID): Boolean = runBlocking { removeVanishUser(uniqueId).await() }
 
     suspend fun getVanishUser(uniqueId: UUID): Deferred<VanishUser?>
 
-    fun getVanishUserFuture(uniqueId: UUID): CompletableFuture<VanishUser?> {
-        return async(dispatcher) { getVanishUser(uniqueId).await() }.asCompletableFuture()
-    }
+    fun getVanishUserFuture(uniqueId: UUID): CompletableFuture<VanishUser?> = async(dispatcher) { getVanishUser(uniqueId).await() }.asCompletableFuture()
 
-    fun getVanishUserBlocking(uniqueId: UUID): VanishUser? {
-        return runBlocking { getVanishUser(uniqueId).await() }
-    }
+    fun getVanishUserBlocking(uniqueId: UUID): VanishUser? = runBlocking { getVanishUser(uniqueId).await() }
 
     suspend fun getVanishUsers(): Deferred<List<VanishUser>>
 
-    fun getVanishUsersFuture(): CompletableFuture<List<VanishUser>> {
-        return async(dispatcher) { getVanishUsers().await() }.asCompletableFuture()
-    }
+    fun getVanishUsersFuture(): CompletableFuture<List<VanishUser>> = async(dispatcher) { getVanishUsers().await() }.asCompletableFuture()
 
-    fun getVanishUsersBlocking(): List<VanishUser> {
-        return runBlocking { getVanishUsers().await() }
-    }
+    fun getVanishUsersBlocking(): List<VanishUser> = runBlocking { getVanishUsers().await() }
 
     suspend fun getUser(uniqueId: UUID): Deferred<User?>
 
-    fun getUserFuture(uniqueId: UUID): CompletableFuture<User?> {
-        return async(dispatcher) { getUser(uniqueId).await() }.asCompletableFuture()
-    }
+    fun getUserFuture(uniqueId: UUID): CompletableFuture<User?> = async(dispatcher) { getUser(uniqueId).await() }.asCompletableFuture()
 
-    fun getUserBlocking(uniqueId: UUID): User? {
-        return runBlocking { getUser(uniqueId).await() }
-    }
+    fun getUserBlocking(uniqueId: UUID): User? = runBlocking { getUser(uniqueId).await() }
 
     suspend fun getUsers(): Deferred<List<User>>
 
-    fun getUsersFuture(): CompletableFuture<List<User>> {
-        return async(dispatcher) { getUsers().await() }.asCompletableFuture()
-    }
+    fun getUsersFuture(): CompletableFuture<List<User>> = async(dispatcher) { getUsers().await() }.asCompletableFuture()
 
-    fun getUsersBlocking(): List<User> {
-        return runBlocking { getUsers().await() }
-    }
+    fun getUsersBlocking(): List<User> = runBlocking { getUsers().await() }
 
     suspend fun saveUser(user: User): Deferred<Boolean>
 
-    fun saveUserFuture(user: User): CompletableFuture<Boolean> {
-        return async(dispatcher) { saveUser(user).await() }.asCompletableFuture()
-    }
+    fun saveUserFuture(user: User): CompletableFuture<Boolean> = async(dispatcher) { saveUser(user).await() }.asCompletableFuture()
 
-    fun saveUserBlocking(user: User): Boolean {
-        return runBlocking { saveUser(user).await() }
-    }
+    fun saveUserBlocking(user: User): Boolean = runBlocking { saveUser(user).await() }
 
     suspend fun hasUser(uniqueId: UUID): Deferred<Boolean>
 
-    fun hasUserFuture(uniqueId: UUID): CompletableFuture<Boolean> {
-        return async(dispatcher) { hasUser(uniqueId).await() }.asCompletableFuture()
-    }
+    fun hasUserFuture(uniqueId: UUID): CompletableFuture<Boolean> = async(dispatcher) { hasUser(uniqueId).await() }.asCompletableFuture()
 
-    fun hasUserBlocking(uniqueId: UUID): Boolean {
-        return runBlocking { hasUser(uniqueId).await() }
-    }
+    fun hasUserBlocking(uniqueId: UUID): Boolean = runBlocking { hasUser(uniqueId).await() }
 
     suspend fun updateUser(user: User): Deferred<Boolean>
 
-    fun updateUserFuture(user: User): CompletableFuture<Boolean> {
-        return async(dispatcher) { updateUser(user).await() }.asCompletableFuture()
-    }
+    fun updateUserFuture(user: User): CompletableFuture<Boolean> = async(dispatcher) { updateUser(user).await() }.asCompletableFuture()
 
-    fun updateUserBlocking(user: User): Boolean {
-        return runBlocking { updateUser(user).await() }
-    }
+    fun updateUserBlocking(user: User): Boolean = runBlocking { updateUser(user).await() }
 
     suspend fun removeUser(uniqueId: UUID): Deferred<Boolean>
 
-    fun removeUserFuture(uniqueId: UUID): CompletableFuture<Boolean> {
-        return async(dispatcher) { removeUser(uniqueId).await() }.asCompletableFuture()
-    }
+    fun removeUserFuture(uniqueId: UUID): CompletableFuture<Boolean> = async(dispatcher) { removeUser(uniqueId).await() }.asCompletableFuture()
 
-    fun removeUserBlocking(uniqueId: UUID): Boolean {
-        return runBlocking { removeUser(uniqueId).await() }
-    }
+    fun removeUserBlocking(uniqueId: UUID): Boolean = runBlocking { removeUser(uniqueId).await() }
 
     suspend fun purgeAllTables(): Deferred<Boolean>
 
-    fun purgeAllTablesFuture(): CompletableFuture<Boolean> {
-        return async(dispatcher) { purgeAllTables().await() }.asCompletableFuture()
-    }
+    fun purgeAllTablesFuture(): CompletableFuture<Boolean> = async(dispatcher) { purgeAllTables().await() }.asCompletableFuture()
 
     suspend fun purgeUsers(): Deferred<Boolean>
 
-    fun purgeUsersFuture(): CompletableFuture<Boolean> {
-        return async(dispatcher) { purgeUsers().await() }.asCompletableFuture()
-    }
+    fun purgeUsersFuture(): CompletableFuture<Boolean> = async(dispatcher) { purgeUsers().await() }.asCompletableFuture()
 
     suspend fun purgeUsers(serverId: String): Deferred<Boolean>
 
-    fun purgeUsersFuture(serverId: String): CompletableFuture<Boolean> {
-        return async(dispatcher) { purgeUsers(serverId).await() }.asCompletableFuture()
-    }
+    fun purgeUsersFuture(serverId: String): CompletableFuture<Boolean> = async(dispatcher) { purgeUsers(serverId).await() }.asCompletableFuture()
 }

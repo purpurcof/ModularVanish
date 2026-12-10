@@ -20,15 +20,15 @@
 package me.purpurcof.modularvanish.paper.feature.features.hook
 
 import kotlinx.serialization.SerialName
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.feature.HookFeature
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.paper.feature.HookFeature
 
 @RegisteredFeature
 @Serializable
 @SerialName("hook_advanced_server_list")
-class FeatureHookAdvancedServerList: HookFeature() {
+class FeatureHookAdvancedServerList : HookFeature() {
 
     @Transient override val id = "hook_advanced_server_list"
     override var enabled: Boolean = true

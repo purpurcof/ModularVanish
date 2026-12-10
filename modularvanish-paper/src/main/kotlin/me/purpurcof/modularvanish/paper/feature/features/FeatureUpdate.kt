@@ -19,28 +19,28 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features
 
-import org.bukkit.Bukkit
-import org.bukkit.command.CommandSender
-import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
-import org.bukkit.event.player.PlayerJoinEvent
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.utils.DownloadUtils
 import me.purpurcof.modularvanish.api.utils.HangarUtils
-import me.purpurcof.modularvanish.api.utils.VersionUtils
 import me.purpurcof.modularvanish.api.utils.VersionInfo
+import me.purpurcof.modularvanish.api.utils.VersionUtils
+import me.purpurcof.modularvanish.internal.paper.*
 import me.purpurcof.modularvanish.paper.ModularVanishPlugin
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedUser
 import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendPrefixComponent
 import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendRawComponent
-import me.purpurcof.modularvanish.internal.paper.*
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
+import org.bukkit.Bukkit
+import org.bukkit.command.CommandSender
+import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
+import org.bukkit.event.player.PlayerJoinEvent
 import java.io.File
 import java.util.concurrent.CompletableFuture
 
@@ -66,20 +66,21 @@ data class FeatureUpdate(
         "  <yellow>- <gray><click:open_url:'https://hangar.papermc.io/purpurcof/ModularVanish/versions/<latest_release_name>'>Click to see full changelog",
         "<gold> - Latest snapshot: <white><latest_snapshot_name>",
         "  <yellow>- <gray>Click to download: <blue><click:open_url:'<latest_snapshot_url_paper>'>Paper</click> <gray>|</gray> <aqua><click:open_url:'<latest_snapshot_url_velocity>'>Velocity</click> <gray>|</gray> <blue><click:open_url:'<latest_snapshot_url_waterfall>'>Waterfall</click>",
-        "  <yellow>- <gray><click:open_url:'https://hangar.papermc.io/purpurcof/ModularVanish/versions/<latest_snapshot_name>'>Click to see full changelog"
+        "  <yellow>- <gray><click:open_url:'https://hangar.papermc.io/purpurcof/ModularVanish/versions/<latest_snapshot_name>'>Click to see full changelog",
     ),
     @YamlComment("The content of the update request message")
     val updateRequestContent: List<String> = listOf(
         "<green>A new version of <white>ModularVanish</white> is available!",
         "<hover:show_text:'<red>Click to update'><click:run_command:'/${Settings.get().vanishCommand.name} forceupdate'><aqua>You can install version <version> by clicking on this message</click></hover>",
         "<red>Make sure to read the changelog before doing any update to prevent unexpected behaviors",
-    )
+    ),
 ) : ListenedFeature() {
 
     @Transient override val id = "update"
     override var enabled: Boolean = true
 
     @Transient var latestRelease: VersionInfo? = null
+
     @Transient var latestSnapshot: VersionInfo? = null
 
     override fun enable() {
@@ -105,7 +106,7 @@ data class FeatureUpdate(
                 }
             }
         }, 0, checkEveryXMinutes * 60 * 20L)
-        */
+         */
         super.enable()
     }
 
@@ -129,17 +130,18 @@ data class FeatureUpdate(
         if (!isNewerVersionAvailable(notifyForSnapshotBuilds) || Settings.get().general.proxyMode) return
 
         for (line in updateNotificationContent) {
-            sender.sendRawComponent(line
-                .replace("<latest_release_name>", latestRelease?.name ?: "Unknown")
-                .replace("<latest_release_url_paper>", latestRelease?.downloads?.PAPER?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_release_url_velocity>", latestRelease?.downloads?.VELOCITY?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_release_url_waterfall>", latestRelease?.downloads?.WATERFALL?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_release_changelog>", shortDescription(latestRelease?.description) ?: "Unknown")
-                .replace("<latest_snapshot_name>", latestSnapshot?.name ?: "Unknown")
-                .replace("<latest_snapshot_url_paper>", latestSnapshot?.downloads?.PAPER?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_snapshot_url_velocity>", latestSnapshot?.downloads?.VELOCITY?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_snapshot_url_waterfall>", latestSnapshot?.downloads?.WATERFALL?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_snapshot_changelog>", shortDescription(latestSnapshot?.description) ?: "Unknown")
+            sender.sendRawComponent(
+                line
+                    .replace("<latest_release_name>", latestRelease?.name ?: "Unknown")
+                    .replace("<latest_release_url_paper>", latestRelease?.downloads?.PAPER?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_release_url_velocity>", latestRelease?.downloads?.VELOCITY?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_release_url_waterfall>", latestRelease?.downloads?.WATERFALL?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_release_changelog>", shortDescription(latestRelease?.description) ?: "Unknown")
+                    .replace("<latest_snapshot_name>", latestSnapshot?.name ?: "Unknown")
+                    .replace("<latest_snapshot_url_paper>", latestSnapshot?.downloads?.PAPER?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_snapshot_url_velocity>", latestSnapshot?.downloads?.VELOCITY?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_snapshot_url_waterfall>", latestSnapshot?.downloads?.WATERFALL?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_snapshot_changelog>", shortDescription(latestSnapshot?.description) ?: "Unknown"),
             )
         }
     }
@@ -178,9 +180,13 @@ data class FeatureUpdate(
 
         val updateDirectory = File(plugin.dataFolder.parentFile, "update")
         val updatedFile = if (PaperRuntime.isPaper) {
-            if (!updateDirectory.exists()) { updateDirectory.mkdirs() }
+            if (!updateDirectory.exists()) {
+                updateDirectory.mkdirs()
+            }
             File(updateDirectory, ModularVanishPlugin.getInstance().pluginFile().name)
-        } else ModularVanishPlugin.getInstance().pluginFile()
+        } else {
+            ModularVanishPlugin.getInstance().pluginFile()
+        }
 
         DownloadUtils.download(downloadUrl, updatedFile).whenComplete { result, error ->
             error?.printStackTrace()
@@ -190,9 +196,7 @@ data class FeatureUpdate(
         return future
     }
 
-    fun latestVersion(): String {
-        return latestComparableVersion(notifyForSnapshotBuilds)?.name ?: "N/A"
-    }
+    fun latestVersion(): String = latestComparableVersion(notifyForSnapshotBuilds)?.name ?: "N/A"
 
     private val proxyWords = listOf("proxy", "velocity", "bungee")
     fun willAffectProxy(): Boolean {
@@ -226,6 +230,4 @@ data class FeatureUpdate(
             description
         }
     }
-
-
 }

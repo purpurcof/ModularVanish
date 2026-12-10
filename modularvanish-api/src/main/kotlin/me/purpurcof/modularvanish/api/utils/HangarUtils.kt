@@ -30,13 +30,9 @@ import java.util.concurrent.CompletableFuture
 object HangarUtils {
     private val gson = Gson()
 
-    fun getLatestRelease(): CompletableFuture<VersionInfo> {
-        return get("https://hangar.papermc.io/api/v1/projects/modularvanish/latestrelease")
-    }
+    fun getLatestRelease(): CompletableFuture<VersionInfo> = get("https://hangar.papermc.io/api/v1/projects/modularvanish/latestrelease")
 
-    fun getLatestSnapshot(): CompletableFuture<VersionInfo> {
-        return get("https://hangar.papermc.io/api/v1/projects/modularvanish/latest?channel=Snapshot")
-    }
+    fun getLatestSnapshot(): CompletableFuture<VersionInfo> = get("https://hangar.papermc.io/api/v1/projects/modularvanish/latest?channel=Snapshot")
 
     private fun get(urlString: String): CompletableFuture<VersionInfo> {
         val future = CompletableFuture<VersionInfo>()
@@ -60,7 +56,6 @@ object HangarUtils {
                 gson.fromJson(reader, VersionInfo::class.java)!!
             }
 
-
             future.complete(versionInfo)
         }
 
@@ -74,20 +69,18 @@ object HangarUtils {
 data class VersionInfo(
     val name: String,
     val description: String,
-    val downloads: Downloads
+    val downloads: Downloads,
 )
 
 data class Downloads(
     @SerializedName("PAPER") val PAPER: PlatformInfo?,
     @SerializedName("WATERFALL") val WATERFALL: PlatformInfo?,
-    @SerializedName("VELOCITY") val VELOCITY: PlatformInfo?
+    @SerializedName("VELOCITY") val VELOCITY: PlatformInfo?,
 )
 
 data class PlatformInfo(
     val externalUrl: String?,
-    @SerializedName("downloadUrl") val downloadUrl: String?
+    @SerializedName("downloadUrl") val downloadUrl: String?,
 ) {
-    fun downloadUrl(): String {
-        return externalUrl ?: downloadUrl ?: ""
-    }
+    fun downloadUrl(): String = externalUrl ?: downloadUrl ?: ""
 }

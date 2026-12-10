@@ -23,31 +23,31 @@ import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
-import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
-import org.bukkit.event.player.PlayerJoinEvent
-import org.bukkit.event.player.PlayerQuitEvent
 import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishOptions
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.launch
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.config.language
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.launch
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
+import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
+import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerQuitEvent
 
 @RegisteredFeature
 @Serializable
 @SerialName("state")
 class FeatureState(
     @YamlComment(
-    "This is a CRITICAL feature. It is responsible for handling the state of the player when they join or quit the server.",
-    "do NOT disable this feature if you don't know what you're doing.",
-    "",
-    "If true, players will be remembered when they join the server. (if they were vanished before quitting)",
+        "This is a CRITICAL feature. It is responsible for handling the state of the player when they join or quit the server.",
+        "do NOT disable this feature if you don't know what you're doing.",
+        "",
+        "If true, players will be remembered when they join the server. (if they were vanished before quitting)",
     )
     @Configurable val remember: Boolean = true,
     @YamlComment("Whether to vanish players when they join the server (they also need vanish on join permission)")
@@ -62,6 +62,7 @@ class FeatureState(
 
     @Transient override val id = "state"
     override var enabled: Boolean = true
+
     @Transient override val critical: Boolean = true
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -145,5 +146,4 @@ class FeatureState(
             user.saveAndSync()
         }
     }
-
 }

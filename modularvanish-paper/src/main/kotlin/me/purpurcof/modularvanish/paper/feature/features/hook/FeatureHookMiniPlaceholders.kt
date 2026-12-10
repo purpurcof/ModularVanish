@@ -24,21 +24,21 @@ import io.github.miniplaceholders.api.utils.Tags
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import net.kyori.adventure.text.minimessage.tag.Tag
-import org.bukkit.entity.Player
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.onlinePlayers
+import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils.component
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.config.language
 import me.purpurcof.modularvanish.paper.feature.HookFeature
-import me.purpurcof.modularvanish.internal.paper.onlinePlayers
-import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils.component
+import net.kyori.adventure.text.minimessage.tag.Tag
+import org.bukkit.entity.Player
 
 @RegisteredFeature
 @Serializable
 @SerialName("hook_miniplaceholders")
-class FeatureHookMiniPlaceholders: HookFeature() {
+class FeatureHookMiniPlaceholders : HookFeature() {
 
     @Transient override val id = "hook_miniplaceholders"
     override var enabled: Boolean = true
@@ -57,7 +57,6 @@ class FeatureHookMiniPlaceholders: HookFeature() {
         }
         super.disable(reload)
     }
-
 }
 
 private class MiniPlaceholdersHookImpl(val feature: FeatureHookMiniPlaceholders) {
@@ -100,6 +99,7 @@ private class MiniPlaceholdersHookImpl(val feature: FeatureHookMiniPlaceholders)
                 "here" -> {
                     onlinePlayers.filter { onlinePlayer -> !vanishedOnlineUsers.map { vanishedOnlineUser -> vanishedOnlineUser.username }.contains(onlinePlayer.name) }.size.toString()
                 }
+
                 "total" -> {
                     if (!Settings.get().general.proxyMode) {
                         "PROXY_MODE IS NOT ENABLED!"
@@ -107,6 +107,7 @@ private class MiniPlaceholdersHookImpl(val feature: FeatureHookMiniPlaceholders)
                         VanishAPI.get().getCacheService().getUsers().values.filter { !vanishedOnlineUsers.map { vanishUser -> vanishUser.username }.contains(it.username) }.size.toString()
                     }
                 }
+
                 else -> {
                     if (!Settings.get().general.proxyMode) {
                         "PROXY_MODE IS NOT ENABLED!"

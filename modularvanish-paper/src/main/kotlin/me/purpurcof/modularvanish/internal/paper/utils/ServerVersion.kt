@@ -30,9 +30,7 @@ object ServerVersion {
         if (major >= 2) listOf(1) + parts.take(3) else listOf(0) + parts.drop(1).take(2)
     }
 
-    private fun requestedVersion(version: Int, patchNumber: Int): List<Int> {
-        return if (version >= 2) listOf(1, version, patchNumber) else listOf(0, version, patchNumber)
-    }
+    private fun requestedVersion(version: Int, patchNumber: Int): List<Int> = if (version >= 2) listOf(1, version, patchNumber) else listOf(0, version, patchNumber)
 
     private fun compare(first: List<Int>, second: List<Int>): Int {
         for (index in 0 until maxOf(first.size, second.size)) {
@@ -69,7 +67,5 @@ object ServerVersion {
      * @return true if the version and patch are equal or newer, otherwise false
      */
     @JvmStatic
-    fun isAtLeast(version: Int, patchNumber: Int): Boolean {
-        return compare(serverVersion, requestedVersion(version, patchNumber)) >= 0
-    }
+    fun isAtLeast(version: Int, patchNumber: Int): Boolean = compare(serverVersion, requestedVersion(version, patchNumber)) >= 0
 }

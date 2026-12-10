@@ -21,24 +21,25 @@ package me.purpurcof.modularvanish.paper.feature.features.prevent
 
 import com.destroystokyo.paper.event.server.PaperServerListPingEvent
 import kotlinx.serialization.SerialName
-import org.bukkit.event.EventHandler
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
+import org.bukkit.event.EventHandler
 
 @RegisteredFeature
 @Serializable
 @SerialName("prevent_server_ping")
-class FeaturePreventServerPing: ListenedFeature() {
+class FeaturePreventServerPing : ListenedFeature() {
 
     @Transient override val id = "prevent_server_ping"
     override var enabled: Boolean = true
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     @EventHandler
@@ -52,5 +53,4 @@ class FeaturePreventServerPing: ListenedFeature() {
             event.playerSample.removeIf { profile -> vanishedPlayers.map { vanishedPlayer -> vanishedPlayer.uniqueId }.contains(profile.id) }
         }
     }
-
 }

@@ -21,6 +21,14 @@ package me.purpurcof.modularvanish.paper.feature.features
 
 import com.cryptomorin.xseries.XMaterial
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.runSync
+import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.GameMode
 import org.bukkit.block.Container
 import org.bukkit.entity.Player
@@ -33,25 +41,18 @@ import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.event.player.PlayerTeleportEvent
 import org.bukkit.inventory.CraftingInventory
 import org.bukkit.util.Vector
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.runSync
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 import java.util.*
 
 @RegisteredFeature
 @Serializable
 @SerialName("silent_container")
-class FeatureSilentContainer: ListenedFeature() {
+class FeatureSilentContainer : ListenedFeature() {
 
     @Transient override val id = "silent_container"
     override var enabled: Boolean = true
 
     @Transient override var condition: Boolean = ServerVersion.supports(13)
+
     @Transient private val containerPlayersData = mutableMapOf<UUID, ContainerPlayerData>()
 
     /*override fun enable() {
@@ -151,5 +152,4 @@ class FeatureSilentContainer: ListenedFeature() {
             player.isFlying = isFlying
         }
     }
-
 }

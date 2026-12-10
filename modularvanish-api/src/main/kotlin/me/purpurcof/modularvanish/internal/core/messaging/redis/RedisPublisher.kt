@@ -37,7 +37,7 @@ import java.util.logging.Logger
 open class RedisPublisher<P : Any, S : Any>(
     messageMeta: MessageMeta<P, S>,
     connectionMeta: RedisConnectionMeta,
-    logger: Logger
+    logger: Logger,
 ) : Publisher<RedisConnectionMeta, P, S>(
     messageMeta,
     connectionMeta,
@@ -64,10 +64,11 @@ open class RedisPublisher<P : Any, S : Any>(
                             PayloadBehaviour.RESPONSE,
                             wrappedPayload.source,
                             wrappedPayload.target,
-                            wrappedPayload.excludeSource
-                        ).asJson().toByteArray()
+                            wrappedPayload.excludeSource,
+                        ).asJson().toByteArray(),
                     )
                 }
+
                 PayloadBehaviour.RESPONSE -> {
                     for (publisher in HANDLER_LIST.filterIsInstance<RedisPublisher<P, S>>()) {
                         if (publisher.messageMeta.id() == channel) {
@@ -78,6 +79,7 @@ open class RedisPublisher<P : Any, S : Any>(
                         }
                     }
                 }
+
                 else -> { }
             }
         }

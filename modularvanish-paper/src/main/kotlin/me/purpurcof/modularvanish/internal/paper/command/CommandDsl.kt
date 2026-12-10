@@ -22,8 +22,8 @@ package me.purpurcof.modularvanish.internal.paper.command
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.executors.CommandArguments
-import org.bukkit.command.CommandSender
 import me.purpurcof.modularvanish.internal.paper.plugin
+import org.bukkit.command.CommandSender
 
 class CommandDsl internal constructor(private val command: CommandAPICommand) {
 
@@ -65,15 +65,11 @@ fun CommandAPICommand.dsl(build: CommandDsl.() -> Unit): CommandAPICommand {
     return this
 }
 
-fun command(name: String, vararg aliases: String, build: CommandDsl.() -> Unit): CommandAPICommand {
-    return CommandAPICommand(name)
-        .withAliases(*aliases)
-        .dsl(build)
-}
+fun command(name: String, vararg aliases: String, build: CommandDsl.() -> Unit): CommandAPICommand = CommandAPICommand(name)
+    .withAliases(*aliases)
+    .dsl(build)
 
-fun commandsUsePermission(): String {
-    return "${plugin.name.lowercase()}.commands.use"
-}
+fun commandsUsePermission(): String = "${plugin.name.lowercase()}.commands.use"
 
 fun commandNodePermission(commandRoot: String, vararg nodes: String): String {
     val path = buildList {

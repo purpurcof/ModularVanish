@@ -60,7 +60,7 @@ object VelocityRuntime {
 
     private val asyncExecutor = Executors.newFixedThreadPool(
         1,
-        ThreadFactoryBuilder().setNameFormat("modularvanish-async-thread-%d").build()
+        ThreadFactoryBuilder().setNameFormat("modularvanish-async-thread-%d").build(),
     )
 
     @JvmStatic
@@ -122,9 +122,7 @@ object VelocityRuntime {
     }
 
     @JvmStatic
-    fun scheduler(): Scheduler {
-        return server.scheduler
-    }
+    fun scheduler(): Scheduler = server.scheduler
 
     @JvmStatic
     fun run(runnable: Runnable) {
@@ -142,9 +140,7 @@ object VelocityRuntime {
     }
 
     @JvmStatic
-    fun runEAsync(runnable: Runnable): Future<*> {
-        return asyncExecutor.submit(runnable)
-    }
+    fun runEAsync(runnable: Runnable): Future<*> = asyncExecutor.submit(runnable)
 
     @JvmStatic
     fun registerListener(listener: Any) {
@@ -157,27 +153,19 @@ object VelocityRuntime {
     }
 
     @JvmStatic
-    fun hasPlugin(name: String): Boolean {
-        return server.pluginManager.getPlugin(name).isPresent
-    }
+    fun hasPlugin(name: String): Boolean = server.pluginManager.getPlugin(name).isPresent
 
     @JvmStatic
-    fun hasPlugins(vararg names: String): Boolean {
-        return names.all { hasPlugin(it) }
-    }
+    fun hasPlugins(vararg names: String): Boolean = names.all { hasPlugin(it) }
 
     @JvmStatic
     fun onlinePlayers(): MutableCollection<out Player> = server.allPlayers
 
     @JvmStatic
-    fun getPlayer(name: String): Player? {
-        return server.getPlayer(name).orElse(null)
-    }
+    fun getPlayer(name: String): Player? = server.getPlayer(name).orElse(null)
 
     @JvmStatic
-    fun getPlayer(uniqueId: UUID): Player? {
-        return server.getPlayer(uniqueId).orElse(null)
-    }
+    fun getPlayer(uniqueId: UUID): Player? = server.getPlayer(uniqueId).orElse(null)
 
     @JvmStatic
     fun shutdown() {
@@ -191,20 +179,16 @@ object VelocityRuntime {
 val plugin: VelocityRuntime
     get() = VelocityRuntime
 
-fun dispatcher(): CoroutineContext {
-    return VelocityRuntime.container.velocityDispatcher
-}
+fun dispatcher(): CoroutineContext = VelocityRuntime.container.velocityDispatcher
 
 fun launch(
     start: CoroutineStart = CoroutineStart.DEFAULT,
-    block: suspend CoroutineScope.() -> Unit
+    block: suspend CoroutineScope.() -> Unit,
 ) {
     VelocityRuntime.container.launch(dispatcher(), start, block)
 }
 
-suspend fun <T> async(scope: CoroutineScope.() -> T): T {
-    return withContext(dispatcher(), scope)
-}
+suspend fun <T> async(scope: CoroutineScope.() -> T): T = withContext(dispatcher(), scope)
 
 fun run(runnable: Runnable) {
     VelocityRuntime.run(runnable)
@@ -218,9 +202,7 @@ fun run(runnable: Runnable, delay: Long, delayUnit: TimeUnit, period: Long, peri
     VelocityRuntime.run(runnable, delay, delayUnit, period, periodUnit)
 }
 
-fun runEAsync(runnable: Runnable): Future<*> {
-    return VelocityRuntime.runEAsync(runnable)
-}
+fun runEAsync(runnable: Runnable): Future<*> = VelocityRuntime.runEAsync(runnable)
 
 fun registerListener(listener: Any) {
     VelocityRuntime.registerListener(listener)
@@ -262,13 +244,9 @@ fun debug(message: () -> String) {
     VelocityRuntime.debug(message)
 }
 
-fun hasPlugin(name: String): Boolean {
-    return VelocityRuntime.hasPlugin(name)
-}
+fun hasPlugin(name: String): Boolean = VelocityRuntime.hasPlugin(name)
 
-fun hasPlugins(vararg name: String): Boolean {
-    return VelocityRuntime.hasPlugins(*name)
-}
+fun hasPlugins(vararg name: String): Boolean = VelocityRuntime.hasPlugins(*name)
 
 val server get() = VelocityRuntime.server
 val dataDirectory get() = VelocityRuntime.dataDirectory

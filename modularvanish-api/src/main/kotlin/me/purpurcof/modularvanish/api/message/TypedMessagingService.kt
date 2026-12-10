@@ -30,11 +30,11 @@ import me.purpurcof.modularvanish.api.utils.Gson
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper
 
-class TypedMessagingService: MessagingService {
+class TypedMessagingService : MessagingService {
     override val dispatcher =
         AsyncDispatcher(
             "${Platform.get().pluginName.lowercase()}-messaging-thread",
-            MessageConfig.get().threadCount
+            MessageConfig.get().threadCount,
         )
 
     val messageTypes = mutableMapOf<MessagingTypes, MessagingService>()
@@ -46,13 +46,9 @@ class TypedMessagingService: MessagingService {
     private val noOpMessagingService = object : MessagingService {
         override val dispatcher: AsyncDispatcher = this@TypedMessagingService.dispatcher
 
-        override suspend fun syncUser(user: User): Deferred<Boolean> {
-            return CompletableDeferred(true)
-        }
+        override suspend fun syncUser(user: User): Deferred<Boolean> = CompletableDeferred(true)
 
-        override suspend fun syncVanishUser(vanishUser: VanishUser): Deferred<Boolean> {
-            return CompletableDeferred(true)
-        }
+        override suspend fun syncVanishUser(vanishUser: VanishUser): Deferred<Boolean> = CompletableDeferred(true)
     }
 
     override suspend fun initialize(enabled: Boolean): Deferred<Boolean> {
@@ -87,6 +83,7 @@ class TypedMessagingService: MessagingService {
                         throw e
                     }
                 }
+
                 method == MessagingTypes.WEBSOCKET -> {
                     messageTypes[MessagingTypes.WEBSOCKET] = try {
                         WebSocketMessagingService(MessageConfig.get().webSocketConfig, dispatcher)
@@ -116,10 +113,8 @@ class TypedMessagingService: MessagingService {
         return initialize(true)
     }
 
-    inline fun <reified M: MessagingService> getByType(): M {
-        return messageTypes.values.filterIsInstance<M>().firstOrNull()
-            ?: throw IllegalArgumentException("Received database with type `${M::class.simpleName}` but it isn't registered in the TransactionDatabase database types.")
-    }
+    inline fun <reified M : MessagingService> getByType(): M = messageTypes.values.filterIsInstance<M>().firstOrNull()
+        ?: throw IllegalArgumentException("Received database with type `${M::class.simpleName}` but it isn't registered in the TransactionDatabase database types.")
 
     override suspend fun syncUser(user: User): Deferred<Boolean> {
         if (!enabled || messageTypes.isEmpty()) {
@@ -141,14 +136,12 @@ class TypedMessagingService: MessagingService {
         }
         return messageTypes[type] ?: let {
             val (fallbackMethod, fallbackService) = messageTypes.entries.first()
-            Platform.get().logger.warning("Tried to get a messaging service of type $type, but it was not initialized. falling back to ${fallbackMethod} database method.")
+            Platform.get().logger.warning("Tried to get a messaging service of type $type, but it was not initialized. falling back to $fallbackMethod database method.")
             fallbackService
         }
     }
 
-    fun messagingService(categoryType: MessagingCategoryType): MessagingService {
-        return messagingService(categoryType.type)
-    }
+    fun messagingService(categoryType: MessagingCategoryType): MessagingService = messagingService(categoryType.type)
 
     private fun logMessagingConnectionError() {
         Platform.get().logger.severe("Connection to messaging service failed. Disabling the plugin...")

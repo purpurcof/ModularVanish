@@ -27,15 +27,11 @@ import kotlin.coroutines.CoroutineContext
 
 object FoliaDispatcher {
 
-    fun get(async: Boolean = false): CoroutineContext {
-        return if (async) {
-            plugin.asyncDispatcher
-        } else {
-            plugin.globalRegionDispatcher
-        }
+    fun get(async: Boolean = false): CoroutineContext = if (async) {
+        plugin.asyncDispatcher
+    } else {
+        plugin.globalRegionDispatcher
     }
 }
 
-fun Dispatchers.folia(async: Boolean = false): CoroutineContext {
-    return FoliaDispatcher.get(async)
-}
+fun Dispatchers.folia(async: Boolean = false): CoroutineContext = FoliaDispatcher.get(async)

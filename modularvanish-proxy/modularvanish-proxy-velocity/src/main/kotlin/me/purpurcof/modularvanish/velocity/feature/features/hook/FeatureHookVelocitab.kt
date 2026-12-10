@@ -28,18 +28,18 @@ import com.velocitypowered.api.proxy.Player
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import net.william278.velocitab.api.VelocitabAPI
-import net.william278.velocitab.vanish.VanishIntegration
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
+import me.purpurcof.modularvanish.internal.velocity.registerListener
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.velocityAdapt
 import me.purpurcof.modularvanish.velocity.event.VelocityUserUnVanishEvent
 import me.purpurcof.modularvanish.velocity.event.VelocityUserVanishEvent
 import me.purpurcof.modularvanish.velocity.feature.HookFeature
-import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
-import me.purpurcof.modularvanish.internal.velocity.registerListener
+import net.william278.velocitab.api.VelocitabAPI
+import net.william278.velocitab.vanish.VanishIntegration
 import java.util.concurrent.TimeUnit
 
 @RegisteredFeature
@@ -77,14 +77,16 @@ private class VelocitabImpl(val feature: FeatureHookVelocitab) : VanishIntegrati
         val otherPlayer = VelocityRuntime.getPlayer(otherName) ?: return true
         val user = player.getCachedOrCreateVanishUser()
         val otherUser = otherPlayer.getCachedOrCreateVanishUser()
-        return if (user.isVanished && otherUser.isVanished && user.vanishLevel >= otherUser.vanishLevel) true
-        else if (otherUser.isVanished) false
-        else true
+        return if (user.isVanished && otherUser.isVanished && user.vanishLevel >= otherUser.vanishLevel) {
+            true
+        } else if (otherUser.isVanished) {
+            false
+        } else {
+            true
+        }
     }
 
-    override fun isVanished(name: String): Boolean {
-        return VelocityRuntime.getPlayer(name)?.let { VanishAPI.get().getCacheService().getVanishUsers().values.find { it.username == name } }?.isVanished == true
-    }
+    override fun isVanished(name: String): Boolean = VelocityRuntime.getPlayer(name)?.let { VanishAPI.get().getCacheService().getVanishUsers().values.find { it.username == name } }?.isVanished == true
 
     @Subscribe
     private fun onVanish(event: VelocityUserVanishEvent) {

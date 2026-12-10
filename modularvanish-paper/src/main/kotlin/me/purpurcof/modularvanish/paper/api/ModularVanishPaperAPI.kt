@@ -20,27 +20,25 @@
 package me.purpurcof.modularvanish.paper.api
 
 import kotlinx.coroutines.Deferred
-import org.bukkit.Bukkit
-import org.bukkit.OfflinePlayer
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishUser
+import org.bukkit.Bukkit
+import org.bukkit.OfflinePlayer
 import java.util.*
 
 class ModularVanishPaperAPI {
     companion object {
         @JvmSynthetic
-        suspend fun UUID.user(): Deferred<User?>  {
-            return VanishAPI.get().getDatabase().getUser(this)
-        }
+        suspend fun UUID.user(): Deferred<User?> = VanishAPI.get().getDatabase().getUser(this)
 
         @JvmSynthetic
-        suspend fun UUID.getOrCreateUser(): User  {
+        suspend fun UUID.getOrCreateUser(): User {
             val offlinePlayer = Bukkit.getOfflinePlayer(this)
             val player = offlinePlayer.player
             return VanishAPI.get().getDatabase().getUser(this).await() ?: PaperVanishUser(
                 this,
-                offlinePlayer.name ?: this.toString()
+                offlinePlayer.name ?: this.toString(),
             )
         }
 
@@ -52,30 +50,22 @@ class ModularVanishPaperAPI {
         }
 
         @JvmSynthetic
-        fun UUID.cachedUser(): User? {
-            return VanishAPI.get().getCacheService().getUsers().getUser(this)
-        }
+        fun UUID.cachedUser(): User? = VanishAPI.get().getCacheService().getUsers().getUser(this)
 
         @JvmSynthetic
-        fun UUID.getCachedOrCreateUser(): User {
-            return VanishAPI.get().getCacheService().getUsers().getUser(this) ?: PaperVanishUser(
-                this,
-                Bukkit.getOfflinePlayer(this).name ?: "N/A",
-            )
-        }
+        fun UUID.getCachedOrCreateUser(): User = VanishAPI.get().getCacheService().getUsers().getUser(this) ?: PaperVanishUser(
+            this,
+            Bukkit.getOfflinePlayer(this).name ?: "N/A",
+        )
 
         @JvmSynthetic
-        suspend fun UUID.vanishUser(): Deferred<VanishUser?> {
-            return VanishAPI.get().getDatabase().getVanishUser(this)
-        }
+        suspend fun UUID.vanishUser(): Deferred<VanishUser?> = VanishAPI.get().getDatabase().getVanishUser(this)
 
         @JvmSynthetic
-        suspend fun UUID.getOrCreateVanishUser(): VanishUser {
-            return VanishAPI.get().getDatabase().getVanishUser(this).await() ?: PaperVanishUser(
-                this,
-                Bukkit.getOfflinePlayer(this).name ?: "N/A",
-            )
-        }
+        suspend fun UUID.getOrCreateVanishUser(): VanishUser = VanishAPI.get().getDatabase().getVanishUser(this).await() ?: PaperVanishUser(
+            this,
+            Bukkit.getOfflinePlayer(this).name ?: "N/A",
+        )
 
         @JvmSynthetic
         suspend fun UUID.getOrAddVanishUser(): VanishUser {
@@ -87,66 +77,42 @@ class ModularVanishPaperAPI {
         }
 
         @JvmSynthetic
-        fun UUID.cachedVanishUser(): VanishUser? {
-            return VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this)
-        }
+        fun UUID.cachedVanishUser(): VanishUser? = VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this)
 
         @JvmSynthetic
-        fun UUID.getCachedOrCreateVanishUser(): VanishUser {
-            return VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this) ?: PaperVanishUser(
-                this,
-                Bukkit.getOfflinePlayer(this).name ?: "N/A",
-            )
-        }
+        fun UUID.getCachedOrCreateVanishUser(): VanishUser = VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this) ?: PaperVanishUser(
+            this,
+            Bukkit.getOfflinePlayer(this).name ?: "N/A",
+        )
 
         @JvmSynthetic
-        suspend fun OfflinePlayer.user(): Deferred<User?> {
-            return this.uniqueId.user()
-        }
+        suspend fun OfflinePlayer.user(): Deferred<User?> = this.uniqueId.user()
 
         @JvmSynthetic
-        suspend fun OfflinePlayer.getOrCreateUser(): User {
-            return this.uniqueId.getOrCreateUser()
-        }
+        suspend fun OfflinePlayer.getOrCreateUser(): User = this.uniqueId.getOrCreateUser()
 
         @JvmSynthetic
-        suspend fun OfflinePlayer.getOrAddUser(): User {
-            return this.uniqueId.getOrAddUser()
-        }
+        suspend fun OfflinePlayer.getOrAddUser(): User = this.uniqueId.getOrAddUser()
 
         @JvmSynthetic
-        fun OfflinePlayer.cachedUser(): User? {
-            return this.uniqueId.cachedUser()
-        }
+        fun OfflinePlayer.cachedUser(): User? = this.uniqueId.cachedUser()
 
         @JvmSynthetic
-        fun OfflinePlayer.getCachedOrCreateUser(): User {
-            return this.uniqueId.getCachedOrCreateUser()
-        }
+        fun OfflinePlayer.getCachedOrCreateUser(): User = this.uniqueId.getCachedOrCreateUser()
 
         @JvmSynthetic
-        suspend fun OfflinePlayer.vanishUser(): Deferred<VanishUser?> {
-            return this.uniqueId.vanishUser()
-        }
+        suspend fun OfflinePlayer.vanishUser(): Deferred<VanishUser?> = this.uniqueId.vanishUser()
 
         @JvmSynthetic
-        suspend fun OfflinePlayer.getOrCreateVanishUser(): VanishUser {
-            return this.uniqueId.getOrCreateVanishUser()
-        }
+        suspend fun OfflinePlayer.getOrCreateVanishUser(): VanishUser = this.uniqueId.getOrCreateVanishUser()
 
         @JvmSynthetic
-        suspend fun OfflinePlayer.getOrAddVanishUser(): VanishUser {
-            return this.uniqueId.getOrAddVanishUser()
-        }
+        suspend fun OfflinePlayer.getOrAddVanishUser(): VanishUser = this.uniqueId.getOrAddVanishUser()
 
         @JvmSynthetic
-        fun OfflinePlayer.cachedVanishUser(): VanishUser? {
-            return this.uniqueId.cachedVanishUser()
-        }
+        fun OfflinePlayer.cachedVanishUser(): VanishUser? = this.uniqueId.cachedVanishUser()
 
         @JvmSynthetic
-        fun OfflinePlayer.getCachedOrCreateVanishUser(): VanishUser {
-            return this.uniqueId.getCachedOrCreateVanishUser()
-        }
+        fun OfflinePlayer.getCachedOrCreateVanishUser(): VanishUser = this.uniqueId.getCachedOrCreateVanishUser()
     }
 }

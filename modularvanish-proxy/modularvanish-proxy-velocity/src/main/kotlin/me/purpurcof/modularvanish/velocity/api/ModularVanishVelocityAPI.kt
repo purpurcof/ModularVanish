@@ -32,37 +32,25 @@ import kotlin.jvm.optionals.getOrNull
 class ModularVanishVelocityAPI {
     companion object {
         @JvmSynthetic
-        suspend fun UUID.user(): Deferred<User?>  {
-            return VanishAPI.get().getDatabase().getUser(this)
-        }
+        suspend fun UUID.user(): Deferred<User?> = VanishAPI.get().getDatabase().getUser(this)
 
         @JvmSynthetic
-        fun UUID.cachedUser(): User? {
-            return VanishAPI.get().getCacheService().getUsers().getUser(this)
-        }
+        fun UUID.cachedUser(): User? = VanishAPI.get().getCacheService().getUsers().getUser(this)
 
         @JvmSynthetic
-        suspend fun UUID.vanishUser(): Deferred<VanishUser?> {
-            return VanishAPI.get().getDatabase().getVanishUser(this)
-        }
+        suspend fun UUID.vanishUser(): Deferred<VanishUser?> = VanishAPI.get().getDatabase().getVanishUser(this)
 
         @JvmSynthetic
-        fun UUID.cachedVanishUser(): VanishUser? {
-            return VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this)
-        }
+        fun UUID.cachedVanishUser(): VanishUser? = VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this)
 
         @JvmSynthetic
-        suspend fun Player.user(): Deferred<User?> {
-            return this.uniqueId.user()
-        }
+        suspend fun Player.user(): Deferred<User?> = this.uniqueId.user()
 
         @JvmSynthetic
-        suspend fun Player.getOrCreateUser(): User {
-            return VanishAPI.get().getDatabase().getUser(this.uniqueId).await() ?: VelocityVanishUser(
-                this.uniqueId,
-                this.username,
-            )
-        }
+        suspend fun Player.getOrCreateUser(): User = VanishAPI.get().getDatabase().getUser(this.uniqueId).await() ?: VelocityVanishUser(
+            this.uniqueId,
+            this.username,
+        )
 
         @JvmSynthetic
         suspend fun Player.getOrAddUser(): User {
@@ -72,32 +60,24 @@ class ModularVanishVelocityAPI {
         }
 
         @JvmSynthetic
-        fun Player.cachedUser(): User? {
-            return VanishAPI.get().getCacheService().getUsers().getUser(this.uniqueId)
-        }
+        fun Player.cachedUser(): User? = VanishAPI.get().getCacheService().getUsers().getUser(this.uniqueId)
 
         @JvmSynthetic
-        fun Player.getCachedOrCreateUser(): User {
-            return VanishAPI.get().getCacheService().getUsers().getUser(this.uniqueId) ?: VelocityUser(
-                this.uniqueId,
-                this.username,
-                false,
-                Platform.get().serverId
-            )
-        }
+        fun Player.getCachedOrCreateUser(): User = VanishAPI.get().getCacheService().getUsers().getUser(this.uniqueId) ?: VelocityUser(
+            this.uniqueId,
+            this.username,
+            false,
+            Platform.get().serverId,
+        )
 
         @JvmSynthetic
-        suspend fun Player.vanishUser(): Deferred<VanishUser?> {
-            return this.uniqueId.vanishUser()
-        }
+        suspend fun Player.vanishUser(): Deferred<VanishUser?> = this.uniqueId.vanishUser()
 
         @JvmSynthetic
-        suspend fun Player.getOrCreateVanishUser(): VanishUser {
-            return VanishAPI.get().getDatabase().getVanishUser(this.uniqueId).await() ?: VelocityVanishUser(
-                this.uniqueId,
-                this.username,
-            )
-        }
+        suspend fun Player.getOrCreateVanishUser(): VanishUser = VanishAPI.get().getDatabase().getVanishUser(this.uniqueId).await() ?: VelocityVanishUser(
+            this.uniqueId,
+            this.username,
+        )
 
         @JvmSynthetic
         suspend fun Player.getOrAddVanishUser(): VanishUser {
@@ -109,16 +89,12 @@ class ModularVanishVelocityAPI {
         }
 
         @JvmSynthetic
-        fun Player.cachedVanishUser(): VanishUser? {
-            return this.uniqueId.cachedVanishUser()
-        }
+        fun Player.cachedVanishUser(): VanishUser? = this.uniqueId.cachedVanishUser()
 
         @JvmSynthetic
-        fun Player.getCachedOrCreateVanishUser(): VanishUser {
-            return VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this.uniqueId) ?: VelocityVanishUser(
-                this.uniqueId,
-                this.username,
-            )
-        }
+        fun Player.getCachedOrCreateVanishUser(): VanishUser = VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this.uniqueId) ?: VelocityVanishUser(
+            this.uniqueId,
+            this.username,
+        )
     }
 }

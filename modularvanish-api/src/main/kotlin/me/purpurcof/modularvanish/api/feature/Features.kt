@@ -24,40 +24,26 @@ import me.purpurcof.modularvanish.api.VanishAPI
 import java.util.UUID
 
 object Features {
-    private fun registry(): FeatureRegistry {
-        return VanishAPI.get().getFeatureRegistry()
-    }
+    private fun registry(): FeatureRegistry = VanishAPI.get().getFeatureRegistry()
 
     @JvmStatic
-    inline fun <reified T : Feature> getFeature(): T {
-        return getFeature(T::class.java)
-    }
+    inline fun <reified T : Feature> getFeature(): T = getFeature(T::class.java)
 
     @JvmStatic
-    fun <T : Feature> getFeature(type: Class<T>): T {
-        return registry().findByType(type)
-            ?: throw IllegalArgumentException("Feature `${type.simpleName}` is not registered.")
-    }
+    fun <T : Feature> getFeature(type: Class<T>): T = registry().findByType(type)
+        ?: throw IllegalArgumentException("Feature `${type.simpleName}` is not registered.")
 
     @JvmStatic
-    fun getFeatureById(id: String): Feature? {
-        return registry().findById(id)
-    }
+    fun getFeatureById(id: String): Feature? = registry().findById(id)
 
     @JvmStatic
-    fun addFeature(feature: Feature): Boolean {
-        return registry().add(feature)
-    }
+    fun addFeature(feature: Feature): Boolean = registry().add(feature)
 
     @JvmStatic
-    fun removeFeature(feature: Feature): Boolean {
-        return registry().remove(feature)
-    }
+    fun removeFeature(feature: Feature): Boolean = registry().remove(feature)
 
     @JvmStatic
-    fun removeFeature(id: String): Boolean {
-        return registry().remove(id)
-    }
+    fun removeFeature(id: String): Boolean = registry().remove(id)
 
     @JvmStatic
     fun clearFeatures() {
@@ -65,19 +51,13 @@ object Features {
     }
 
     @JvmStatic
-    fun features(): List<Feature> {
-        return registry().all()
-    }
+    fun features(): List<Feature> = registry().all()
 
     @JvmStatic
-    fun userFeatures(user: User): List<Feature> {
-        return features().filter { registry().isEnabledForUser(user, it) }
-    }
+    fun userFeatures(user: User): List<Feature> = features().filter { registry().isEnabledForUser(user, it) }
 
     @JvmStatic
-    fun isFeatureEnabled(user: User, feature: Feature): Boolean {
-        return registry().isEnabledForUser(user, feature)
-    }
+    fun isFeatureEnabled(user: User, feature: Feature): Boolean = registry().isEnabledForUser(user, feature)
 
     @JvmStatic
     fun setFeatureEnabled(user: User, feature: Feature, enabled: Boolean) {
@@ -98,5 +78,4 @@ object Features {
     fun resetAllUserFeatureStates() {
         registry().resetUsers()
     }
-
 }

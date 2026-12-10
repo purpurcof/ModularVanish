@@ -24,60 +24,34 @@ import me.purpurcof.modularvanish.api.cache.Cache
 import me.purpurcof.modularvanish.api.cache.ICache
 import java.util.*
 
-class VanishUserCache: IVanishUserCache, ICache<UUID, VanishUser> by Cache("vanish_user") {
-    override fun getVanishUser(uniqueId: UUID): VanishUser? {
-        return this[uniqueId]
-    }
+class VanishUserCache :
+    IVanishUserCache,
+    ICache<UUID, VanishUser> by Cache("vanish_user") {
+    override fun getVanishUser(uniqueId: UUID): VanishUser? = this[uniqueId]
 
-    override fun hasVanishUser(uniqueId: UUID): Boolean {
-        return this.containsKey(uniqueId)
-    }
+    override fun hasVanishUser(uniqueId: UUID): Boolean = this.containsKey(uniqueId)
 
-    override fun getOnline(): List<VanishUser> {
-        return this.values.filter { it.isOnline }
-    }
+    override fun getOnline(): List<VanishUser> = this.values.filter { it.isOnline }
 
-    override fun getByServer(serverId: String): List<VanishUser> {
-        return this.values.filter { it.serverId == serverId }
-    }
+    override fun getByServer(serverId: String): List<VanishUser> = this.values.filter { it.serverId == serverId }
 
-    override fun getCountByServer(serverId: String): Int {
-        return this.getByServer(serverId).size
-    }
+    override fun getCountByServer(serverId: String): Int = this.getByServer(serverId).size
 
-    override fun getOnlineCountByServer(serverId: String): Int {
-        return this.getByServer(serverId).count { it.isOnline }
-    }
+    override fun getOnlineCountByServer(serverId: String): Int = this.getByServer(serverId).count { it.isOnline }
 
-    override fun getOnlineCount(): Int {
-        return this.values.count { it.isOnline }
-    }
+    override fun getOnlineCount(): Int = this.values.count { it.isOnline }
 
-    override fun getCount(): Int {
-        return this.values.size
-    }
+    override fun getCount(): Int = this.values.size
 
-    override fun getOnlineUsersByServerId(serverId: String): List<VanishUser> {
-        return this.getByServer(serverId).filter { it.isOnline }
-    }
+    override fun getOnlineUsersByServerId(serverId: String): List<VanishUser> = this.getByServer(serverId).filter { it.isOnline }
 
-    override fun getOnlineCountByServerId(serverId: String): Int {
-        return this.getOnlineUsersByServerId(serverId).size
-    }
+    override fun getOnlineCountByServerId(serverId: String): Int = this.getOnlineUsersByServerId(serverId).size
 
-    override fun getVanished(): List<VanishUser> {
-        return this.values.filter { it.isVanished }
-    }
+    override fun getVanished(): List<VanishUser> = this.values.filter { it.isVanished }
 
-    override fun getOnlineVanished(): List<VanishUser> {
-        return this.getVanished().filter { it.isOnline }
-    }
+    override fun getOnlineVanished(): List<VanishUser> = this.getVanished().filter { it.isOnline }
 
-    override fun getVanishedCount(): Int {
-        return this.getVanished().size
-    }
+    override fun getVanishedCount(): Int = this.getVanished().size
 
-    override fun getOnlineVanishedCount(): Int {
-        return this.getOnlineVanished().size
-    }
+    override fun getOnlineVanishedCount(): Int = this.getOnlineVanished().size
 }

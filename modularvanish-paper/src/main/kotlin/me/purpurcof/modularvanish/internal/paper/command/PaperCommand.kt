@@ -29,10 +29,10 @@ import dev.jorel.commandapi.arguments.GreedyStringArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.jorel.commandapi.executors.CommandExecutor
-import org.bukkit.command.CommandSender
+import me.purpurcof.modularvanish.internal.core.command.CommandExtension
 import me.purpurcof.modularvanish.internal.paper.launch
 import me.purpurcof.modularvanish.internal.paper.plugin
-import me.purpurcof.modularvanish.internal.core.command.CommandExtension
+import org.bukkit.command.CommandSender
 
 abstract class PaperCommand(
     private val name: String,
@@ -57,43 +57,31 @@ abstract class PaperCommand(
     protected abstract fun build(command: CommandAPICommand)
 }
 
-fun CommandAPICommand.executesSuspending(handler: suspend (CommandSender, CommandArguments) -> Unit): CommandAPICommand {
-    return executes(CommandExecutor { sender, arguments ->
+fun CommandAPICommand.executesSuspending(handler: suspend (CommandSender, CommandArguments) -> Unit): CommandAPICommand = executes(
+    CommandExecutor { sender, arguments ->
         launch {
             handler(sender, arguments)
         }
-    })
-}
+    },
+)
 
-fun CommandAPICommand.executesCommand(handler: (CommandSender, CommandArguments) -> Unit): CommandAPICommand {
-    return executes(CommandExecutor { sender, arguments ->
+fun CommandAPICommand.executesCommand(handler: (CommandSender, CommandArguments) -> Unit): CommandAPICommand = executes(
+    CommandExecutor { sender, arguments ->
         handler(sender, arguments)
-    })
-}
+    },
+)
 
-fun StringArgument.suggest(values: Collection<String>): StringArgument {
-    return replaceSuggestions(ArgumentSuggestions.strings(values)) as StringArgument
-}
+fun StringArgument.suggest(values: Collection<String>): StringArgument = replaceSuggestions(ArgumentSuggestions.strings(values)) as StringArgument
 
-fun StringArgument.suggest(provider: (SuggestionInfo<CommandSender>) -> Collection<String>): StringArgument {
-    return replaceSuggestions(ArgumentSuggestions.stringCollection(provider)) as StringArgument
-}
+fun StringArgument.suggest(provider: (SuggestionInfo<CommandSender>) -> Collection<String>): StringArgument = replaceSuggestions(ArgumentSuggestions.stringCollection(provider)) as StringArgument
 
-fun StringArgument.suggestTooltip(values: Collection<IStringTooltip>): StringArgument {
-    return replaceSuggestions(ArgumentSuggestions.stringsWithTooltips(values)) as StringArgument
-}
+fun StringArgument.suggestTooltip(values: Collection<IStringTooltip>): StringArgument = replaceSuggestions(ArgumentSuggestions.stringsWithTooltips(values)) as StringArgument
 
-fun StringArgument.suggestTooltip(provider: (SuggestionInfo<CommandSender>) -> Collection<IStringTooltip>): StringArgument {
-    return replaceSuggestions(ArgumentSuggestions.stringsWithTooltipsCollection(provider)) as StringArgument
-}
+fun StringArgument.suggestTooltip(provider: (SuggestionInfo<CommandSender>) -> Collection<IStringTooltip>): StringArgument = replaceSuggestions(ArgumentSuggestions.stringsWithTooltipsCollection(provider)) as StringArgument
 
-fun GreedyStringArgument.suggest(values: Collection<String>): GreedyStringArgument {
-    return replaceSuggestions(ArgumentSuggestions.strings(values)) as GreedyStringArgument
-}
+fun GreedyStringArgument.suggest(values: Collection<String>): GreedyStringArgument = replaceSuggestions(ArgumentSuggestions.strings(values)) as GreedyStringArgument
 
-fun GreedyStringArgument.suggest(provider: (SuggestionInfo<CommandSender>) -> Collection<String>): GreedyStringArgument {
-    return replaceSuggestions(ArgumentSuggestions.stringCollection(provider)) as GreedyStringArgument
-}
+fun GreedyStringArgument.suggest(provider: (SuggestionInfo<CommandSender>) -> Collection<String>): GreedyStringArgument = replaceSuggestions(ArgumentSuggestions.stringCollection(provider)) as GreedyStringArgument
 
 fun <T, B> CustomArgument<T, B>.suggest(values: Collection<String>): CustomArgument<T, B> {
     replaceSuggestions(ArgumentSuggestions.strings(values))

@@ -19,29 +19,29 @@
  */
 package me.purpurcof.modularvanish.velocity.feature.features.prevent
 
+import com.charleskorn.kaml.YamlComment
 import com.velocitypowered.api.event.PostOrder
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.player.TabCompleteEvent
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.Permissions
+import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishUser
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.velocity.feature.ListenedFeature
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
-import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getCachedOrCreateVanishUser
+import me.purpurcof.modularvanish.velocity.feature.ListenedFeature
 
 @RegisteredFeature
 @Serializable
 @SerialName("prevent_tab_complete")
 class FeaturePreventTabComplete(
     @YamlComment("Whether to keep vanished player in tab completion if the player that is getting the suggestion has a higher level of vanish.")
-    @Configurable val checkVanishLevel: Boolean = false
-): ListenedFeature() {
+    @Configurable val checkVanishLevel: Boolean = false,
+) : ListenedFeature() {
 
     @Transient override val id = "prevent_tab_complete"
     override val category = FeatureCategories.PREVENTION
@@ -58,12 +58,11 @@ class FeaturePreventTabComplete(
                 .removeIf { suggestion -> vanishedUsers.map(VanishUser::username).contains(suggestion) }
             return
         }
-        
+
         event.suggestions.removeIf { suggestion ->
             vanishedUsers
                 .filter { vanishedUser -> vanishedUser.vanishLevel > user.vanishLevel }
                 .map(VanishUser::username).contains(suggestion)
         }
     }
-
 }

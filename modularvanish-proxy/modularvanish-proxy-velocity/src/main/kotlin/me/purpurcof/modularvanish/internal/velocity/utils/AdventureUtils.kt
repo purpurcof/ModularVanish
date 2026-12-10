@@ -34,12 +34,7 @@ object AdventureUtils {
     }
 
     @JvmStatic
-    fun toComponent(content: String, vararg placeholder: TagResolver): Component {
-        return miniMessage.deserialize(content, *placeholder)
-    }
+    fun toComponent(content: String, vararg placeholder: TagResolver): Component = miniMessage.deserialize(content, *placeholder)
 
-    fun String.component(vararg placeholder: TagResolver): Component {
-        return toComponent(this, *placeholder)
-    }
-
+    fun String.component(vararg placeholder: TagResolver): Component = toComponent(this, *placeholder)
 }

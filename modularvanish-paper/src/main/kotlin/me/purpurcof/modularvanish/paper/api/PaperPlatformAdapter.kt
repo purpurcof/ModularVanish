@@ -19,8 +19,8 @@
  */
 package me.purpurcof.modularvanish.paper.api
 
-import me.purpurcof.modularvanish.api.PlatformAdapter
 import me.purpurcof.modularvanish.api.Platform
+import me.purpurcof.modularvanish.api.PlatformAdapter
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishUser
 import me.purpurcof.modularvanish.paper.config.Settings
@@ -49,7 +49,5 @@ object PaperPlatformAdapter : PlatformAdapter<PaperUser, PaperVanishUser> {
         }
     }
 
-    fun get(): PaperPlatformAdapter {
-        return this
-    }
+    fun get(): PaperPlatformAdapter = this
 }

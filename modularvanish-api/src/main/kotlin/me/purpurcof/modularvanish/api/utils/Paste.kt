@@ -30,7 +30,6 @@ import java.net.URL
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.CompletableFuture
 
-
 class Paste(
     val language: String,
     val content: List<String>,
@@ -85,9 +84,6 @@ class Paste(
 
         const val PASTE_URL = BASE_URL
 
-        fun url(key: String): String {
-            return "$PASTE_URL/$key"
-        }
+        fun url(key: String): String = "$PASTE_URL/$key"
     }
-
 }

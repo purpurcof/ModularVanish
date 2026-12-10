@@ -19,8 +19,8 @@
  */
 package me.purpurcof.modularvanish.api.storage.sql
 
-import kotlinx.serialization.Serializable
 import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.Serializable
 import org.spongepowered.configurate.objectmapping.meta.Setting
 
 @Serializable
@@ -40,8 +40,8 @@ class SQLConfig(
     val password: String = "",
     @YamlComment("Properties for the connection pool")
     val poolProperties: PoolProperties = PoolProperties(),
-    @YamlComment("The prefix for the table names in the SQL database")
     // TODO: use this?
+    @YamlComment("The prefix for the table names in the SQL database")
     val tablePrefix: String = "modularvanish_",
 ) {
     @Serializable
@@ -69,6 +69,6 @@ class SQLConfig(
     enum class SQLMethod {
         MYSQL,
         MARIADB,
-        SQLITE
+        SQLITE,
     }
 }

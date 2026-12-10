@@ -19,7 +19,10 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features
 
-import org.bukkit.event.EventHandler
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
@@ -27,17 +30,14 @@ import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.config.language
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
+import org.bukkit.event.EventHandler
 
 @RegisteredFeature
 @Serializable
 @SerialName("fly")
 class FeatureFly(
     @YamlComment("Disable fly when player reappears and don't have keep fly permission.")
-    @Configurable val disableOnReappear: Boolean = true
+    @Configurable val disableOnReappear: Boolean = true,
 ) : ListenedFeature() {
 
     @Transient override val id = "fly"
@@ -63,5 +63,4 @@ class FeatureFly(
             user.player()?.isFlying = false
         }
     }
-
 }

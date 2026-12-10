@@ -27,5 +27,5 @@ enum class FeatureCategories(override val directory: String?) : FeatureCategory 
     PREVENTION("preventions"),
     PROXY("proxy"),
     DEFAULT(null),
-    CUSTOM("custom")
+    CUSTOM("custom"),
 }

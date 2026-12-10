@@ -25,13 +25,13 @@ import ch.andre601.advancedserverlist.api.exceptions.InvalidPlaceholderProviderE
 import ch.andre601.advancedserverlist.api.objects.GenericPlayer
 import ch.andre601.advancedserverlist.api.objects.GenericServer
 import kotlinx.serialization.SerialName
-import me.purpurcof.modularvanish.api.VanishAPI
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.proxy.config.language
-import me.purpurcof.modularvanish.velocity.feature.HookFeature
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.internal.velocity.registerListener
+import me.purpurcof.modularvanish.proxy.config.language
+import me.purpurcof.modularvanish.velocity.feature.HookFeature
 
 @RegisteredFeature
 @Serializable
@@ -61,7 +61,7 @@ private class AdvancedServerListImpl : PlaceholderProvider("modularvanish") {
     override fun parsePlaceholder(
         placeholder: String,
         player: GenericPlayer,
-        server: GenericServer
+        server: GenericServer,
     ): String? {
         if (placeholder.equals("vanished", true)) {
             return if (VanishAPI.get().getCacheService().getVanishUsers()[player.uuid]?.isVanished == true) "true" else "false"

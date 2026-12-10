@@ -19,20 +19,19 @@
  */
 package me.purpurcof.modularvanish.velocity.feature.features.hook
 
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.neznamy.tab.api.TabPlayer
 import me.neznamy.tab.api.integration.VanishIntegration
+import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.velocity.plugin
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser
 import me.purpurcof.modularvanish.velocity.feature.HookFeature
-import me.purpurcof.modularvanish.internal.velocity.plugin
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
-import me.purpurcof.modularvanish.api.Platform
-
 
 @RegisteredFeature
 @Serializable
@@ -58,10 +57,8 @@ class FeatureHookTAB : HookFeature() {
     }
 }
 
-private class VanishIntegrationTAB(val feature: FeatureHookTAB): VanishIntegration(plugin.container.description.name.get()) {
-    override fun isVanished(player: TabPlayer): Boolean {
-        return VanishAPI.get().getCacheService().getVanishUsers()[player.uniqueId]?.isVanished == true
-    }
+private class VanishIntegrationTAB(val feature: FeatureHookTAB) : VanishIntegration(plugin.container.description.name.get()) {
+    override fun isVanished(player: TabPlayer): Boolean = VanishAPI.get().getCacheService().getVanishUsers()[player.uniqueId]?.isVanished == true
 
     override fun canSee(viewer: TabPlayer, target: TabPlayer): Boolean {
         if (viewer.uniqueId == target.uniqueId) return true

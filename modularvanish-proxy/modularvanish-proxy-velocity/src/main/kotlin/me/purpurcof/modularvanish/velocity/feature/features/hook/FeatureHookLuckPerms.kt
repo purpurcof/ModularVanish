@@ -19,7 +19,17 @@
  */
 package me.purpurcof.modularvanish.velocity.feature.features.hook
 
+import com.charleskorn.kaml.YamlComment
 import com.velocitypowered.api.proxy.Player
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.Configurable
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
+import me.purpurcof.modularvanish.internal.velocity.warn
+import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getCachedOrCreateVanishUser
+import me.purpurcof.modularvanish.velocity.feature.HookFeature
 import net.luckperms.api.LuckPermsProvider
 import net.luckperms.api.context.ContextCalculator
 import net.luckperms.api.context.ContextConsumer
@@ -28,16 +38,6 @@ import net.luckperms.api.context.ImmutableContextSet
 import net.luckperms.api.node.NodeEqualityPredicate
 import net.luckperms.api.node.types.PermissionNode
 import net.luckperms.api.query.QueryOptions
-import me.purpurcof.modularvanish.api.feature.Configurable
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.velocity.feature.HookFeature
-import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
-import me.purpurcof.modularvanish.internal.velocity.warn
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
-import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getCachedOrCreateVanishUser
 import java.util.*
 
 @RegisteredFeature
@@ -48,7 +48,7 @@ class FeatureHookLuckPerms(
     @Configurable val registerCustomContext: Boolean = true,
     @YamlComment("Check permission using LuckPerms, if false, will fallback to velocity permission check.")
     @Configurable val checkPermissionViaLuckPerms: Boolean = true,
-): HookFeature() {
+) : HookFeature() {
 
     @Transient override val id = "hook_luckperms"
     override var enabled: Boolean = true
@@ -76,9 +76,12 @@ class FeatureHookLuckPerms(
             .contains(permissionNode, NodeEqualityPredicate.IGNORE_EXPIRY_TIME)
             .asBoolean()
         if (!userPermission) {
-            return user.getInheritedGroups(QueryOptions.nonContextual()).any { it.data().contains(permissionNode,
-                NodeEqualityPredicate.IGNORE_EXPIRY_TIME
-            ).asBoolean() }
+            return user.getInheritedGroups(QueryOptions.nonContextual()).any {
+                it.data().contains(
+                    permissionNode,
+                    NodeEqualityPredicate.IGNORE_EXPIRY_TIME,
+                ).asBoolean()
+            }
         }
         return userPermission
     }
@@ -96,7 +99,7 @@ class FeatureHookLuckPerms(
     }
 }
 
-private class VanishedContext: ContextCalculator<Player> {
+private class VanishedContext : ContextCalculator<Player> {
 
     override fun calculate(target: Player, contextConsumer: ContextConsumer) {
         contextConsumer.accept("vanished", target.getCachedOrCreateVanishUser().isVanished.toString())
@@ -108,5 +111,4 @@ private class VanishedContext: ContextCalculator<Player> {
         builder.add("vanished", "false")
         return builder.build()
     }
-
 }

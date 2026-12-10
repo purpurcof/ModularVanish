@@ -23,20 +23,20 @@ import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.Configurable
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
+import me.purpurcof.modularvanish.internal.paper.PaperRuntime
+import me.purpurcof.modularvanish.internal.paper.plugin
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.config.language
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import org.bukkit.Bukkit
 import org.bukkit.event.Event
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.player.AsyncPlayerChatEvent
-import me.purpurcof.modularvanish.api.feature.Configurable
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.config.language
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.PaperRuntime
-import me.purpurcof.modularvanish.internal.paper.plugin
 
 @RegisteredFeature
 @Serializable
@@ -46,10 +46,11 @@ class FeaturePreventChat(
     @Configurable val bypassChar: String = "!",
     @YamlComment("Requires server restart to apply.")
     val priority: EventPriority = EventPriority.HIGH,
-): ListenedFeature() {
+) : ListenedFeature() {
 
     @Transient override val id = "prevent_chat"
     override var enabled: Boolean = true
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     override fun enable() {
@@ -72,7 +73,7 @@ class FeaturePreventChat(
                 }
             },
             plugin,
-            false
+            false,
         )
         super.enable()
     }
@@ -81,5 +82,4 @@ class FeaturePreventChat(
         PaperRuntime.unregisterListener(this)
         super.disable(reload)
     }
-
 }

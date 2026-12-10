@@ -21,39 +21,35 @@ package me.purpurcof.modularvanish.paper.command.argument
 
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
+import me.purpurcof.modularvanish.internal.paper.command.suggest
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
-import me.purpurcof.modularvanish.internal.paper.command.suggest
 import java.util.UUID
 
 class OfflinePlayerArgumentParser(
     private val notFoundMessage: () -> String,
 ) {
 
-    fun argument(name: String): CustomArgument<OfflinePlayer, String> {
-        return CustomArgument(StringArgument(name)) { info ->
-            val player = lookup(info.input())
-            if (player.hasPlayedBefore() || player.isOnline) {
-                player
-            } else {
-                throw CustomArgument.CustomArgumentException.fromString(notFoundMessage())
-            }
-        }.suggest { suggestion ->
-            val input = suggestion.currentArg().lowercase()
-            Bukkit.getOfflinePlayers()
-                .asSequence()
-                .mapNotNull { it.name }
-                .filter { it.startsWith(input, ignoreCase = true) }
-                .take(30)
-                .toList()
+    fun argument(name: String): CustomArgument<OfflinePlayer, String> = CustomArgument(StringArgument(name)) { info ->
+        val player = lookup(info.input())
+        if (player.hasPlayedBefore() || player.isOnline) {
+            player
+        } else {
+            throw CustomArgument.CustomArgumentException.fromString(notFoundMessage())
         }
+    }.suggest { suggestion ->
+        val input = suggestion.currentArg().lowercase()
+        Bukkit.getOfflinePlayers()
+            .asSequence()
+            .mapNotNull { it.name }
+            .filter { it.startsWith(input, ignoreCase = true) }
+            .take(30)
+            .toList()
     }
 
-    private fun lookup(input: String): OfflinePlayer {
-        return runCatching {
-            Bukkit.getOfflinePlayer(UUID.fromString(input))
-        }.getOrElse {
-            Bukkit.getOfflinePlayer(input)
-        }
+    private fun lookup(input: String): OfflinePlayer = runCatching {
+        Bukkit.getOfflinePlayer(UUID.fromString(input))
+    }.getOrElse {
+        Bukkit.getOfflinePlayer(input)
     }
 }

@@ -24,13 +24,13 @@ import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.player.ServerPostConnectEvent
 import kotlinx.coroutines.awaitAll
 import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.internal.velocity.launch
+import me.purpurcof.modularvanish.internal.velocity.server
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getOrCreateVanishUser
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.getVanishUser
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.velocityAdapt
 import me.purpurcof.modularvanish.velocity.event.VelocityUserUnVanishEvent
 import me.purpurcof.modularvanish.velocity.event.VelocityUserVanishEvent
-import me.purpurcof.modularvanish.internal.velocity.launch
-import me.purpurcof.modularvanish.internal.velocity.server
 import kotlin.jvm.optionals.getOrNull
 
 object VanishManager {
@@ -65,5 +65,4 @@ object VanishManager {
             VanishAPI.get().getDatabase().removeUser(player.uniqueId).await()
         }
     }
-
 }

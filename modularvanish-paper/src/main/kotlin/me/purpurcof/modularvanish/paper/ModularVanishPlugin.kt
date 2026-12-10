@@ -20,21 +20,21 @@
 package me.purpurcof.modularvanish.paper
 
 import kotlinx.coroutines.runBlocking
-import org.bukkit.Bukkit
-import org.bukkit.plugin.java.JavaPlugin
-import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.ModularVanishAPI
+import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.storage.DatabaseType
 import me.purpurcof.modularvanish.api.storage.StorageConfig
 import me.purpurcof.modularvanish.api.storage.sql.SQLConfig
+import me.purpurcof.modularvanish.internal.paper.PaperRuntime
+import me.purpurcof.modularvanish.internal.paper.command.CommandApiLifecycle
+import me.purpurcof.modularvanish.internal.paper.error
 import me.purpurcof.modularvanish.paper.api.Metrics
 import me.purpurcof.modularvanish.paper.command.ModularVanishCommand
 import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.config.language
-import me.purpurcof.modularvanish.internal.paper.command.CommandApiLifecycle
-import me.purpurcof.modularvanish.internal.paper.PaperRuntime
-import me.purpurcof.modularvanish.internal.paper.error
+import org.bukkit.Bukkit
+import org.bukkit.plugin.java.JavaPlugin
 import java.io.File
 import java.util.logging.Level
 
@@ -81,7 +81,7 @@ class ModularVanishPlugin : JavaPlugin() {
                 })
             }
         }
-        */
+         */
     }
 
     override fun onDisable() {
@@ -97,20 +97,15 @@ class ModularVanishPlugin : JavaPlugin() {
         PaperRuntime.shutdown()
     }
 
-    fun pluginFile(): File {
-        return this.file
-    }
+    fun pluginFile(): File = this.file
 
     companion object {
         private lateinit var instance: ModularVanishPlugin
 
-        fun getInstance(): ModularVanishPlugin {
-            return instance
-        }
+        fun getInstance(): ModularVanishPlugin = instance
 
         private fun setInstance(plugin: ModularVanishPlugin) {
             instance = plugin
         }
     }
-
 }

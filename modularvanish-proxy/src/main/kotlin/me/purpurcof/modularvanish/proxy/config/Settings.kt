@@ -19,32 +19,36 @@
  */
 package me.purpurcof.modularvanish.proxy.config
 
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.Serializable
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.internal.core.configuration.Config
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
 import java.io.File
 import java.util.UUID
 
 @Serializable
 class Settings(
-    @YamlComment("Do NOT copy and paste the ModularVanish directory across multiple servers.",
-    "The server-id is generated during the plugin's first startup.",
-    "Duplicating this file could lead to synchronization issues.",
-    "",
-    "General settings for the plugin")
+    @YamlComment(
+        "Do NOT copy and paste the ModularVanish directory across multiple servers.",
+        "The server-id is generated during the plugin's first startup.",
+        "Duplicating this file could lead to synchronization issues.",
+        "",
+        "General settings for the plugin",
+    )
     val general: General = General(),
     @YamlComment("Command settings for the plugin")
-    val command: Command = Command()
+    val command: Command = Command(),
 ) {
 
     @Serializable
     data class General(
         @YamlComment("Unique server identifier. doesn't do anything special yet.")
         val serverId: String = "${Platform.get().id}-${UUID.randomUUID()}",
-        @YamlComment("Language name",
-        "Note: By default, it only includes the `en_US` language.",
-        "However, you can create and add your own custom languages.")
+        @YamlComment(
+            "Language name",
+            "Note: By default, it only includes the `en_US` language.",
+            "However, you can create and add your own custom languages.",
+        )
         val language: String = LanguageConfig.Language.EN_US.id,
         @YamlComment("Weather to purge online history of users on startup.")
         val purgeOnlineHistoryOnStartup: Boolean = true,
@@ -65,8 +69,8 @@ class Settings(
         val aliases: List<String> = listOf(
             "vp",
             "vanishp",
-            "svp"
-        )
+            "svp",
+        ),
     )
 
     fun save() {
@@ -80,14 +84,10 @@ class Settings(
         var config = fromConfig() ?: defaultConfig()
 
         @JvmStatic
-        fun defaultConfig(): Settings {
-            return Settings().also { it.save() }
-        }
+        fun defaultConfig(): Settings = Settings().also { it.save() }
 
         @JvmStatic
-        fun fromConfig(): Settings? {
-            return Config.fromFile<Settings>(settingsFile)
-        }
+        fun fromConfig(): Settings? = Config.fromFile<Settings>(settingsFile)
 
         @JvmStatic
         fun reload() {
@@ -95,8 +95,6 @@ class Settings(
         }
 
         @JvmStatic
-        fun get(): Settings {
-            return config
-        }
+        fun get(): Settings = config
     }
 }

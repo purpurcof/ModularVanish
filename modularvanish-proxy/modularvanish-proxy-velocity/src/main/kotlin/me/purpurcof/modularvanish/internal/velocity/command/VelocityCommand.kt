@@ -54,24 +54,20 @@ abstract class VelocityCommand(
     protected abstract fun build(command: CommandAPICommand)
 }
 
-fun CommandAPICommand.executesCommand(handler: (CommandSource, CommandArguments) -> Unit): CommandAPICommand {
-    return executes(CommandExecutor { sender, arguments ->
+fun CommandAPICommand.executesCommand(handler: (CommandSource, CommandArguments) -> Unit): CommandAPICommand = executes(
+    CommandExecutor { sender, arguments ->
         handler(sender, arguments)
-    })
-}
+    },
+)
 
-fun CommandAPICommand.executesSuspending(handler: suspend (CommandSource, CommandArguments) -> Unit): CommandAPICommand {
-    return executes(CommandExecutor { sender, arguments ->
+fun CommandAPICommand.executesSuspending(handler: suspend (CommandSource, CommandArguments) -> Unit): CommandAPICommand = executes(
+    CommandExecutor { sender, arguments ->
         launch {
             handler(sender, arguments)
         }
-    })
-}
+    },
+)
 
-fun StringArgument.suggest(values: Collection<String>): StringArgument {
-    return replaceSuggestions(ArgumentSuggestions.strings(values)) as StringArgument
-}
+fun StringArgument.suggest(values: Collection<String>): StringArgument = replaceSuggestions(ArgumentSuggestions.strings(values)) as StringArgument
 
-fun StringArgument.suggest(provider: (SuggestionInfo<CommandSource>) -> Collection<String>): StringArgument {
-    return replaceSuggestions(ArgumentSuggestions.stringCollection(provider)) as StringArgument
-}
+fun StringArgument.suggest(provider: (SuggestionInfo<CommandSource>) -> Collection<String>): StringArgument = replaceSuggestions(ArgumentSuggestions.stringCollection(provider)) as StringArgument

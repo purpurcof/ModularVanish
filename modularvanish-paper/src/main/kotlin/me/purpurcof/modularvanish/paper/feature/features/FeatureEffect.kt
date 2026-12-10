@@ -19,26 +19,26 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features
 
+import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-import org.bukkit.event.EventHandler
-import org.bukkit.potion.PotionEffect
-import org.bukkit.potion.PotionEffectType
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.core.configuration.Config
+import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
-import me.purpurcof.modularvanish.internal.core.configuration.Config
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
+import org.bukkit.event.EventHandler
+import org.bukkit.potion.PotionEffect
+import org.bukkit.potion.PotionEffectType
 
 @RegisteredFeature
 @Serializable
@@ -47,7 +47,7 @@ import kotlinx.serialization.Transient
 data class FeatureEffect(
     @YamlComment(
         "All effects will being sent using packets to prevent conflict with other plugins or desyncs.",
-        "List of effects to apply when a player vanishes"
+        "List of effects to apply when a player vanishes",
     )
     @Contextual val effects: List<PotionEffectData> = listOf(
         PotionEffectData(
@@ -76,8 +76,8 @@ data class FeatureEffect(
             0,
             false,
             false,
-        )
-    )
+        ),
+    ),
 ) : ListenedFeature() {
 
     @Transient override val id = "effect"
@@ -135,7 +135,7 @@ class PotionEffectData(
         if (ServerVersion.supports(19) && duration == Int.MAX_VALUE) -1 else duration,
         amplifier,
         ambient,
-        particles
+        particles,
     )
 }
 

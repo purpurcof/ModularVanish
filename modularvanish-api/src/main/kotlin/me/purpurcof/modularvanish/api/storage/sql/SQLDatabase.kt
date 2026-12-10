@@ -22,6 +22,14 @@ package me.purpurcof.modularvanish.api.storage.sql
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.awaitAll
+import me.purpurcof.modularvanish.api.Platform
+import me.purpurcof.modularvanish.api.User
+import me.purpurcof.modularvanish.api.VanishOptions
+import me.purpurcof.modularvanish.api.VanishUser
+import me.purpurcof.modularvanish.api.storage.Database
+import me.purpurcof.modularvanish.api.storage.StorageConfig
+import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
+import me.purpurcof.modularvanish.internal.core.utils.CoroutineUtils
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Transaction
 import org.jetbrains.exposed.v1.core.eq
@@ -35,14 +43,6 @@ import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 import org.jetbrains.exposed.v1.jdbc.transactions.experimental.suspendedTransactionAsync
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.upsert
-import me.purpurcof.modularvanish.api.Platform
-import me.purpurcof.modularvanish.api.User
-import me.purpurcof.modularvanish.api.VanishOptions
-import me.purpurcof.modularvanish.api.VanishUser
-import me.purpurcof.modularvanish.api.storage.Database
-import me.purpurcof.modularvanish.api.storage.StorageConfig
-import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
-import me.purpurcof.modularvanish.internal.core.utils.CoroutineUtils
 import java.util.*
 
 typealias ExposedDatabase = org.jetbrains.exposed.v1.jdbc.Database
@@ -81,17 +81,17 @@ class SQLDatabase(
         database =
             ExposedDatabase.connect(
                 url =
-                    when (config.sql.method) {
-                        SQLConfig.SQLMethod.SQLITE -> "jdbc:sqlite:${Platform.get().rootDirectory.absolutePath}/database"
-                        SQLConfig.SQLMethod.MARIADB -> "jdbc:mariadb://${config.sql.host}:${config.sql.port}/${config.sql.database}?autoReconnect=true"
-                        SQLConfig.SQLMethod.MYSQL -> "jdbc:mysql://${config.sql.host}:${config.sql.port}/${config.sql.database}?autoReconnect=true"
-                    },
+                when (config.sql.method) {
+                    SQLConfig.SQLMethod.SQLITE -> "jdbc:sqlite:${Platform.get().rootDirectory.absolutePath}/database"
+                    SQLConfig.SQLMethod.MARIADB -> "jdbc:mariadb://${config.sql.host}:${config.sql.port}/${config.sql.database}?autoReconnect=true"
+                    SQLConfig.SQLMethod.MYSQL -> "jdbc:mysql://${config.sql.host}:${config.sql.port}/${config.sql.database}?autoReconnect=true"
+                },
                 driver =
-                    when (config.sql.method) {
-                        SQLConfig.SQLMethod.SQLITE -> "org.sqlite.JDBC"
-                        SQLConfig.SQLMethod.MARIADB -> "org.mariadb.jdbc.Driver"
-                        SQLConfig.SQLMethod.MYSQL -> "com.mysql.cj.jdbc.Driver"
-                    },
+                when (config.sql.method) {
+                    SQLConfig.SQLMethod.SQLITE -> "org.sqlite.JDBC"
+                    SQLConfig.SQLMethod.MARIADB -> "org.mariadb.jdbc.Driver"
+                    SQLConfig.SQLMethod.MYSQL -> "com.mysql.cj.jdbc.Driver"
+                },
                 user = config.sql.username,
                 password = config.sql.password,
             )
@@ -105,75 +105,67 @@ class SQLDatabase(
         return CompletableDeferred(true)
     }
 
-    override suspend fun getVanishUser(uniqueId: UUID): Deferred<VanishUser?> {
-        return async {
-            ((VanishUser.Schema innerJoin User.Schema) innerJoin VanishOptions.Schema)
-                .selectAll()
-                .firstOrNull { it[VanishUser.Schema.uniqueId] == uniqueId }
-                ?.let { result ->
-                    VanishUser.Generic(
-                        result[VanishUser.Schema.uniqueId],
-                        result[User.Schema.username],
-                        result[User.Schema.serverId],
-                        result[VanishUser.Schema.isVanished],
-                        result[User.Schema.isOnline],
-                        result[VanishUser.Schema.vanishLevel],
-                        optionsFromResult(result)
-                    )
-                }
-                ?.adapt()
-        }
+    override suspend fun getVanishUser(uniqueId: UUID): Deferred<VanishUser?> = async {
+        ((VanishUser.Schema innerJoin User.Schema) innerJoin VanishOptions.Schema)
+            .selectAll()
+            .firstOrNull { it[VanishUser.Schema.uniqueId] == uniqueId }
+            ?.let { result ->
+                VanishUser.Generic(
+                    result[VanishUser.Schema.uniqueId],
+                    result[User.Schema.username],
+                    result[User.Schema.serverId],
+                    result[VanishUser.Schema.isVanished],
+                    result[User.Schema.isOnline],
+                    result[VanishUser.Schema.vanishLevel],
+                    optionsFromResult(result),
+                )
+            }
+            ?.adapt()
     }
 
-    override suspend fun getVanishUsers(): Deferred<List<VanishUser>> {
-        return async {
-            ((VanishUser.Schema innerJoin User.Schema) innerJoin VanishOptions.Schema)
-                .selectAll()
-                .map { result ->
-                    // TODO: maybe add a fromResult method to VanishUser and User?
-                    VanishUser.Generic(
-                        result[VanishUser.Schema.uniqueId],
-                        result[User.Schema.username],
-                        result[User.Schema.serverId],
-                        result[VanishUser.Schema.isVanished],
-                        result[User.Schema.isOnline],
-                        result[VanishUser.Schema.vanishLevel],
-                        optionsFromResult(result)
-                    ).adapt()
-                }
-        }
+    override suspend fun getVanishUsers(): Deferred<List<VanishUser>> = async {
+        ((VanishUser.Schema innerJoin User.Schema) innerJoin VanishOptions.Schema)
+            .selectAll()
+            .map { result ->
+                // TODO: maybe add a fromResult method to VanishUser and User?
+                VanishUser.Generic(
+                    result[VanishUser.Schema.uniqueId],
+                    result[User.Schema.username],
+                    result[User.Schema.serverId],
+                    result[VanishUser.Schema.isVanished],
+                    result[User.Schema.isOnline],
+                    result[VanishUser.Schema.vanishLevel],
+                    optionsFromResult(result),
+                ).adapt()
+            }
     }
 
-    override suspend fun getUser(uniqueId: UUID): Deferred<User?> {
-        return async {
-            User.Schema
-                .selectAll()
-                .firstOrNull { it[User.Schema.uniqueId] == uniqueId }
-                ?.let { result ->
-                    User.Generic(
-                        result[User.Schema.uniqueId],
-                        result[User.Schema.username],
-                        result[User.Schema.isOnline],
-                        result[User.Schema.serverId]
-                    )
-                }
-                ?.adapt()
-        }
+    override suspend fun getUser(uniqueId: UUID): Deferred<User?> = async {
+        User.Schema
+            .selectAll()
+            .firstOrNull { it[User.Schema.uniqueId] == uniqueId }
+            ?.let { result ->
+                User.Generic(
+                    result[User.Schema.uniqueId],
+                    result[User.Schema.username],
+                    result[User.Schema.isOnline],
+                    result[User.Schema.serverId],
+                )
+            }
+            ?.adapt()
     }
 
-    override suspend fun getUsers(): Deferred<List<User>> {
-        return async {
-            User.Schema
-                .selectAll()
-                .map { result ->
-                    User.Generic(
-                        result[User.Schema.uniqueId],
-                        result[User.Schema.username],
-                        result[User.Schema.isOnline],
-                        result[User.Schema.serverId]
-                    ).adapt()
-                }
-        }
+    override suspend fun getUsers(): Deferred<List<User>> = async {
+        User.Schema
+            .selectAll()
+            .map { result ->
+                User.Generic(
+                    result[User.Schema.uniqueId],
+                    result[User.Schema.username],
+                    result[User.Schema.isOnline],
+                    result[User.Schema.serverId],
+                ).adapt()
+            }
     }
 
     override suspend fun saveVanishUser(vanishUser: VanishUser): Deferred<Boolean> {
@@ -188,75 +180,61 @@ class SQLDatabase(
         }
     }
 
-    override suspend fun saveUser(user: User): Deferred<Boolean> {
-        return async {
-            User.Schema.upsert { row ->
-                row[uniqueId] = user.uniqueId
-                row[username] = user.username
-                row[serverId] = user.serverId
-                row[isOnline] = user.isOnline
-            }.insertedCount == 1
-        }
+    override suspend fun saveUser(user: User): Deferred<Boolean> = async {
+        User.Schema.upsert { row ->
+            row[uniqueId] = user.uniqueId
+            row[username] = user.username
+            row[serverId] = user.serverId
+            row[isOnline] = user.isOnline
+        }.insertedCount == 1
     }
 
-    override suspend fun hasVanishUser(uniqueId: UUID): Deferred<Boolean> {
-        return async {
-            VanishUser.Schema
-                .selectAll()
-                .any { it[VanishUser.Schema.uniqueId] == uniqueId }
-        }
+    override suspend fun hasVanishUser(uniqueId: UUID): Deferred<Boolean> = async {
+        VanishUser.Schema
+            .selectAll()
+            .any { it[VanishUser.Schema.uniqueId] == uniqueId }
     }
 
-    override suspend fun hasUser(uniqueId: UUID): Deferred<Boolean> {
-        return async {
-            User.Schema
-                .selectAll()
-                .any { it[User.Schema.uniqueId] == uniqueId }
-        }
+    override suspend fun hasUser(uniqueId: UUID): Deferred<Boolean> = async {
+        User.Schema
+            .selectAll()
+            .any { it[User.Schema.uniqueId] == uniqueId }
     }
 
-    override suspend fun removeVanishUser(uniqueId: UUID): Deferred<Boolean> {
-        return async {
-            VanishOptions.Schema
-                .deleteWhere { VanishOptions.Schema.uniqueId eq uniqueId }
-            VanishUser.Schema
-                .deleteWhere { VanishUser.Schema.uniqueId eq uniqueId }
-            true
-        }
+    override suspend fun removeVanishUser(uniqueId: UUID): Deferred<Boolean> = async {
+        VanishOptions.Schema
+            .deleteWhere { VanishOptions.Schema.uniqueId eq uniqueId }
+        VanishUser.Schema
+            .deleteWhere { VanishUser.Schema.uniqueId eq uniqueId }
+        true
     }
 
-    override suspend fun removeUser(uniqueId: UUID): Deferred<Boolean> {
-        return async {
-            VanishOptions.Schema
-                .deleteWhere { VanishOptions.Schema.uniqueId eq uniqueId }
-            VanishUser.Schema
-                .deleteWhere { VanishUser.Schema.uniqueId eq uniqueId }
-            User.Schema
-                .deleteWhere { User.Schema.uniqueId eq uniqueId }
-            true
-        }
+    override suspend fun removeUser(uniqueId: UUID): Deferred<Boolean> = async {
+        VanishOptions.Schema
+            .deleteWhere { VanishOptions.Schema.uniqueId eq uniqueId }
+        VanishUser.Schema
+            .deleteWhere { VanishUser.Schema.uniqueId eq uniqueId }
+        User.Schema
+            .deleteWhere { User.Schema.uniqueId eq uniqueId }
+        true
     }
 
-    override suspend fun updateVanishUser(vanishUser: VanishUser): Deferred<Boolean> {
-        return async {
-            VanishUser.Schema.upsert { row ->
-                row[uniqueId] = vanishUser.uniqueId
-                row[isVanished] = vanishUser.isVanished
-                row[vanishLevel] = vanishUser.vanishLevel
-            }
-            upsertOptions(vanishUser.uniqueId, vanishUser.currentOptions)
+    override suspend fun updateVanishUser(vanishUser: VanishUser): Deferred<Boolean> = async {
+        VanishUser.Schema.upsert { row ->
+            row[uniqueId] = vanishUser.uniqueId
+            row[isVanished] = vanishUser.isVanished
+            row[vanishLevel] = vanishUser.vanishLevel
         }
+        upsertOptions(vanishUser.uniqueId, vanishUser.currentOptions)
     }
 
-    override suspend fun updateUser(user: User): Deferred<Boolean> {
-        return async {
-            User.Schema.upsert { row ->
-                row[uniqueId] = user.uniqueId
-                row[username] = user.username
-                row[serverId] = user.serverId
-                row[isOnline] = user.isOnline
-            }.insertedCount == 1
-        }
+    override suspend fun updateUser(user: User): Deferred<Boolean> = async {
+        User.Schema.upsert { row ->
+            row[uniqueId] = user.uniqueId
+            row[username] = user.username
+            row[serverId] = user.serverId
+            row[isOnline] = user.isOnline
+        }.insertedCount == 1
     }
 
     override suspend fun purgeAllTables(): Deferred<Boolean> {
@@ -264,40 +242,34 @@ class SQLDatabase(
         return CompletableDeferred(true)
     }
 
-    override suspend fun purgeUsers(): Deferred<Boolean> {
-        return async {
-            VanishOptions.Schema.deleteAll() + VanishUser.Schema.deleteAll() + User.Schema.deleteAll() > 0
+    override suspend fun purgeUsers(): Deferred<Boolean> = async {
+        VanishOptions.Schema.deleteAll() + VanishUser.Schema.deleteAll() + User.Schema.deleteAll() > 0
+    }
+
+    override suspend fun purgeUsers(serverId: String): Deferred<Boolean> = async {
+        val userIds = User.Schema
+            .select(User.Schema.uniqueId)
+            .where { User.Schema.serverId eq serverId }
+            .map { it[User.Schema.uniqueId] }
+
+        if (userIds.isNotEmpty()) {
+            (
+                VanishOptions.Schema.deleteWhere { VanishOptions.Schema.uniqueId inList userIds } +
+                    VanishUser.Schema.deleteWhere { VanishUser.Schema.uniqueId inList userIds } +
+                    User.Schema.deleteWhere { User.Schema.uniqueId inList userIds }
+                ) > 0
+        } else {
+            true
         }
     }
 
-    override suspend fun purgeUsers(serverId: String): Deferred<Boolean> {
-        return async {
-            val userIds = User.Schema
-                .select(User.Schema.uniqueId)
-                .where { User.Schema.serverId eq serverId }
-                .map { it[User.Schema.uniqueId] }
-
-            if (userIds.isNotEmpty()) {
-                (
-                    VanishOptions.Schema.deleteWhere { VanishOptions.Schema.uniqueId inList userIds } +
-                        VanishUser.Schema.deleteWhere { VanishUser.Schema.uniqueId inList userIds } +
-                        User.Schema.deleteWhere { User.Schema.uniqueId inList userIds }
-                    ) > 0
-            } else {
-                true
-            }
-        }
-    }
-
-    private fun Transaction.optionsFromResult(result: ResultRow): VanishOptions {
-        return VanishOptions(
-            sendMessage = result[VanishOptions.Schema.sendMessage],
-            notifyStatusChangeToOthers = result[VanishOptions.Schema.notifyStatusChangeToOthers],
-            notifyJoinQuitVanished = result[VanishOptions.Schema.notifyJoinQuitVanished],
-            isOnJoin = result[VanishOptions.Schema.isOnJoin],
-            isOnQuit = result[VanishOptions.Schema.isOnQuit],
-        )
-    }
+    private fun Transaction.optionsFromResult(result: ResultRow): VanishOptions = VanishOptions(
+        sendMessage = result[VanishOptions.Schema.sendMessage],
+        notifyStatusChangeToOthers = result[VanishOptions.Schema.notifyStatusChangeToOthers],
+        notifyJoinQuitVanished = result[VanishOptions.Schema.notifyJoinQuitVanished],
+        isOnJoin = result[VanishOptions.Schema.isOnJoin],
+        isOnQuit = result[VanishOptions.Schema.isOnQuit],
+    )
 
     private fun Transaction.upsertOptions(uniqueId: UUID, options: VanishOptions): Boolean {
         VanishOptions.Schema.upsert { row ->
@@ -311,14 +283,11 @@ class SQLDatabase(
         return true
     }
 
-    fun <T> async(statement: suspend Transaction.() -> T): Deferred<T> {
-        return CoroutineUtils.async(dispatcher) {
-            suspendedTransactionAsync(
-                dispatcher,
-                database,
-                statement = statement,
-            ).await()
-        }
+    fun <T> async(statement: suspend Transaction.() -> T): Deferred<T> = CoroutineUtils.async(dispatcher) {
+        suspendedTransactionAsync(
+            dispatcher,
+            database,
+            statement = statement,
+        ).await()
     }
-
 }

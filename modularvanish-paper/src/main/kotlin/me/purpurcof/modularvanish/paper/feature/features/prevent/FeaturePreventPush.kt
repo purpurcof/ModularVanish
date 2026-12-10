@@ -21,26 +21,28 @@ package me.purpurcof.modularvanish.paper.feature.features.prevent
 
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
-import org.bukkit.event.EventHandler
-import org.bukkit.scoreboard.Team
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
+import me.purpurcof.modularvanish.internal.paper.PaperRuntime
+import me.purpurcof.modularvanish.internal.paper.hasPlugin
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.PaperRuntime
-import me.purpurcof.modularvanish.internal.paper.hasPlugin
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
+import org.bukkit.event.EventHandler
+import org.bukkit.scoreboard.Team
 
 @RegisteredFeature
 @Serializable
 @SerialName("prevent_push")
-class FeaturePreventPush: ListenedFeature() {
+class FeaturePreventPush : ListenedFeature() {
 
     @Transient override val id = "prevent_push"
+
     @YamlComment("This feature might cause compatibility issues with eGlow plugin. If you use eGlow, disable this feature.")
     override var enabled: Boolean = false
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     @EventHandler
@@ -48,7 +50,6 @@ class FeaturePreventPush: ListenedFeature() {
         val user = event.user
         if (!isActive(user)) return
         val player = user.player() ?: return
-
 
         if (hasPlugin("eGlow")) {
             PaperRuntime.warn("tried to register vanished team for user ${user.username} but $id feature is not compatible with eGlow. disable $id feature to remove the warning.")
@@ -80,5 +81,4 @@ class FeaturePreventPush: ListenedFeature() {
 
         player.scoreboard.getTeam("Vanished")?.removeEntry(player.name)
     }
-
 }

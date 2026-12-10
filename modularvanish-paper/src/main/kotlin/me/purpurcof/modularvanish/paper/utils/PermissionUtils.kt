@@ -19,16 +19,14 @@
  */
 package me.purpurcof.modularvanish.paper.utils
 
-import org.bukkit.permissions.PermissionDefault
 import me.purpurcof.modularvanish.api.PermissionDefaults
+import org.bukkit.permissions.PermissionDefault
 
 object PermissionUtils {
-    fun PermissionDefaults.asBukkitPermissionDefault(): PermissionDefault {
-        return when (this) {
-            PermissionDefaults.FALSE -> PermissionDefault.FALSE
-            PermissionDefaults.TRUE -> PermissionDefault.TRUE
-            PermissionDefaults.ADMIN -> PermissionDefault.OP
-            PermissionDefaults.NOT_ADMIN -> PermissionDefault.NOT_OP
-        }
+    fun PermissionDefaults.asBukkitPermissionDefault(): PermissionDefault = when (this) {
+        PermissionDefaults.FALSE -> PermissionDefault.FALSE
+        PermissionDefaults.TRUE -> PermissionDefault.TRUE
+        PermissionDefaults.ADMIN -> PermissionDefault.OP
+        PermissionDefaults.NOT_ADMIN -> PermissionDefault.NOT_OP
     }
 }

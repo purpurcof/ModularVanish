@@ -65,7 +65,7 @@ open class Platform(
                 }
             },
             "modularvanish-virtual-server",
-            APIPlatformAdapter()
+            APIPlatformAdapter(),
         )
 
         @JvmStatic
@@ -93,7 +93,4 @@ open class Platform(
         @JvmStatic
         fun get() = currentPlatform
     }
-
-
-
 }

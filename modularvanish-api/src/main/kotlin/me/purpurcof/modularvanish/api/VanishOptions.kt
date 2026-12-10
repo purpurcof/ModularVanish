@@ -19,8 +19,8 @@
  */
 package me.purpurcof.modularvanish.api
 
-import org.jetbrains.exposed.v1.core.ReferenceOption
 import me.purpurcof.modularvanish.api.storage.PlatformTable
+import org.jetbrains.exposed.v1.core.ReferenceOption
 
 data class VanishOptions(
     var sendMessage: Boolean = true,
@@ -34,7 +34,7 @@ data class VanishOptions(
         val uniqueId = reference(
             "unique_id",
             VanishUser.Schema.uniqueId,
-            onDelete = ReferenceOption.CASCADE
+            onDelete = ReferenceOption.CASCADE,
         ).uniqueIndex()
         val sendMessage = bool("send_message").default(true)
         val notifyStatusChangeToOthers = bool("notify_status_change_to_others").default(true)
@@ -77,15 +77,11 @@ data class VanishOptions(
             return this
         }
 
-        fun build(): VanishOptions {
-            return VanishOptions(sendMessage, notifyStatusChangeToOthers, notifyJoinQuitVanished, isOnJoin, isOnQuit)
-        }
+        fun build(): VanishOptions = VanishOptions(sendMessage, notifyStatusChangeToOthers, notifyJoinQuitVanished, isOnJoin, isOnQuit)
     }
 
     companion object {
         @JvmStatic
-        fun defaultOptions(): VanishOptions {
-            return VanishOptions()
-        }
+        fun defaultOptions(): VanishOptions = VanishOptions()
     }
 }

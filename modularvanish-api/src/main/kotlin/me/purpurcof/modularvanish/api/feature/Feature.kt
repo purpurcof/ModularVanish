@@ -37,20 +37,18 @@ abstract class Feature {
     abstract val id: String
 
     @Transient open var enabled: Boolean = true
+
     @Transient open val category: FeatureCategories = FeatureCategories.DEFAULT
+
     @Transient open val critical: Boolean = false
 
     @Transient open var condition: Boolean = true
 
-    open fun isActive(): Boolean {
-        return enabled && condition
-    }
+    open fun isActive(): Boolean = enabled && condition
 
-    open fun isActive(user: User): Boolean {
-        return !user.hasPermission("modularvanish.feature.disable.${id}") &&
-            Features.isFeatureEnabled(user, this) &&
-            isActive()
-    }
+    open fun isActive(user: User): Boolean = !user.hasPermission("modularvanish.feature.disable.$id") &&
+        Features.isFeatureEnabled(user, this) &&
+        isActive()
 
     open fun enable() {
         enabled = true
@@ -81,7 +79,7 @@ abstract class Feature {
 
     fun onCriticalDisabled(reload: Boolean) {
         if (!reload) {
-            Platform.get().logger.warning("the feature '$id' is critical and currently disabled. We strongly recommend re-enabling it to avoid potential unexpected behavior. (path: ${directory(category).path}/${id}.yml)")
+            Platform.get().logger.warning("the feature '$id' is critical and currently disabled. We strongly recommend re-enabling it to avoid potential unexpected behavior. (path: ${directory(category).path}/$id.yml)")
         }
     }
 
@@ -90,19 +88,19 @@ abstract class Feature {
     }
 
     fun save() {
-        Config.save(File(directory(category), "${id}.yml"), this, Yaml(Platform.get().serializers, Config.yaml.configuration))
+        Config.save(File(directory(category), "$id.yml"), this, Yaml(Platform.get().serializers, Config.yaml.configuration))
     }
 
     companion object {
-        fun directory(category: FeatureCategories) =
-            when (category.directory) {
-                null -> {
-                    File(Platform.get().rootDirectory, "features")
-                }
-                else -> {
-                    File(File(Platform.get().rootDirectory, "features"), category.directory)
-                }
+        fun directory(category: FeatureCategories) = when (category.directory) {
+            null -> {
+                File(Platform.get().rootDirectory, "features")
             }
+
+            else -> {
+                File(File(Platform.get().rootDirectory, "features"), category.directory)
+            }
+        }
 
         fun createFromConfig(type: Class<out Feature>): Feature {
             val freshInstance = type.getDeclaredConstructor().newInstance()
@@ -111,12 +109,17 @@ abstract class Feature {
 
         inline fun <reified T : Feature> createFromInstance(feature: T): T {
             val category = feature.category
-            val instance = Config.fromFile<T>(File(
-                if (category.directory == null) {
-                    File(Platform.get().rootDirectory, "features")
-                } else {
-                    File(File(Platform.get().rootDirectory, "features"), category.directory)
-                }, "${feature.id}.yml"), Platform.get().serializers) ?: feature
+            val instance = Config.fromFile<T>(
+                File(
+                    if (category.directory == null) {
+                        File(Platform.get().rootDirectory, "features")
+                    } else {
+                        File(File(Platform.get().rootDirectory, "features"), category.directory)
+                    },
+                    "${feature.id}.yml",
+                ),
+                Platform.get().serializers,
+            ) ?: feature
             if (instance.enabled) {
                 instance.enable()
             } else {

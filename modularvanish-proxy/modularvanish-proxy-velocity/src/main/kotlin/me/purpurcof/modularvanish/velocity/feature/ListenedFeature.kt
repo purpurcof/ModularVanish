@@ -35,5 +35,4 @@ abstract class ListenedFeature : Feature() {
     override fun disable(reload: Boolean) {
         super.disable(reload)
     }
-
 }

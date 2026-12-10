@@ -19,21 +19,21 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features
 
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.PaperRuntime.runSync
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
+import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.GameMode
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.player.PlayerGameModeChangeEvent
 import org.bukkit.event.player.PlayerToggleSneakEvent
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.PaperRuntime.runSync
-import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
-import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
 
 @RegisteredFeature
 @Serializable
@@ -45,13 +45,14 @@ class FeatureGameMode(
     val checkGameModeChange: Boolean = false,
     @YamlComment("Change gamemode to spectator on double-sneak")
     val checkToggleSneak: Boolean = true,
-    val timeWindowTicks: Long = 8
-): ListenedFeature() {
+    val timeWindowTicks: Long = 8,
+) : ListenedFeature() {
 
     @Transient override val id = "gamemode"
     override var enabled: Boolean = true
 
     @Transient val sneakMap = mutableMapOf<Player, GameMode>()
+
     @Transient val sneakList = mutableListOf<Player>()
 
     @EventHandler
@@ -113,5 +114,4 @@ class FeatureGameMode(
         player.allowFlight = allowFlight
         player.isFlying = isFlying
     }
-
 }

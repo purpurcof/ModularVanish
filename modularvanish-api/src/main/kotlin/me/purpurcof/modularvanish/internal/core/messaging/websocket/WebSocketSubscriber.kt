@@ -21,8 +21,6 @@ package me.purpurcof.modularvanish.internal.core.messaging.websocket
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import org.java_websocket.client.WebSocketClient
-import org.java_websocket.handshake.ServerHandshake
 import me.purpurcof.modularvanish.internal.core.messaging.MessageMeta
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadBehaviour
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper
@@ -33,6 +31,8 @@ import me.purpurcof.modularvanish.internal.core.messaging.Publisher
 import me.purpurcof.modularvanish.internal.core.messaging.Subscriber
 import me.purpurcof.modularvanish.internal.core.utils.CoroutineUtils
 import me.purpurcof.modularvanish.internal.core.utils.CoroutineUtils.awaitWithTimeout
+import org.java_websocket.client.WebSocketClient
+import org.java_websocket.handshake.ServerHandshake
 import java.util.UUID
 import java.util.logging.Logger
 
@@ -40,7 +40,7 @@ import java.util.logging.Logger
 abstract class WebSocketSubscriber<P : Any, R : Any>(
     messageMeta: MessageMeta<P, R>,
     val connectionMeta: WebSocketConnectionMeta,
-    val logger: Logger
+    val logger: Logger,
 ) : Subscriber<P, R>(messageMeta) {
 
     private val client: WebSocketClient
@@ -81,17 +81,18 @@ abstract class WebSocketSubscriber<P : Any, R : Any>(
                             payloadWrapper.uniqueId,
                             result.getCompleted(),
                             PayloadBehaviour.RESPONSE,
-                            payloadWrapper.source
-                        )
+                            payloadWrapper.source,
+                        ),
                     )
                 }
             }
+
             PayloadBehaviour.FORWARD -> {
                 if (payloadWrapper.excludeSource && isSource(payloadWrapper.uniqueId)) return
                 CoroutineUtils.launch(connectionMeta.dispatcher) {
                     val result =
                         (HANDLER_LIST.find { it.messageMeta.id() == messageMeta.id() } as? Subscriber<P, R>)?.onSubscribe(
-                            payloadWrapper.typedPayload(messageMeta.payloadType)
+                            payloadWrapper.typedPayload(messageMeta.payloadType),
                         )
                     if (payloadWrapper.target == "PROCESSED") return@launch
                     publishWithTimeout(
@@ -100,11 +101,12 @@ abstract class WebSocketSubscriber<P : Any, R : Any>(
                             result?.getCompleted() ?: payloadWrapper.payload,
                             if (result != null) PayloadBehaviour.RESPONSE else payloadWrapper.behaviour,
                             payloadWrapper.source,
-                            "PROCESSED"
-                        )
+                            "PROCESSED",
+                        ),
                     )
                 }
             }
+
             else -> { }
         }
     }
@@ -116,13 +118,11 @@ abstract class WebSocketSubscriber<P : Any, R : Any>(
             deferred.complete(Unit)
         }
         deferred.awaitWithTimeout(TIMEOUT_SECONDS * 1000L) {
-            logger.warning("failed to publish payload `${payload}` within $TIMEOUT_SECONDS seconds.")
+            logger.warning("failed to publish payload `$payload` within $TIMEOUT_SECONDS seconds.")
         }
     }
 
-    fun isSource(uniqueId: UUID): Boolean {
-        return Publisher.HANDLER_LIST.any { publisher -> publisher.payloads.containsKey(uniqueId) }
-    }
+    fun isSource(uniqueId: UUID): Boolean = Publisher.HANDLER_LIST.any { publisher -> publisher.payloads.containsKey(uniqueId) }
 
     companion object {
         const val TIMEOUT_SECONDS = 5L

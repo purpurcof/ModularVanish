@@ -43,14 +43,16 @@ object Config {
                 yamlNamingStrategy = YamlNamingStrategy.KebabCase,
                 encodeDefaults = true,
                 decodeEnumCaseInsensitive = true,
-                polymorphismStyle = PolymorphismStyle.Property
-            )
+                polymorphismStyle = PolymorphismStyle.Property,
+            ),
         )
 
     inline fun <reified T : Any> registerSerializer(serializer: KSerializer<T>) {
-        registerSerializersModule(SerializersModule {
-            contextual(T::class, serializer)
-        })
+        registerSerializersModule(
+            SerializersModule {
+                contextual(T::class, serializer)
+            },
+        )
     }
 
     @JvmStatic
@@ -71,15 +73,13 @@ object Config {
     }
 
     @JvmStatic
-    inline fun <reified T> fromFile(file: File): T? {
-        return fromFile(file, EmptySerializersModule())
-    }
+    inline fun <reified T> fromFile(file: File): T? = fromFile(file, EmptySerializersModule())
 
     @JvmStatic
     inline fun <reified T> fromFile(
         file: File,
         serializers: SerializersModule,
-        updateWithDefaults: Boolean = true
+        updateWithDefaults: Boolean = true,
     ): T? {
         if (!file.exists()) return null
         return try {

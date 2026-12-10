@@ -19,19 +19,19 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features.hook
 
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.Configurable
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.registerListener
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.feature.HookFeature
 import net.ess3.api.events.AfkStatusChangeEvent
 import net.ess3.api.events.PrivateMessagePreSendEvent
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
-import me.purpurcof.modularvanish.api.feature.Configurable
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.feature.HookFeature
-import me.purpurcof.modularvanish.internal.paper.registerListener
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
 import java.util.*
 
 @RegisteredFeature
@@ -54,10 +54,9 @@ class FeatureHookEssentials(
         }
         super.enable()
     }
-
 }
 
-private class EssentialsHookImpl(val feature: FeatureHookEssentials): Listener {
+private class EssentialsHookImpl(val feature: FeatureHookEssentials) : Listener {
 
     val lastAfkValue = mutableMapOf<UUID, Boolean>()
 

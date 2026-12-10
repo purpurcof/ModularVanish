@@ -23,7 +23,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class MessagingTypes(
-    override val id: String
+    override val id: String,
 ) : MessagingType {
     REDIS("redis"),
     WEBSOCKET("websocket"),

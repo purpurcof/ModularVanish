@@ -21,15 +21,15 @@ package me.purpurcof.modularvanish.api.message.types
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
-import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.ModularVanishAPI
+import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishUser
-import me.purpurcof.modularvanish.api.storage.redis.RedisConfig
-import me.purpurcof.modularvanish.api.storage.redis.RedisConnection
 import me.purpurcof.modularvanish.api.message.MessagingCategoryTypes
 import me.purpurcof.modularvanish.api.message.MessagingService
+import me.purpurcof.modularvanish.api.storage.redis.RedisConfig
+import me.purpurcof.modularvanish.api.storage.redis.RedisConnection
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
 import me.purpurcof.modularvanish.internal.core.messaging.MessageMeta
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadBehaviour
@@ -42,20 +42,16 @@ import java.util.UUID
 // TODO: can't you merge some parts of publisher in another class since both redis and websocket has the same publisher interface?
 class RedisMessagingService(
     val config: RedisConfig,
-    override val dispatcher: AsyncDispatcher
+    override val dispatcher: AsyncDispatcher,
 ) : MessagingService {
     val connection = RedisConnection(config, dispatcher)
 
     val syncUserPublisher = SyncUserPublisher().apply { this.register() }
     val syncVanishUserPublisher = SyncVanishUserPublisher().apply { this.register() }
 
-    override suspend fun syncUser(user: User): Deferred<Boolean> {
-        return syncUserPublisher.sync(user)
-    }
+    override suspend fun syncUser(user: User): Deferred<Boolean> = syncUserPublisher.sync(user)
 
-    override suspend fun syncVanishUser(vanishUser: VanishUser): Deferred<Boolean> {
-        return syncVanishUserPublisher.sync(vanishUser)
-    }
+    override suspend fun syncVanishUser(vanishUser: VanishUser): Deferred<Boolean> = syncVanishUserPublisher.sync(vanishUser)
 
     override suspend fun shutdown(): Deferred<Boolean> {
         syncUserPublisher.shutdown()
@@ -68,11 +64,12 @@ class RedisMessagingService(
         return CompletableDeferred(true)
     }
 
-    inner class SyncUserPublisher : RedisPublisher<User, Boolean>(
-        MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_USER.id),
-        RedisConnectionMeta(connection.redis, dispatcher),
-        Platform.get().logger
-    ) {
+    inner class SyncUserPublisher :
+        RedisPublisher<User, Boolean>(
+            MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_USER.id),
+            RedisConnectionMeta(connection.redis, dispatcher),
+            Platform.get().logger,
+        ) {
         override fun handle(payload: User): Boolean? {
             async(VanishAPI.get().getDatabase().dispatcher) {
                 if (VanishAPI.get().getDatabase().hasUser(payload.uniqueId).await()) {
@@ -91,17 +88,18 @@ class RedisMessagingService(
                     uniqueId = UUID.randomUUID(),
                     payload = user,
                     behaviour = PayloadBehaviour.FORWARD,
-                    excludeSource = true
-                )
+                    excludeSource = true,
+                ),
             )
         }
     }
 
-    inner class SyncVanishUserPublisher : RedisPublisher<VanishUser, Boolean>(
-        MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_VANISH_USER.id),
-        RedisConnectionMeta(connection.redis, dispatcher),
-        Platform.get().logger
-    ) {
+    inner class SyncVanishUserPublisher :
+        RedisPublisher<VanishUser, Boolean>(
+            MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_VANISH_USER.id),
+            RedisConnectionMeta(connection.redis, dispatcher),
+            Platform.get().logger,
+        ) {
         override fun handle(payload: VanishUser): Boolean? {
             async(VanishAPI.get().getDatabase().dispatcher) {
                 if (VanishAPI.get().getDatabase().hasVanishUser(payload.uniqueId).await()) {
@@ -120,8 +118,8 @@ class RedisMessagingService(
                     uniqueId = UUID.randomUUID(),
                     payload = vanishUser,
                     behaviour = PayloadBehaviour.FORWARD,
-                    excludeSource = true
-                )
+                    excludeSource = true,
+                ),
             )
         }
     }

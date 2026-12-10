@@ -19,8 +19,8 @@
  */
 package me.purpurcof.modularvanish.api.feature
 
-import org.reflections.Reflections
 import me.purpurcof.modularvanish.api.Platform
+import org.reflections.Reflections
 
 interface FeatureDiscoveryStrategy {
     fun discover(platform: Platform): Collection<Class<out Feature>>
@@ -45,7 +45,7 @@ object DefaultFeatureDiscoveryStrategy : FeatureDiscoveryStrategy {
             discovered.addAll(
                 RegisteredFeatureHandler
                     .getClassesInPackage(platform, packageName)
-                    .mapNotNull { it as? Class<out Feature> }
+                    .mapNotNull { it as? Class<out Feature> },
             )
         }
 

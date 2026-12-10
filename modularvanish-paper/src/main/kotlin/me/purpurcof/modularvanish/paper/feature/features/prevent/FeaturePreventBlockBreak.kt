@@ -20,23 +20,24 @@
 package me.purpurcof.modularvanish.paper.feature.features.prevent
 
 import kotlinx.serialization.SerialName
-import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
-import org.bukkit.event.block.BlockBreakEvent
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
+import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
+import org.bukkit.event.block.BlockBreakEvent
 
 @RegisteredFeature
 @Serializable
 @SerialName("prevent_block_break")
-class FeaturePreventBlockBreak: ListenedFeature() {
+class FeaturePreventBlockBreak : ListenedFeature() {
 
     @Transient override val id = "prevent_block_break"
     override var enabled: Boolean = false
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -47,5 +48,4 @@ class FeaturePreventBlockBreak: ListenedFeature() {
             event.isCancelled = true
         }
     }
-
 }

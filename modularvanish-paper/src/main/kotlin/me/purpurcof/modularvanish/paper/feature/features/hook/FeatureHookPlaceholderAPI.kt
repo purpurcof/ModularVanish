@@ -19,39 +19,39 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features.hook
 
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.clip.placeholderapi.expansion.PlaceholderExpansion
-import org.bukkit.OfflinePlayer
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.config.language
-import me.purpurcof.modularvanish.paper.feature.HookFeature
 import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import me.purpurcof.modularvanish.internal.paper.hook.PlaceholderAPIHook
 import me.purpurcof.modularvanish.internal.paper.onlinePlayers
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
 import me.purpurcof.modularvanish.internal.paper.warn
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.config.language
+import me.purpurcof.modularvanish.paper.feature.HookFeature
+import org.bukkit.OfflinePlayer
 
 @RegisteredFeature
 @Serializable
 @SerialName("hook_placeholderapi")
 class FeatureHookPlaceholderAPI(
     @YamlComment(
-    "Inject placeholders into PlaceholderAPI",
-    "Available placeholders:",
-    "- %modularvanish_vanished% - Returns true if the player is vanished",
-    "- %modularvanish_level% - Returns the vanish level of the player",
-    "- %modularvanish_count% - Returns the count of vanished players",
-    "- %modularvanish_online_here% - Returns the count of online players that are not vanished",
-    "- %modularvanish_online_total% - Returns the count of online players that are not vanished in the total network",
-    "- %modularvanish_online_<server_id>% - Returns the count of online players that are not vanished in the specified server",
+        "Inject placeholders into PlaceholderAPI",
+        "Available placeholders:",
+        "- %modularvanish_vanished% - Returns true if the player is vanished",
+        "- %modularvanish_level% - Returns the vanish level of the player",
+        "- %modularvanish_count% - Returns the count of vanished players",
+        "- %modularvanish_online_here% - Returns the count of online players that are not vanished",
+        "- %modularvanish_online_total% - Returns the count of online players that are not vanished in the total network",
+        "- %modularvanish_online_<server_id>% - Returns the count of online players that are not vanished in the specified server",
     )
-    @Configurable val injectPlaceholders: Boolean = true
-): HookFeature() {
+    @Configurable val injectPlaceholders: Boolean = true,
+) : HookFeature() {
 
     @Transient override val id = "hook_placeholderapi"
     override var enabled: Boolean = true
@@ -88,25 +88,15 @@ class FeatureHookPlaceholderAPI(
 
 private class HookPlaceholderAPI : PlaceholderExpansion() {
 
-    override fun getIdentifier(): String {
-        return PaperRuntime.plugin().description.name.lowercase()
-    }
+    override fun getIdentifier(): String = PaperRuntime.plugin().description.name.lowercase()
 
-    override fun getAuthor(): String {
-        return PaperRuntime.plugin().description.authors.joinToString(", ")
-    }
+    override fun getAuthor(): String = PaperRuntime.plugin().description.authors.joinToString(", ")
 
-    override fun getVersion(): String {
-        return PaperRuntime.plugin().description.version
-    }
+    override fun getVersion(): String = PaperRuntime.plugin().description.version
 
-    override fun persist(): Boolean {
-        return true
-    }
+    override fun persist(): Boolean = true
 
-    override fun canRegister(): Boolean {
-        return true
-    }
+    override fun canRegister(): Boolean = true
 
     override fun onRequest(player: OfflinePlayer?, params: String): String? {
         if (params.equals("vanished", true)) {

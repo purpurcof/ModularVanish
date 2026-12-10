@@ -28,7 +28,7 @@ import me.purpurcof.modularvanish.api.storage.sql.SQLDatabase
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
 import java.util.*
 
-class TransactionDatabase: Database {
+class TransactionDatabase : Database {
 
     override var connected = false
 
@@ -57,6 +57,7 @@ class TransactionDatabase: Database {
                         throw e
                     }
                 }
+
                 DatabaseType.REDIS -> {
                     databaseTypes[DatabaseType.REDIS] = try {
                         RedisDatabase(StorageConfig.get()).also { redisDatabase ->
@@ -75,14 +76,10 @@ class TransactionDatabase: Database {
         return CompletableDeferred(connected)
     }
 
-    inline fun <reified D: Database> getByType(): D {
-        return databaseTypes.values.filterIsInstance<D>().firstOrNull()
-            ?: throw IllegalArgumentException("Received database with type `${D::class.simpleName}` but it isn't registered in the TransactionDatabase database types.")
-    }
+    inline fun <reified D : Database> getByType(): D = databaseTypes.values.filterIsInstance<D>().firstOrNull()
+        ?: throw IllegalArgumentException("Received database with type `${D::class.simpleName}` but it isn't registered in the TransactionDatabase database types.")
 
-    override suspend fun connect(): Deferred<Boolean> {
-        return CompletableDeferred(connected)
-    }
+    override suspend fun connect(): Deferred<Boolean> = CompletableDeferred(connected)
 
     override suspend fun disconnect(): Deferred<Boolean> {
         databaseTypes.forEach { (_, database) ->
@@ -152,50 +149,40 @@ class TransactionDatabase: Database {
         return database.removeUser(uniqueId)
     }
 
-    override suspend fun purgeAllTables(): Deferred<Boolean> {
-        return CompletableDeferred<Boolean>().apply {
-            databaseTypes.values.map { database ->
-                async {
-                    database.purgeAllTables().await()
-                }
-            }.awaitAll()
-            complete(true)
-        }
+    override suspend fun purgeAllTables(): Deferred<Boolean> = CompletableDeferred<Boolean>().apply {
+        databaseTypes.values.map { database ->
+            async {
+                database.purgeAllTables().await()
+            }
+        }.awaitAll()
+        complete(true)
     }
 
-    override suspend fun purgeUsers(): Deferred<Boolean> {
-        return CompletableDeferred<Boolean>().apply {
-            databaseTypes.values.map { database ->
-                async {
-                    database.purgeUsers().await()
-                }
-            }.awaitAll()
-            complete(true)
-        }
+    override suspend fun purgeUsers(): Deferred<Boolean> = CompletableDeferred<Boolean>().apply {
+        databaseTypes.values.map { database ->
+            async {
+                database.purgeUsers().await()
+            }
+        }.awaitAll()
+        complete(true)
     }
 
-    override suspend fun purgeUsers(serverId: String): Deferred<Boolean> {
-        return CompletableDeferred<Boolean>().apply {
-            databaseTypes.values.map { database ->
-                async {
-                    database.purgeUsers(serverId).await()
-                }
-            }.awaitAll()
-            complete(true)
-        }
+    override suspend fun purgeUsers(serverId: String): Deferred<Boolean> = CompletableDeferred<Boolean>().apply {
+        databaseTypes.values.map { database ->
+            async {
+                database.purgeUsers(serverId).await()
+            }
+        }.awaitAll()
+        complete(true)
     }
 
-    fun database(method: DatabaseType): Database {
-        return databaseTypes[method] ?: let {
-            val (fallbackMethod, fallbackDatabase) = databaseTypes.entries.first()
-            Platform.get().logger.warning("Tried to get a database of type $method, but it was not initialized. falling back to ${fallbackMethod} database method.")
-            fallbackDatabase
-        }
+    fun database(method: DatabaseType): Database = databaseTypes[method] ?: let {
+        val (fallbackMethod, fallbackDatabase) = databaseTypes.entries.first()
+        Platform.get().logger.warning("Tried to get a database of type $method, but it was not initialized. falling back to $fallbackMethod database method.")
+        fallbackDatabase
     }
 
-    fun database(transactionType: TransactionType): Database {
-        return database(transactionType.type)
-    }
+    fun database(transactionType: TransactionType): Database = database(transactionType.type)
 
     private fun logDatabaseError() {
         Platform.get().logger.severe("Database connection failed. Disabling the plugin...")
@@ -210,7 +197,7 @@ class TransactionDatabase: Database {
     }
 
     fun <T> async(
-        block: suspend CoroutineScope.() -> T
+        block: suspend CoroutineScope.() -> T,
     ): Deferred<T> {
         val session = CoroutineScope(dispatcher)
         if (!session.isActive) {
@@ -219,5 +206,4 @@ class TransactionDatabase: Database {
 
         return session.async(dispatcher, CoroutineStart.DEFAULT, block)
     }
-
 }

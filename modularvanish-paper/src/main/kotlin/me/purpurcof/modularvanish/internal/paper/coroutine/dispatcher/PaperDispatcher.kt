@@ -27,15 +27,11 @@ import kotlin.coroutines.CoroutineContext
 
 object PaperDispatcher {
 
-    fun get(async: Boolean = false): CoroutineContext {
-        return if (async) {
-            plugin.asyncDispatcher
-        } else {
-            plugin.minecraftDispatcher
-        }
+    fun get(async: Boolean = false): CoroutineContext = if (async) {
+        plugin.asyncDispatcher
+    } else {
+        plugin.minecraftDispatcher
     }
 }
 
-fun Dispatchers.paper(async: Boolean = false): CoroutineContext {
-    return PaperDispatcher.get(async)
-}
+fun Dispatchers.paper(async: Boolean = false): CoroutineContext = PaperDispatcher.get(async)

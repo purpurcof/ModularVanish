@@ -28,5 +28,5 @@ data class WebSocketConnectionMeta(
     val dispatcher: CoroutineDispatcher,
     val autoHostOnPort: Boolean = true,
     val hostWhenAutoHosting: String = "0.0.0.0",
-    override val timeoutMillis: Long = 5000L
-): ConnectionMeta
+    override val timeoutMillis: Long = 5000L,
+) : ConnectionMeta

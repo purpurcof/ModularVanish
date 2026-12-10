@@ -19,30 +19,30 @@
  */
 package me.purpurcof.modularvanish.velocity.feature.features
 
+import com.charleskorn.kaml.YamlComment
 import com.velocitypowered.api.command.CommandSource
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.PostLoginEvent
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.utils.DownloadUtils
 import me.purpurcof.modularvanish.api.utils.HangarUtils
-import me.purpurcof.modularvanish.api.utils.VersionUtils
 import me.purpurcof.modularvanish.api.utils.VersionInfo
-import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.getVanishUser
-import me.purpurcof.modularvanish.velocity.feature.ListenedFeature
-import me.purpurcof.modularvanish.velocity.utils.PlayerUtils.sendComponent
-import me.purpurcof.modularvanish.velocity.utils.PlayerUtils.sendRawComponent
+import me.purpurcof.modularvanish.api.utils.VersionUtils
 import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import me.purpurcof.modularvanish.internal.velocity.launch
 import me.purpurcof.modularvanish.internal.velocity.log
 import me.purpurcof.modularvanish.internal.velocity.plugin
 import me.purpurcof.modularvanish.internal.velocity.utils.AdventureUtils.component
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.proxy.config.Settings
 import me.purpurcof.modularvanish.velocity.ModularVanishPlugin
+import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.getVanishUser
+import me.purpurcof.modularvanish.velocity.feature.ListenedFeature
+import me.purpurcof.modularvanish.velocity.utils.PlayerUtils.sendComponent
+import me.purpurcof.modularvanish.velocity.utils.PlayerUtils.sendRawComponent
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
@@ -68,19 +68,20 @@ class FeatureUpdate(
         "  <yellow>- <gray><click:open_url:'https://hangar.papermc.io/purpurcof/ModularVanish/versions/<latest_release_name>'>Click to see full changelog",
         "<gold> - Latest snapshot: <white><latest_snapshot_name>",
         "  <yellow>- <gray>Click to download: <blue><click:open_url:'<latest_snapshot_url_paper>'>Paper</click> <gray>|</gray> <aqua><click:open_url:'<latest_snapshot_url_velocity>'>Velocity</click> <gray>|</gray> <blue><click:open_url:'<latest_snapshot_url_waterfall>'>Waterfall</click>",
-        "  <yellow>- <gray><click:open_url:'https://hangar.papermc.io/purpurcof/ModularVanish/versions/<latest_snapshot_name>'>Click to see full changelog"
+        "  <yellow>- <gray><click:open_url:'https://hangar.papermc.io/purpurcof/ModularVanish/versions/<latest_snapshot_name>'>Click to see full changelog",
     ),
     @YamlComment("The content of the update request message")
     val updateRequestContent: List<String> = listOf(
         "<green>A new version of <white>ModularVanish Velocity</white> is available!",
         "<hover:show_text:'<red>Click to update'><click:run_command:'/${Settings.get().command.name} forceupdate'><aqua>You can install version <version> by clicking on this message</click></hover>",
         "<red>Make sure to read the changelog before doing any update to prevent unexpected behaviors",
-    )
+    ),
 ) : ListenedFeature() {
 
     @Transient override val id = "update"
 
     @Transient var latestRelease: VersionInfo? = null
+
     @Transient var latestSnapshot: VersionInfo? = null
 
     override fun enable() {
@@ -129,17 +130,18 @@ class FeatureUpdate(
         if (!isNewerVersionAvailable(notifyForSnapshotBuilds)) return
 
         for (line in updateNotificationContent) {
-            sender.sendRawComponent(line
-                .replace("<latest_release_name>", latestRelease?.name ?: "Unknown")
-                .replace("<latest_release_url_paper>", latestRelease?.downloads?.PAPER?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_release_url_velocity>", latestRelease?.downloads?.VELOCITY?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_release_url_waterfall>", latestRelease?.downloads?.WATERFALL?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_release_changelog>", shortDescription(latestRelease?.description) ?: "Unknown")
-                .replace("<latest_snapshot_name>", latestSnapshot?.name ?: "Unknown")
-                .replace("<latest_snapshot_url_paper>", latestSnapshot?.downloads?.PAPER?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_snapshot_url_velocity>", latestSnapshot?.downloads?.VELOCITY?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_snapshot_url_waterfall>", latestSnapshot?.downloads?.WATERFALL?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
-                .replace("<latest_snapshot_changelog>", shortDescription(latestSnapshot?.description) ?: "Unknown")
+            sender.sendRawComponent(
+                line
+                    .replace("<latest_release_name>", latestRelease?.name ?: "Unknown")
+                    .replace("<latest_release_url_paper>", latestRelease?.downloads?.PAPER?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_release_url_velocity>", latestRelease?.downloads?.VELOCITY?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_release_url_waterfall>", latestRelease?.downloads?.WATERFALL?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_release_changelog>", shortDescription(latestRelease?.description) ?: "Unknown")
+                    .replace("<latest_snapshot_name>", latestSnapshot?.name ?: "Unknown")
+                    .replace("<latest_snapshot_url_paper>", latestSnapshot?.downloads?.PAPER?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_snapshot_url_velocity>", latestSnapshot?.downloads?.VELOCITY?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_snapshot_url_waterfall>", latestSnapshot?.downloads?.WATERFALL?.downloadUrl() ?: "https://hangar.papermc.io/purpurcof/ModularVanish")
+                    .replace("<latest_snapshot_changelog>", shortDescription(latestSnapshot?.description) ?: "Unknown"),
             )
         }
     }
@@ -189,9 +191,7 @@ class FeatureUpdate(
         return future
     }
 
-    fun latestVersion(): String {
-        return latestComparableVersion(notifyForSnapshotBuilds)?.name ?: "N/A"
-    }
+    fun latestVersion(): String = latestComparableVersion(notifyForSnapshotBuilds)?.name ?: "N/A"
 
     private fun latestComparableVersion(includeSnapshots: Boolean): VersionInfo? {
         val candidates = buildList {
@@ -219,6 +219,4 @@ class FeatureUpdate(
             description
         }
     }
-
-
 }

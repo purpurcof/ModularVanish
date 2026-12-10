@@ -20,9 +20,9 @@
 package me.purpurcof.modularvanish.internal.paper.hook
 
 import me.clip.placeholderapi.PlaceholderAPI
-import org.bukkit.OfflinePlayer
 import me.purpurcof.modularvanish.internal.paper.hasPlugin
 import me.purpurcof.modularvanish.internal.paper.plugin
+import org.bukkit.OfflinePlayer
 
 object PlaceholderAPIHook {
 
@@ -58,12 +58,11 @@ object PlaceholderAPIHook {
         var finalContent = content
         if (injectComponent) {
             if (sendWarningIfNotInstalled && !hasPlugin("PlaceholderAPI")) {
-                plugin.logger.warning("tried to parse placeholder for message `${content}` but PlaceholderAPI is not installed.")
+                plugin.logger.warning("tried to parse placeholder for message `$content` but PlaceholderAPI is not installed.")
             } else {
                 finalContent = PlaceholderAPI.setPlaceholders(player, finalContent)
             }
         }
         return finalContent
     }
-
 }

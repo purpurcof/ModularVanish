@@ -91,11 +91,9 @@ interface VanishUser : User {
     }
 
     /**
-    * @param otherVanishUser The user to check if this user can see
-    * */
-    fun canSee(otherVanishUser: VanishUser): Boolean {
-        return VanishAPI.get().canSee(this, otherVanishUser)
-    }
+     * @param otherVanishUser The user to check if this user can see
+     * */
+    fun canSee(otherVanishUser: VanishUser): Boolean = VanishAPI.get().canSee(this, otherVanishUser)
 
     @JvmSynthetic
     override suspend fun save(): Deferred<Boolean> {
@@ -103,22 +101,18 @@ interface VanishUser : User {
         async(VanishAPI.get().getDatabase().dispatcher) {
             listOf(
                 super.save(),
-                VanishAPI.get().getDatabase().saveVanishUser(this@VanishUser)
+                VanishAPI.get().getDatabase().saveVanishUser(this@VanishUser),
             ).awaitAll()
             deferred.complete(true)
         }
         return deferred
     }
 
-    override fun saveBlocking(): Boolean {
-        return runBlocking { save().await() }
-    }
+    override fun saveBlocking(): Boolean = runBlocking { save().await() }
 
-    override fun saveFuture(): CompletableFuture<Boolean> {
-        return async(VanishAPI.get().getDatabase().dispatcher) {
-            save().await()
-        }.asCompletableFuture()
-    }
+    override fun saveFuture(): CompletableFuture<Boolean> = async(VanishAPI.get().getDatabase().dispatcher) {
+        save().await()
+    }.asCompletableFuture()
 
     override suspend fun delete(): Deferred<Boolean> {
         val deferred = CompletableDeferred<Boolean>()
@@ -139,47 +133,35 @@ interface VanishUser : User {
         async(VanishAPI.get().getDatabase().dispatcher) {
             listOf(
                 super.sync(),
-                VanishAPI.get().getMessagingService().syncVanishUser(this@VanishUser)
+                VanishAPI.get().getMessagingService().syncVanishUser(this@VanishUser),
             ).awaitAll()
             deferred.complete(true)
         }
         return deferred
     }
 
-    override fun syncBlocking(): Boolean {
-        return runBlocking { sync().await() }
-    }
+    override fun syncBlocking(): Boolean = runBlocking { sync().await() }
 
-    override fun syncFuture(): CompletableFuture<Boolean> {
-        return async(VanishAPI.get().getDatabase().dispatcher) {
-            sync().await()
-        }.asCompletableFuture()
-    }
+    override fun syncFuture(): CompletableFuture<Boolean> = async(VanishAPI.get().getDatabase().dispatcher) {
+        sync().await()
+    }.asCompletableFuture()
 
     @JvmSynthetic
-    override suspend fun saveAndSync(): List<Deferred<Boolean>> {
-        return listOf(
-            save(),
-            sync()
-        )
-    }
+    override suspend fun saveAndSync(): List<Deferred<Boolean>> = listOf(
+        save(),
+        sync(),
+    )
 
-    override fun saveAndSyncBlocking(): List<Boolean> {
-        return runBlocking { saveAndSync().awaitAll() }
-    }
+    override fun saveAndSyncBlocking(): List<Boolean> = runBlocking { saveAndSync().awaitAll() }
 
-    override fun adapt(): VanishUser {
-        return Platform.get().adapter.adapt(this)
-    }
+    override fun adapt(): VanishUser = Platform.get().adapter.adapt(this)
 
-    class JsonAdapter : JsonSerializer<VanishUser>, JsonDeserializer<VanishUser> {
-        override fun serialize(src: VanishUser, typeOfSrc: Type, context: JsonSerializationContext): JsonObject {
-            return JsonParser.parseString(Gson().toJson(src)).asJsonObject
-        }
+    class JsonAdapter :
+        JsonSerializer<VanishUser>,
+        JsonDeserializer<VanishUser> {
+        override fun serialize(src: VanishUser, typeOfSrc: Type, context: JsonSerializationContext): JsonObject = JsonParser.parseString(Gson().toJson(src)).asJsonObject
 
-        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): VanishUser {
-            return Gson().fromJson(json, Generic::class.java)
-        }
+        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): VanishUser = Gson().fromJson(json, Generic::class.java)
     }
 
     object Schema : PlatformTable("vanish_users") {
@@ -197,41 +179,28 @@ interface VanishUser : User {
         override var isVanished: Boolean = false,
         override var isOnline: Boolean = false,
         override var vanishLevel: Int = 1,
-        override var currentOptions: VanishOptions = VanishOptions.defaultOptions()
-    ): VanishUser
+        override var currentOptions: VanishOptions = VanishOptions.defaultOptions(),
+    ) : VanishUser
 
     companion object {
         @JvmSynthetic
-        fun UUID.vanishUserFromCache(): VanishUser? {
-            return VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this)
-        }
+        fun UUID.vanishUserFromCache(): VanishUser? = VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this)
 
         @JvmSynthetic
-        suspend fun UUID.vanishUser(): Deferred<VanishUser?> {
-            return VanishAPI.get().getDatabase().getVanishUser(this)
-        }
+        suspend fun UUID.vanishUser(): Deferred<VanishUser?> = VanishAPI.get().getDatabase().getVanishUser(this)
 
         @JvmSynthetic
-        fun UUID.vanishUserBlocking(): VanishUser? {
-            return runBlocking { vanishUser().await() }
-        }
+        fun UUID.vanishUserBlocking(): VanishUser? = runBlocking { vanishUser().await() }
 
         @JvmStatic
-        fun getUserBlocking(uniqueId: UUID): VanishUser? {
-            return uniqueId.vanishUserBlocking()
-        }
+        fun getUserBlocking(uniqueId: UUID): VanishUser? = uniqueId.vanishUserBlocking()
 
         @JvmSynthetic
-        fun UUID.vanishUserFuture(): CompletableFuture<VanishUser?> {
-            return async(VanishAPI.get().getDatabase().dispatcher) {
-                vanishUser().await()
-            }.asCompletableFuture()
-        }
+        fun UUID.vanishUserFuture(): CompletableFuture<VanishUser?> = async(VanishAPI.get().getDatabase().dispatcher) {
+            vanishUser().await()
+        }.asCompletableFuture()
 
         @JvmStatic
-        fun getVanishUserFuture(uniqueId: UUID): CompletableFuture<VanishUser?> {
-            return uniqueId.vanishUserFuture()
-        }
+        fun getVanishUserFuture(uniqueId: UUID): CompletableFuture<VanishUser?> = uniqueId.vanishUserFuture()
     }
-
 }

@@ -19,6 +19,7 @@
  */
 package me.purpurcof.modularvanish.internal.paper.utils
 
+import me.purpurcof.modularvanish.internal.paper.hook.PlaceholderAPIHook
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.inventory.Book
 import net.kyori.adventure.text.Component
@@ -30,7 +31,6 @@ import net.md_5.bungee.api.chat.BaseComponent
 import org.bukkit.ChatColor
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import me.purpurcof.modularvanish.internal.paper.hook.PlaceholderAPIHook
 
 object AdventureUtils {
 
@@ -40,14 +40,14 @@ object AdventureUtils {
     fun setOptions(options: Options) {
         this.options = options
     }
+
     @JvmStatic
     var miniMessage = MiniMessage.miniMessage()
+
     @JvmStatic
     var legacyAmpersandSerializer = LegacyComponentSerializer.legacyAmpersand()
 
-    fun senderAudience(sender: CommandSender): Audience {
-        return sender
-    }
+    fun senderAudience(sender: CommandSender): Audience = sender
 
     fun setTagResolver(vararg tagResolver: TagResolver) {
         miniMessage = MiniMessage.builder().tags(TagResolver.resolver(TagResolver.standard(), *tagResolver)).build()
@@ -112,21 +112,23 @@ object AdventureUtils {
         sender: CommandSender,
         title: Component,
         author: Component,
-        vararg pages: Component
+        vararg pages: Component,
     ) {
         if (!ServerVersion.isAtLeast(21, 6)) {
-            senderAudience(sender).openBook(Book.book(
-                title,
-                author,
-                *pages
-            ))
+            senderAudience(sender).openBook(
+                Book.book(
+                    title,
+                    author,
+                    *pages,
+                ),
+            )
         } else {
             sender.openBook(
                 Book.book(
                     title,
                     author,
-                    *pages
-                )
+                    *pages,
+                ),
             )
         }
     }
@@ -138,37 +140,23 @@ object AdventureUtils {
     }
 
     @JvmStatic
-    fun toComponent(player: Player?, content: String, vararg placeholder: TagResolver): Component {
-        return miniMessage.deserialize(PlaceholderAPIHook.injectPlaceholders(player, content), *placeholder)
-    }
+    fun toComponent(player: Player?, content: String, vararg placeholder: TagResolver): Component = miniMessage.deserialize(PlaceholderAPIHook.injectPlaceholders(player, content), *placeholder)
 
-    fun String.component(vararg placeholder: TagResolver): Component {
-        return toComponent(this, *placeholder)
-    }
+    fun String.component(vararg placeholder: TagResolver): Component = toComponent(this, *placeholder)
 
-    fun String.component(player: Player?, vararg placeholder: TagResolver): Component {
-        return toComponent(player, this, *placeholder)
-    }
+    fun String.component(player: Player?, vararg placeholder: TagResolver): Component = toComponent(player, this, *placeholder)
 
-    fun Component.legacyString(): String {
-        return legacyAmpersandSerializer.serialize(this)
-    }
+    fun Component.legacyString(): String = legacyAmpersandSerializer.serialize(this)
 
-    fun String.legacyColored(): String {
-        return ChatColor.translateAlternateColorCodes('&', this)
-    }
+    fun String.legacyColored(): String = ChatColor.translateAlternateColorCodes('&', this)
 
-    fun Component.legacyColored(): String {
-        return this.legacyString().legacyColored()
-    }
+    fun Component.legacyColored(): String = this.legacyString().legacyColored()
 
     data class Options(
-        val removeStartingItalic: Boolean = true
+        val removeStartingItalic: Boolean = true,
     ) {
         companion object {
-            fun defaultOptions(): Options {
-                return Options()
-            }
+            fun defaultOptions(): Options = Options()
         }
     }
 }

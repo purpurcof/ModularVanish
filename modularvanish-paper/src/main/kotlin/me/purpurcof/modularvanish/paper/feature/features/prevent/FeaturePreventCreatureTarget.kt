@@ -20,25 +20,26 @@
 package me.purpurcof.modularvanish.paper.feature.features.prevent
 
 import kotlinx.serialization.SerialName
-import org.bukkit.entity.Mob
-import org.bukkit.entity.Player
-import org.bukkit.event.EventHandler
-import org.bukkit.event.entity.EntityTargetEvent
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
+import org.bukkit.entity.Mob
+import org.bukkit.entity.Player
+import org.bukkit.event.EventHandler
+import org.bukkit.event.entity.EntityTargetEvent
 
 @RegisteredFeature
 @Serializable
 @SerialName("prevent_creature_target")
-class FeaturePreventCreatureTarget: ListenedFeature() {
+class FeaturePreventCreatureTarget : ListenedFeature() {
 
     @Transient override val id = "prevent_creature_target"
     override var enabled: Boolean = true
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     @EventHandler
@@ -59,5 +60,4 @@ class FeaturePreventCreatureTarget: ListenedFeature() {
         if (!user.isVanished) return
         event.isCancelled = true
     }
-
 }

@@ -19,15 +19,15 @@
  */
 package me.purpurcof.modularvanish.paper.utils
 
+import me.purpurcof.modularvanish.internal.paper.hook.PlaceholderAPIHook
+import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils
+import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils.component
+import me.purpurcof.modularvanish.paper.config.Settings
+import me.purpurcof.modularvanish.paper.config.language
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import me.purpurcof.modularvanish.paper.config.Settings
-import me.purpurcof.modularvanish.paper.config.language
-import me.purpurcof.modularvanish.internal.paper.hook.PlaceholderAPIHook
-import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils
-import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils.component
 
 object PlayerUtils {
 
@@ -59,5 +59,4 @@ object PlayerUtils {
         if (content.isBlank()) return
         AdventureUtils.sendComponent(this, PlaceholderAPIHook.injectPlaceholders(this as? Player, content).component(*placeholders))
     }
-
 }

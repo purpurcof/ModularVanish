@@ -34,7 +34,5 @@ object Gson {
         .create()
 
     @JvmStatic
-    fun get(): Gson {
-        return gson
-    }
+    fun get(): Gson = gson
 }

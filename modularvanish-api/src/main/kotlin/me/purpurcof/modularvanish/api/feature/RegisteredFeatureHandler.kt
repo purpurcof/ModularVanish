@@ -27,7 +27,6 @@ import java.util.*
 import java.util.jar.JarEntry
 import java.util.jar.JarFile
 
-
 object RegisteredFeatureHandler {
     @Volatile
     private var discoveryStrategy: FeatureDiscoveryStrategy = DefaultFeatureDiscoveryStrategy
@@ -136,5 +135,4 @@ object RegisteredFeatureHandler {
 
         return classes
     }
-
 }

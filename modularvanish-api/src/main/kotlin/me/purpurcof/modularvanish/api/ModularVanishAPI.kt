@@ -20,8 +20,8 @@
 package me.purpurcof.modularvanish.api
 
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.future.asCompletableFuture
+import kotlinx.coroutines.runBlocking
 import me.purpurcof.modularvanish.api.cache.CacheService
 import me.purpurcof.modularvanish.api.cache.MemoryCacheService
 import me.purpurcof.modularvanish.api.feature.DefaultFeatureRegistry
@@ -62,51 +62,31 @@ object ModularVanishAPI : LifecycleVanishAPI {
     @Volatile
     private var messagingEnabled = true
 
-    override fun getDatabase(): Database {
-        return database
-    }
+    override fun getDatabase(): Database = database
 
-    override fun getMessagingService(): MessagingService {
-        return messagingService
-    }
+    override fun getMessagingService(): MessagingService = messagingService
 
-    override fun getCacheService(): CacheService {
-        return cacheService
-    }
+    override fun getCacheService(): CacheService = cacheService
 
-    override fun getFeatureRegistry(): FeatureRegistry {
-        return featureRegistry
-    }
+    override fun getFeatureRegistry(): FeatureRegistry = featureRegistry
 
     @JvmStatic
-    fun database(): Database {
-        return database
-    }
+    fun database(): Database = database
 
     @JvmStatic
-    fun messagingService(): MessagingService {
-        return messagingService
-    }
+    fun messagingService(): MessagingService = messagingService
 
     @JvmStatic
-    fun cacheService(): CacheService {
-        return cacheService
-    }
+    fun cacheService(): CacheService = cacheService
 
     @JvmStatic
-    fun featureRegistry(): FeatureRegistry {
-        return featureRegistry
-    }
+    fun featureRegistry(): FeatureRegistry = featureRegistry
 
     @JvmStatic
-    fun platform(): Platform {
-        return Platform.get()
-    }
+    fun platform(): Platform = Platform.get()
 
     @JvmStatic
-    fun isInitialized(): Boolean {
-        return initialized
-    }
+    fun isInitialized(): Boolean = initialized
 
     @JvmStatic
     fun useDatabase(database: Database) {
@@ -229,31 +209,21 @@ object ModularVanishAPI : LifecycleVanishAPI {
         initialize(enableMessaging)
     }
 
-    override fun getPlatform(): Platform {
-        return Platform.get()
-    }
+    override fun getPlatform(): Platform = Platform.get()
 
-    override fun canSee(user: VanishUser?, target: VanishUser): Boolean {
-        return visibilityPolicy.canSee(user, target)
-    }
+    override fun canSee(user: VanishUser?, target: VanishUser): Boolean = visibilityPolicy.canSee(user, target)
 
     private fun ensureNotInitialized(action: String) {
         check(!initialized) { "Cannot $action after API initialization. Configure components before calling initialize()." }
     }
 
-    suspend fun UUID.user(): VanishUser? {
-        return getDatabase().getVanishUser(this).await()
-    }
+    suspend fun UUID.user(): VanishUser? = getDatabase().getVanishUser(this).await()
 
     @JvmStatic
-    fun getVanishUserBlocking(uniqueId: UUID): VanishUser? {
-        return runBlocking { uniqueId.user() }
-    }
+    fun getVanishUserBlocking(uniqueId: UUID): VanishUser? = runBlocking { uniqueId.user() }
 
     @JvmStatic
-    fun getVanishUserFuture(uniqueId: UUID): CompletableFuture<VanishUser?> {
-        return async(getDatabase().dispatcher) { uniqueId.user() }.asCompletableFuture()
-    }
+    fun getVanishUserFuture(uniqueId: UUID): CompletableFuture<VanishUser?> = async(getDatabase().dispatcher) { uniqueId.user() }.asCompletableFuture()
 
     /**
      * Don't use this method directly, use [VanishAPI.get] instead.
@@ -263,7 +233,5 @@ object ModularVanishAPI : LifecycleVanishAPI {
      * @see VanishAPI.get
      */
     @JvmStatic
-    fun get(): ModularVanishAPI {
-        return this
-    }
+    fun get(): ModularVanishAPI = this
 }

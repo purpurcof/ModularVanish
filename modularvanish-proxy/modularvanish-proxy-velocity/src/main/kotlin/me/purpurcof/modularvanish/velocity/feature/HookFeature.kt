@@ -29,19 +29,13 @@ import me.purpurcof.modularvanish.internal.velocity.hasPlugin
 abstract class HookFeature : ListenedFeature() {
 
     abstract val plugin: String
+
     @Transient override var enabled: Boolean = true
     override val category: FeatureCategories = FeatureCategories.HOOK
 
-    fun hasPlugin(): Boolean {
-        return hasPlugin(plugin)
-    }
+    fun hasPlugin(): Boolean = hasPlugin(plugin)
 
-    override fun isActive(): Boolean {
-        return super.isActive() && hasPlugin()
-    }
+    override fun isActive(): Boolean = super.isActive() && hasPlugin()
 
-    override fun isActive(user: User): Boolean {
-        return super.isActive(user) && hasPlugin()
-    }
-
+    override fun isActive(user: User): Boolean = super.isActive(user) && hasPlugin()
 }

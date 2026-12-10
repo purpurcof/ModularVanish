@@ -68,10 +68,8 @@ class FeatureOptionArgumentParser(
         }
     }
 
-    private fun configurableFields(feature: Feature): List<Field> {
-        return feature::class.java.declaredFields
-            .filter { it.isAnnotationPresent(Configurable::class.java) }
-    }
+    private fun configurableFields(feature: Feature): List<Field> = feature::class.java.declaredFields
+        .filter { it.isAnnotationPresent(Configurable::class.java) }
 
     @OptIn(ExperimentalSerializationApi::class)
     private fun commentsByField(feature: Feature): Map<String, String> {

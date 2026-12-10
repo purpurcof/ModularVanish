@@ -49,5 +49,4 @@ abstract class Subscriber<P : Any, R : Any>(
             HANDLER_LIST.remove(subscriber)
         }
     }
-
 }

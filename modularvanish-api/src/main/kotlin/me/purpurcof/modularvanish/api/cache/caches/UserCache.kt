@@ -24,40 +24,24 @@ import me.purpurcof.modularvanish.api.cache.Cache
 import me.purpurcof.modularvanish.api.cache.ICache
 import java.util.UUID
 
-class UserCache: IUserCache, ICache<UUID, User> by Cache("users") {
-    override fun getUser(uniqueId: UUID): User? {
-        return this[uniqueId]
-    }
+class UserCache :
+    IUserCache,
+    ICache<UUID, User> by Cache("users") {
+    override fun getUser(uniqueId: UUID): User? = this[uniqueId]
 
-    override fun getOnline(): List<User> {
-        return this.values.filter { it.isOnline }
-    }
+    override fun getOnline(): List<User> = this.values.filter { it.isOnline }
 
-    override fun getByServer(serverId: String): List<User> {
-        return this.values.filter { it.serverId == serverId }
-    }
+    override fun getByServer(serverId: String): List<User> = this.values.filter { it.serverId == serverId }
 
-    override fun getCountByServer(serverId: String): Int {
-        return this.getByServer(serverId).size
-    }
+    override fun getCountByServer(serverId: String): Int = this.getByServer(serverId).size
 
-    override fun getOnlineCountByServer(serverId: String): Int {
-        return this.getByServer(serverId).count { it.isOnline }
-    }
+    override fun getOnlineCountByServer(serverId: String): Int = this.getByServer(serverId).count { it.isOnline }
 
-    override fun getOnlineCount(): Int {
-        return this.values.count { it.isOnline }
-    }
+    override fun getOnlineCount(): Int = this.values.count { it.isOnline }
 
-    override fun getCount(): Int {
-        return this.values.size
-    }
+    override fun getCount(): Int = this.values.size
 
-    override fun getOnlineUsersByServerId(serverId: String): List<User> {
-        return this.getByServer(serverId).filter { it.isOnline }
-    }
+    override fun getOnlineUsersByServerId(serverId: String): List<User> = this.getByServer(serverId).filter { it.isOnline }
 
-    override fun getOnlineCountByServerId(serverId: String): Int {
-        return this.getOnlineUsersByServerId(serverId).size
-    }
+    override fun getOnlineCountByServerId(serverId: String): Int = this.getOnlineUsersByServerId(serverId).size
 }

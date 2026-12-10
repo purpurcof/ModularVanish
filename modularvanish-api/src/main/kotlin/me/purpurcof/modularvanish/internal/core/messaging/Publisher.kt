@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.logging.Logger
 
-abstract class Publisher<M: ConnectionMeta, P : Any, R : Any>(
+abstract class Publisher<M : ConnectionMeta, P : Any, R : Any>(
     val messageMeta: MessageMeta<P, R>,
     val connectionMeta: M,
     val logger: Logger,
@@ -37,7 +37,7 @@ abstract class Publisher<M: ConnectionMeta, P : Any, R : Any>(
         val deferred = CompletableDeferred<R>()
 
         if (!registered()) {
-            logger.warning("A payload has published without being registered but the publisher is not registered: ${messageMeta}")
+            logger.warning("A payload has published without being registered but the publisher is not registered: $messageMeta")
             return deferred
         }
 
@@ -46,13 +46,9 @@ abstract class Publisher<M: ConnectionMeta, P : Any, R : Any>(
         return deferred
     }
 
-    open fun handle(payload: P): R? {
-        return null
-    }
+    open fun handle(payload: P): R? = null
 
-    fun isSource(uniqueId: UUID): Boolean {
-        return HANDLER_LIST.any { publisher -> publisher.payloads.containsKey(uniqueId) }
-    }
+    fun isSource(uniqueId: UUID): Boolean = HANDLER_LIST.any { publisher -> publisher.payloads.containsKey(uniqueId) }
 
     open fun register() {
         register(this)
@@ -62,9 +58,7 @@ abstract class Publisher<M: ConnectionMeta, P : Any, R : Any>(
         unregister(this)
     }
 
-    fun registered(): Boolean {
-        return HANDLER_LIST.contains(this)
-    }
+    fun registered(): Boolean = HANDLER_LIST.contains(this)
 
     companion object {
         val HANDLER_LIST = CopyOnWriteArrayList<Publisher<out ConnectionMeta, *, *>>()
@@ -78,5 +72,4 @@ abstract class Publisher<M: ConnectionMeta, P : Any, R : Any>(
             HANDLER_LIST.remove(publisher)
         }
     }
-
 }

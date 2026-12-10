@@ -26,12 +26,12 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
+import me.purpurcof.modularvanish.internal.paper.coroutine.dispatcher.FoliaDispatcher
+import me.purpurcof.modularvanish.internal.paper.coroutine.dispatcher.PaperDispatcher
 import org.bukkit.entity.Player
 import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
 import org.bukkit.plugin.java.JavaPlugin
-import me.purpurcof.modularvanish.internal.paper.coroutine.dispatcher.FoliaDispatcher
-import me.purpurcof.modularvanish.internal.paper.coroutine.dispatcher.PaperDispatcher
 import java.lang.Runnable
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -45,7 +45,7 @@ object PaperRuntime {
 
     private val asyncExecutor = Executors.newFixedThreadPool(
         1,
-        ThreadFactoryBuilder().setNameFormat("modularvanish-async-thread-%d").build()
+        ThreadFactoryBuilder().setNameFormat("modularvanish-async-thread-%d").build(),
     )
 
     val isFolia: Boolean = try {
@@ -179,9 +179,7 @@ object PaperRuntime {
     }
 
     @JvmStatic
-    fun runEAsync(runnable: Runnable): Future<*> {
-        return asyncExecutor.submit(runnable)
-    }
+    fun runEAsync(runnable: Runnable): Future<*> = asyncExecutor.submit(runnable)
 
     @JvmStatic
     fun registerListener(listener: Listener) {
@@ -199,14 +197,10 @@ object PaperRuntime {
     }
 
     @JvmStatic
-    fun hasPlugin(name: String): Boolean {
-        return pluginInstance.server.pluginManager.isPluginEnabled(name)
-    }
+    fun hasPlugin(name: String): Boolean = pluginInstance.server.pluginManager.isPluginEnabled(name)
 
     @JvmStatic
-    fun hasPlugins(vararg name: String): Boolean {
-        return name.all { hasPlugin(it) }
-    }
+    fun hasPlugins(vararg name: String): Boolean = name.all { hasPlugin(it) }
 
     @JvmStatic
     fun plugin(): JavaPlugin = pluginInstance
@@ -230,36 +224,28 @@ object PaperRuntime {
 val plugin: JavaPlugin
     get() = PaperRuntime.plugin()
 
-fun dispatcher(async: Boolean = false): CoroutineContext {
-    return if (PaperRuntime.isFolia) {
-        FoliaDispatcher.get(async)
-    } else {
-        PaperDispatcher.get(async)
-    }
+fun dispatcher(async: Boolean = false): CoroutineContext = if (PaperRuntime.isFolia) {
+    FoliaDispatcher.get(async)
+} else {
+    PaperDispatcher.get(async)
 }
 
 fun launch(
     start: CoroutineStart = CoroutineStart.DEFAULT,
-    block: suspend CoroutineScope.() -> Unit
+    block: suspend CoroutineScope.() -> Unit,
 ) {
     plugin.launch(dispatcher(), start, block)
 }
 
-suspend fun <T> sync(scope: suspend CoroutineScope.() -> T): T {
-    return withContext(dispatcher(), scope)
-}
+suspend fun <T> sync(scope: suspend CoroutineScope.() -> T): T = withContext(dispatcher(), scope)
 
-suspend fun <T> deferredAsync(scope: suspend CoroutineScope.() -> T): Deferred<T> {
-    return async {
-        async {
-            scope()
-        }
+suspend fun <T> deferredAsync(scope: suspend CoroutineScope.() -> T): Deferred<T> = async {
+    async {
+        scope()
     }
 }
 
-suspend fun <T> async(scope: suspend CoroutineScope.() -> T): T {
-    return withContext(dispatcher(true), scope)
-}
+suspend fun <T> async(scope: suspend CoroutineScope.() -> T): T = withContext(dispatcher(true), scope)
 
 fun runSync(runnable: Runnable) {
     PaperRuntime.runSync(runnable)
@@ -285,9 +271,7 @@ fun runAsync(runnable: Runnable, delay: Long, period: Long) {
     PaperRuntime.runAsync(runnable, delay, period)
 }
 
-fun runEAsync(runnable: Runnable): Future<*> {
-    return PaperRuntime.runEAsync(runnable)
-}
+fun runEAsync(runnable: Runnable): Future<*> = PaperRuntime.runEAsync(runnable)
 
 fun registerListener(listener: Listener) {
     PaperRuntime.registerListener(listener)
@@ -329,13 +313,9 @@ fun debug(message: () -> String) {
     PaperRuntime.debug(message)
 }
 
-fun hasPlugin(name: String): Boolean {
-    return PaperRuntime.hasPlugin(name)
-}
+fun hasPlugin(name: String): Boolean = PaperRuntime.hasPlugin(name)
 
-fun hasPlugins(vararg name: String): Boolean {
-    return PaperRuntime.hasPlugins(*name)
-}
+fun hasPlugins(vararg name: String): Boolean = PaperRuntime.hasPlugins(*name)
 
 val server get() = PaperRuntime.server()
 val pluginDirectory get() = PaperRuntime.pluginDirectory()

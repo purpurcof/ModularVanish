@@ -20,23 +20,24 @@
 package me.purpurcof.modularvanish.paper.feature.features.prevent
 
 import kotlinx.serialization.SerialName
-import org.bukkit.event.EventHandler
-import org.bukkit.event.raid.RaidTriggerEvent
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
+import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
+import org.bukkit.event.EventHandler
+import org.bukkit.event.raid.RaidTriggerEvent
 
 @RegisteredFeature
 @Serializable
 @SerialName("prevent_raid_trigger")
-class FeaturePreventRaidTrigger: ListenedFeature() {
+class FeaturePreventRaidTrigger : ListenedFeature() {
 
     @Transient override val id = "prevent_raid_trigger"
     override var enabled: Boolean = true
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     @Transient
@@ -50,5 +51,4 @@ class FeaturePreventRaidTrigger: ListenedFeature() {
             event.isCancelled = true
         }
     }
-
 }

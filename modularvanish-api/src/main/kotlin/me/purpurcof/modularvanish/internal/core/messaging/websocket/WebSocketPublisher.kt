@@ -24,11 +24,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
-import org.java_websocket.WebSocket
-import org.java_websocket.client.WebSocketClient
-import org.java_websocket.handshake.ClientHandshake
-import org.java_websocket.handshake.ServerHandshake
-import org.java_websocket.server.WebSocketServer
 import me.purpurcof.modularvanish.internal.core.messaging.MessageMeta
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadBehaviour
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper
@@ -37,6 +32,11 @@ import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper.Compani
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper.Companion.typedPayload
 import me.purpurcof.modularvanish.internal.core.messaging.Publisher
 import me.purpurcof.modularvanish.internal.core.utils.CoroutineUtils.launch
+import org.java_websocket.WebSocket
+import org.java_websocket.client.WebSocketClient
+import org.java_websocket.handshake.ClientHandshake
+import org.java_websocket.handshake.ServerHandshake
+import org.java_websocket.server.WebSocketServer
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -55,6 +55,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
 ) : Publisher<WebSocketConnectionMeta, P, R>(messageMeta, connectionMeta, logger) {
 
     private val endpoint = acquireEndpoint()
+
     @Volatile private var closed = false
 
     companion object {
@@ -79,13 +80,21 @@ open class WebSocketPublisher<P : Any, R : Any>(
         ) {
             @Volatile var client: WebSocketClient? = null
             val connectLock = Any()
+
             @Volatile var openSignal: CompletableDeferred<Unit>? = null
+
             @Volatile var shuttingDown = false
+
             @Volatile var suppressReconnectEvents = false
+
             @Volatile var waitingForServer = false
+
             @Volatile var autoHostAnnounced = false
+
             @Volatile var leasedServerPort: Int? = null
+
             @Volatile var lastConnLog = 0L
+
             @Volatile var nextRetryAt = 0L
             val reconnectScheduled = AtomicBoolean(false)
             val owners = AtomicInteger(1)
@@ -100,7 +109,9 @@ open class WebSocketPublisher<P : Any, R : Any>(
 
         // Improved port check: try active connect; if no listener, try bind with SO_REUSEADDR.
         private fun isPortFree(bindHost: String, port: Int): Boolean {
-            try { Socket("127.0.0.1", port).use { return false } } catch (_: Exception) { }
+            try {
+                Socket("127.0.0.1", port).use { return false }
+            } catch (_: Exception) { }
             return try {
                 ServerSocket().use { s ->
                     s.reuseAddress = true
@@ -121,7 +132,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
         val key = EndpointKey(
             uri = connectionMeta.uri,
             autoHostOnPort = connectionMeta.autoHostOnPort,
-            hostWhenAutoHosting = connectionMeta.hostWhenAutoHosting
+            hostWhenAutoHosting = connectionMeta.hostWhenAutoHosting,
         )
 
         return ENDPOINT_REGISTRY.compute(key) { _, existing ->
@@ -149,8 +160,11 @@ open class WebSocketPublisher<P : Any, R : Any>(
         try {
             endpoint.client?.let {
                 endpoint.suppressReconnectEvents = true
-                try { if (it.isOpen || it.isClosing) it.closeBlocking() else it.close() } catch (_: Exception) {}
-                finally { endpoint.suppressReconnectEvents = false }
+                try {
+                    if (it.isOpen || it.isClosing) it.closeBlocking() else it.close()
+                } catch (_: Exception) {} finally {
+                    endpoint.suppressReconnectEvents = false
+                }
             }
         } finally {
             endpoint.client = null
@@ -311,8 +325,11 @@ open class WebSocketPublisher<P : Any, R : Any>(
         if (endpoint.shuttingDown) return false
         endpoint.client?.let {
             endpoint.suppressReconnectEvents = true
-            try { if (it.isOpen || it.isClosing) it.closeBlocking() else it.close() } catch (_: Exception) {}
-            finally { endpoint.suppressReconnectEvents = false }
+            try {
+                if (it.isOpen || it.isClosing) it.closeBlocking() else it.close()
+            } catch (_: Exception) {} finally {
+                endpoint.suppressReconnectEvents = false
+            }
         }
 
         val newClient = buildClient(endpoint, newUri)
@@ -344,7 +361,9 @@ open class WebSocketPublisher<P : Any, R : Any>(
                 if (ok) return true
             }
             val delayMs = min(150L * (1 shl (attempt - 1)), maxBackoffMs)
-            try { Thread.sleep(delayMs) } catch (_: InterruptedException) {}
+            try {
+                Thread.sleep(delayMs)
+            } catch (_: InterruptedException) {}
         }
         return false
     }
@@ -379,12 +398,14 @@ open class WebSocketPublisher<P : Any, R : Any>(
                 endpoint.autoHostAnnounced = true
                 endpoint.logger.info(
                     "No active WebSocket server on ${targetUri.host}:${targetUri.port}. " +
-                        "Attempting to auto-host on ${endpoint.key.hostWhenAutoHosting}:${targetUri.port}."
+                        "Attempting to auto-host on ${endpoint.key.hostWhenAutoHosting}:${targetUri.port}.",
                 )
             }
 
             startServer(endpoint, endpoint.key.hostWhenAutoHosting, targetUri.port)
-            try { Thread.sleep(200) } catch (_: InterruptedException) {}
+            try {
+                Thread.sleep(200)
+            } catch (_: InterruptedException) {}
             val localFallback = URI("${targetUri.scheme}://127.0.0.1:${targetUri.port}${targetUri.rawPath ?: ""}")
             val connected = connectWithRetry(endpoint, localFallback)
             endpoint.nextRetryAt = if (connected) 0 else System.currentTimeMillis() + RETRY_COOLDOWN_MS
@@ -407,8 +428,8 @@ open class WebSocketPublisher<P : Any, R : Any>(
                         PayloadBehaviour.RESPONSE,
                         wrappedPayload.source,
                         wrappedPayload.target,
-                        wrappedPayload.excludeSource
-                    ).asJson()
+                        wrappedPayload.excludeSource,
+                    ).asJson(),
                 )
             }
 
@@ -442,8 +463,8 @@ open class WebSocketPublisher<P : Any, R : Any>(
             if (result.isActive) {
                 result.completeExceptionally(
                     IllegalStateException(
-                        "Sent payload has not been responded in ${connectionMeta.timeoutMillis}ms. Payload: $payload (id: ${messageMeta.id()})"
-                    )
+                        "Sent payload has not been responded in ${connectionMeta.timeoutMillis}ms. Payload: $payload (id: ${messageMeta.id()})",
+                    ),
                 )
             }
             payloads.remove(payload.uniqueId)
@@ -452,7 +473,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
         launch(this@WebSocketPublisher.connectionMeta.dispatcher) {
             if (closed || endpoint.shuttingDown) {
                 result.completeExceptionally(
-                    IllegalStateException("WebSocket publisher is shutting down. Payload not sent.")
+                    IllegalStateException("WebSocket publisher is shutting down. Payload not sent."),
                 )
                 payloads.remove(payload.uniqueId)
                 return@launch
@@ -461,7 +482,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
             val ws = endpoint.client
             if (!connected || ws == null || !ws.isOpen) {
                 result.completeExceptionally(
-                    IllegalStateException("WebSocket is not connected to ${connectionMeta.uri}. Payload not sent.")
+                    IllegalStateException("WebSocket is not connected to ${connectionMeta.uri}. Payload not sent."),
                 )
                 payloads.remove(payload.uniqueId)
                 return@launch

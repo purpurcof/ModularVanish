@@ -22,22 +22,24 @@ package me.purpurcof.modularvanish.paper.feature.features
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.Permissions
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.plugin
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.player.PlayerJoinEvent
-import me.purpurcof.modularvanish.api.Permissions
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.plugin
 
 @RegisteredFeature
 @Serializable
 @SerialName("register_permissions")
-class FeatureRegisterPermissions: ListenedFeature() {
+class FeatureRegisterPermissions : ListenedFeature() {
 
     @Transient override val id = "register_permissions"
     override var enabled: Boolean = true
+
     @Transient override val critical: Boolean = false
+
     @Transient var registeredPermissions = false
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -45,7 +47,7 @@ class FeatureRegisterPermissions: ListenedFeature() {
         val player = event.player
         if (registeredPermissions) return
         for (i in 1..100) {
-            player.hasPermission("${plugin.name}.level.${i}")
+            player.hasPermission("${plugin.name}.level.$i")
         }
         for (permission in Permissions.entries) {
             player.hasPermission(permission.permission())
@@ -55,5 +57,4 @@ class FeatureRegisterPermissions: ListenedFeature() {
 
         return
     }
-
 }

@@ -19,22 +19,22 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features.prevent
 
+import com.charleskorn.kaml.YamlComment
 import com.cryptomorin.xseries.XMaterial
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.Configurable
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
+import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.block.Container
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.block.Action
 import org.bukkit.event.player.PlayerInteractEvent
-import me.purpurcof.modularvanish.api.feature.Configurable
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
 
 @RegisteredFeature
 @Serializable
@@ -52,6 +52,7 @@ class FeaturePreventInteract(
 
     @Transient override val id = "prevent_interact_event"
     override var enabled: Boolean = true
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -95,5 +96,4 @@ class FeaturePreventInteract(
         if (!user.isVanished) return
         event.isCancelled = true
     }
-
 }

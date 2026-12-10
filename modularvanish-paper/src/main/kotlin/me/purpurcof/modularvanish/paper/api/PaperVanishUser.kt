@@ -19,18 +19,17 @@
  */
 package me.purpurcof.modularvanish.paper.api
 
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
-import org.bukkit.Bukkit
-import org.bukkit.OfflinePlayer
-import org.bukkit.entity.Player
-import org.bukkit.metadata.FixedMetadataValue
-import org.bukkit.permissions.PermissionDefault
 import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishOptions
 import me.purpurcof.modularvanish.api.VanishUser
 import me.purpurcof.modularvanish.api.feature.Features
+import me.purpurcof.modularvanish.internal.paper.extension.sendComponent
+import me.purpurcof.modularvanish.internal.paper.hasPlugin
+import me.purpurcof.modularvanish.internal.paper.onlinePlayers
+import me.purpurcof.modularvanish.internal.paper.plugin
+import me.purpurcof.modularvanish.internal.paper.server
+import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
@@ -38,17 +37,18 @@ import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.config.language
 import me.purpurcof.modularvanish.paper.feature.features.FeatureLevel
 import me.purpurcof.modularvanish.paper.feature.features.hook.FeatureHookLuckPerms
-import me.purpurcof.modularvanish.internal.paper.extension.sendComponent
-import me.purpurcof.modularvanish.internal.paper.hasPlugin
-import me.purpurcof.modularvanish.internal.paper.onlinePlayers
-import me.purpurcof.modularvanish.internal.paper.plugin
-import me.purpurcof.modularvanish.internal.paper.server
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
+import org.bukkit.Bukkit
+import org.bukkit.OfflinePlayer
+import org.bukkit.entity.Player
+import org.bukkit.metadata.FixedMetadataValue
+import org.bukkit.permissions.PermissionDefault
 import java.util.*
 
 open class PaperVanishUser(
     override val uniqueId: UUID,
-    override var username: String
+    override var username: String,
 ) : VanishUser {
 
     override var serverId = Settings.get().serverId()
@@ -65,7 +65,9 @@ open class PaperVanishUser(
                 player.effectivePermissions
                     .filter { it.permission.startsWith("modularvanish.level.") }
                     .maxOfOrNull { it.permission.substringAfter("modularvanish.level.").toIntOrNull() ?: field }
-                    ?: if (hasPermission(Permissions.VANISH)) 1 else {
+                    ?: if (hasPermission(Permissions.VANISH)) {
+                        1
+                    } else {
                         if (isVanished) 1 else field
                     }
             } ?: field
@@ -127,9 +129,9 @@ open class PaperVanishUser(
         }
         return if (luckPermsFeature != null) {
             /*
-            * I have to check if the player is op or not and luckperms feature is enabled so it doesn't disable all feature for op players
-            * (bukkit permission check return true for all permissions if the player is op and the permission default is not false)
-            * */
+             * I have to check if the player is op or not and luckperms feature is enabled so it doesn't disable all feature for op players
+             * (bukkit permission check return true for all permissions if the player is op and the permission default is not false)
+             * */
             // Can't use luckperms feature isActive per-player, because per-player features check for player permissions and it causes stackoverflow
             if (luckPermsFeature.isActive() && luckPermsFeature.checkPermissionViaLuckPerms) {
                 luckPermsFeature.hasPermission(uniqueId, permission)
@@ -211,18 +213,13 @@ open class PaperVanishUser(
 
     companion object {
         @JvmStatic
-        fun fromUser(vanishUser: VanishUser): PaperVanishUser {
-            return PaperVanishUser(vanishUser.uniqueId, vanishUser.username).apply {
-                this.isOnline = vanishUser.isOnline
-                this.isVanished = vanishUser.isVanished
-                this.vanishLevel = vanishUser.vanishLevel
-            }
+        fun fromUser(vanishUser: VanishUser): PaperVanishUser = PaperVanishUser(vanishUser.uniqueId, vanishUser.username).apply {
+            this.isOnline = vanishUser.isOnline
+            this.isVanished = vanishUser.isVanished
+            this.vanishLevel = vanishUser.vanishLevel
         }
 
         @JvmSynthetic
-        fun VanishUser.bukkitAdapt(): PaperVanishUser {
-            return PaperPlatformAdapter.adapt(this)
-        }
+        fun VanishUser.bukkitAdapt(): PaperVanishUser = PaperPlatformAdapter.adapt(this)
     }
-
 }

@@ -34,7 +34,7 @@ data class PayloadWrapper<P>(
     val target: String? = null,
     val excludeSource: Boolean = false,
 ) {
-    constructor(payload: P, behaviour: PayloadBehaviour = PayloadBehaviour.FORWARD): this(UUID.randomUUID(), payload, behaviour)
+    constructor(payload: P, behaviour: PayloadBehaviour = PayloadBehaviour.FORWARD) : this(UUID.randomUUID(), payload, behaviour)
 
     companion object {
         private var gson = Gson()
@@ -78,37 +78,27 @@ data class PayloadWrapper<P>(
             gson = builder.create()
         }
 
-        fun PayloadWrapper<*>.asJson(): String {
-            return gson.toJson(this, PayloadWrapper::class.java)
+        fun PayloadWrapper<*>.asJson(): String = gson.toJson(this, PayloadWrapper::class.java)
+
+        fun <P> String.asPayloadWrapper(): PayloadWrapper<P> = gson.fromJson<PayloadWrapper<P>>(this, PayloadWrapper::class.java)
+
+        fun <P> String.asPayloadWrapper(clazz: Class<P>): PayloadWrapper<P> = gson.fromJson<PayloadWrapper<P>>(this, PayloadWrapper::class.java)
+
+        fun <P> String.asOptionalPayloadWrapper(): PayloadWrapper<P>? = try {
+            gson.fromJson<PayloadWrapper<P>>(this, PayloadWrapper::class.java)
+        } catch (_: Exception) {
+            null
         }
 
-        fun <P> String.asPayloadWrapper(): PayloadWrapper<P> {
-            return gson.fromJson<PayloadWrapper<P>>(this, PayloadWrapper::class.java)
+        fun <P : Any> PayloadWrapper<*>.typedPayload(payloadType: KClass<P>): P = try {
+            gson.fromJson(gson.toJson(this.payload), payloadType.java)
+        } catch (e: JsonIOException) {
+            throw IllegalStateException("Could not convert payload to $this", e)
         }
 
-        fun <P> String.asPayloadWrapper(clazz: Class<P>): PayloadWrapper<P> {
-            return gson.fromJson<PayloadWrapper<P>>(this, PayloadWrapper::class.java)
-        }
-
-        fun <P> String.asOptionalPayloadWrapper(): PayloadWrapper<P>? {
-            return try {
-                gson.fromJson<PayloadWrapper<P>>(this, PayloadWrapper::class.java)
-            } catch (_: Exception) { null }
-        }
-
-        fun <P : Any> PayloadWrapper<*>.typedPayload(payloadType: KClass<P>): P {
-            return try {
-                gson.fromJson(gson.toJson(this.payload), payloadType.java)
-            } catch (e: JsonIOException) {
-                throw IllegalStateException("Could not convert payload to $this", e)
-            }
-        }
-
-        fun <P> P.toPayloadWrapper(behaviour: PayloadBehaviour = PayloadBehaviour.FORWARD): PayloadWrapper<P> {
-            return PayloadWrapper(
-                payload = this,
-                behaviour = behaviour
-            )
-        }
+        fun <P> P.toPayloadWrapper(behaviour: PayloadBehaviour = PayloadBehaviour.FORWARD): PayloadWrapper<P> = PayloadWrapper(
+            payload = this,
+            behaviour = behaviour,
+        )
     }
 }

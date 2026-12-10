@@ -37,8 +37,6 @@ interface MessagingCategoryType {
                 is MessagingCategoryTypes -> MessagingCategoryTypes.serializer().serialize(encoder, value)
             }
         }
-        override fun deserialize(decoder: Decoder): MessagingCategoryType {
-            return MessagingCategoryTypes.serializer().deserialize(decoder)
-        }
+        override fun deserialize(decoder: Decoder): MessagingCategoryType = MessagingCategoryTypes.serializer().deserialize(decoder)
     }
 }

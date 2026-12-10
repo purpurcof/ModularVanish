@@ -19,22 +19,22 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features.hook
 
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.registerListener
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
+import me.purpurcof.modularvanish.paper.feature.HookFeature
 import net.citizensnpcs.api.ai.speech.SpeechContext
 import net.citizensnpcs.api.ai.speech.event.NPCSpeechEvent
 import net.citizensnpcs.api.ai.speech.event.SpeechEvent
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
-import me.purpurcof.modularvanish.api.VanishAPI
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.feature.HookFeature
-import me.purpurcof.modularvanish.internal.paper.registerListener
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
 
 @RegisteredFeature
 @Serializable
@@ -42,7 +42,7 @@ import kotlinx.serialization.Transient
 class FeatureHookCitizens(
     @YamlComment("Will cancel npc speech event if context of speech contains a vanished player")
     val checkSpeech: Boolean = true,
-): HookFeature() {
+) : HookFeature() {
 
     @Transient override val id = "hook_citizens"
     override var enabled: Boolean = true
@@ -54,10 +54,9 @@ class FeatureHookCitizens(
         }
         super.enable()
     }
-
 }
 
-private class CitizensHookImpl(val feature: FeatureHookCitizens): Listener {
+private class CitizensHookImpl(val feature: FeatureHookCitizens) : Listener {
 
     init {
         registerListener(this)
@@ -89,10 +88,10 @@ private class CitizensHookImpl(val feature: FeatureHookCitizens): Listener {
             val player = recipient.getEntity() as? Player ?: continue
             val user = player.cachedVanishUser() ?: continue
             if (user.isVanished) {
-                iterator.remove();
+                iterator.remove()
             }
         }
 
-        return context.hasRecipients();
+        return context.hasRecipients()
     }
 }

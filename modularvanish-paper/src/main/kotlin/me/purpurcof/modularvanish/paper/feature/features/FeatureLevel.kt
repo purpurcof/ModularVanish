@@ -19,49 +19,51 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features
 
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.feature.Configurable
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.*
+import me.purpurcof.modularvanish.internal.paper.nms.PaperPackets
+import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
+import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
+import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
+import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.GameMode
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.player.PlayerGameModeChangeEvent
 import org.bukkit.event.player.PlayerJoinEvent
-import me.purpurcof.modularvanish.api.VanishAPI
-import me.purpurcof.modularvanish.api.feature.Configurable
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
-import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
-import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.*
-import me.purpurcof.modularvanish.internal.paper.nms.PaperPackets
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
 
 @RegisteredFeature
 @Serializable
 @SerialName("level")
 class FeatureLevel(
     @YamlComment(
-    "This feature is a CRITICAL feature! do NOT disable this feature if you don't know what you're doing.",
-    "",
-    "If true, players will see vanished players as spectators. (ONLY WORKS ON MINECRAFT 1.9 AND ABOVE)")
+        "This feature is a CRITICAL feature! do NOT disable this feature if you don't know what you're doing.",
+        "",
+        "If true, players will see vanished players as spectators. (ONLY WORKS ON MINECRAFT 1.9 AND ABOVE)",
+    )
     @Configurable val seeAsSpectator: Boolean = ServerVersion.supports(9),
     @YamlComment(
-    "The method to use to determine the vanish level of a player.",
-    "",
-    "Options:",
-    "- PERMISSION: The vanish level is determined by player permission (permission: modularvanish.level.<level>).",
-    "- DATABASE: The vanish level is determined by the vanish level stored in the database. (you can use plugin internal command to change database vanish level)",
+        "The method to use to determine the vanish level of a player.",
+        "",
+        "Options:",
+        "- PERMISSION: The vanish level is determined by player permission (permission: modularvanish.level.<level>).",
+        "- DATABASE: The vanish level is determined by the vanish level stored in the database. (you can use plugin internal command to change database vanish level)",
     )
-    val levelMethod: LevelMethod = LevelMethod.PERMISSION
-): ListenedFeature() {
+    val levelMethod: LevelMethod = LevelMethod.PERMISSION,
+) : ListenedFeature() {
 
     @Transient override val id = "level"
     override var enabled: Boolean = true
+
     @Transient override val critical: Boolean = true
 
     @EventHandler
@@ -120,7 +122,7 @@ class FeatureLevel(
     private fun onPlayerJoin(event: PlayerJoinEvent) {
         val player = event.player
         val vanishUser = player.cachedVanishUser()
-        if (((vanishUser != null && !isActive(vanishUser) || !isActive())) || !seeAsSpectator) return
+        if ((vanishUser != null && !isActive(vanishUser)) || !isActive() || !seeAsSpectator) return
         runSync({
             val viewer = player.getCachedOrCreateVanishUser()
             for (user in VanishAPI.get().getCacheService().getVanishUsers().getVanished().filter { it.bukkitAdapt().player() != null && it.uniqueId != player.uniqueId }) {
@@ -159,7 +161,6 @@ class FeatureLevel(
     @Serializable
     enum class LevelMethod {
         PERMISSION,
-        DATABASE
+        DATABASE,
     }
-
 }

@@ -25,9 +25,9 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.future.asCompletableFuture
 import kotlinx.coroutines.runBlocking
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import me.purpurcof.modularvanish.api.storage.PlatformTable
 import me.purpurcof.modularvanish.internal.core.utils.async
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import java.lang.reflect.Type
 import java.util.*
@@ -128,9 +128,7 @@ interface User {
      * @since 2.0.0
      */
     @JvmSynthetic
-    suspend fun save(): Deferred<Boolean> {
-        return VanishAPI.get().getDatabase().saveUser(this)
-    }
+    suspend fun save(): Deferred<Boolean> = VanishAPI.get().getDatabase().saveUser(this)
 
     /**
      * Saves the user to the database in a blocking manner.
@@ -138,9 +136,7 @@ interface User {
      * @return True if the save was successful, false otherwise.
      * @since 2.0.0
      */
-    fun saveBlocking(): Boolean {
-        return runBlocking { save().await() }
-    }
+    fun saveBlocking(): Boolean = runBlocking { save().await() }
 
     /**
      * Saves the user to the database and returns a [CompletableFuture] for the result.
@@ -148,11 +144,9 @@ interface User {
      * @return A [CompletableFuture] indicating the result of the save operation.
      * @since 2.0.0
      */
-    fun saveFuture(): CompletableFuture<Boolean> {
-        return async(VanishAPI.get().getDatabase().dispatcher) {
-            save().await()
-        }.asCompletableFuture()
-    }
+    fun saveFuture(): CompletableFuture<Boolean> = async(VanishAPI.get().getDatabase().dispatcher) {
+        save().await()
+    }.asCompletableFuture()
 
     suspend fun delete(): Deferred<Boolean> {
         val deferred = CompletableDeferred<Boolean>()
@@ -181,9 +175,7 @@ interface User {
      * @since 2.0.0
      */
     @JvmSynthetic
-    suspend fun sync(): Deferred<Boolean> {
-        return VanishAPI.get().getMessagingService().syncUser(this)
-    }
+    suspend fun sync(): Deferred<Boolean> = VanishAPI.get().getMessagingService().syncUser(this)
 
     /**
      * Synchronizes the user data with the messaging service in a blocking manner.
@@ -191,9 +183,7 @@ interface User {
      * @return True if the sync was successful, false otherwise.
      * @since 2.0.0
      */
-    fun syncBlocking(): Boolean {
-        return runBlocking { sync().await() }
-    }
+    fun syncBlocking(): Boolean = runBlocking { sync().await() }
 
     /**
      * Synchronizes the user data with the messaging service and returns a [CompletableFuture] for the result.
@@ -201,11 +191,9 @@ interface User {
      * @return A [CompletableFuture] indicating the result of the sync operation.
      * @since 2.0.0
      */
-    fun syncFuture(): CompletableFuture<Boolean> {
-        return async(VanishAPI.get().getMessagingService().dispatcher) {
-            sync().await()
-        }.asCompletableFuture()
-    }
+    fun syncFuture(): CompletableFuture<Boolean> = async(VanishAPI.get().getMessagingService().dispatcher) {
+        sync().await()
+    }.asCompletableFuture()
 
     /**
      * Saves and synchronizes the user data.
@@ -214,12 +202,10 @@ interface User {
      * @since 2.0.0
      */
     @JvmSynthetic
-    suspend fun saveAndSync(): List<Deferred<Boolean>> {
-        return listOf(
-            save(),
-            sync()
-        )
-    }
+    suspend fun saveAndSync(): List<Deferred<Boolean>> = listOf(
+        save(),
+        sync(),
+    )
 
     /**
      * Saves and synchronizes the user data in a blocking manner.
@@ -227,9 +213,7 @@ interface User {
      * @return A list of Boolean values indicating the results of the save and sync operations.
      * @since 2.0.0
      */
-    fun saveAndSyncBlocking(): List<Boolean> {
-        return runBlocking { saveAndSync().awaitAll() }
-    }
+    fun saveAndSyncBlocking(): List<Boolean> = runBlocking { saveAndSync().awaitAll() }
 
     /**
      * Asynchronously retrieves the [VanishUser] representation of this user.
@@ -238,12 +222,10 @@ interface User {
      * @since 2.0.0
      */
     @JvmSynthetic
-    suspend fun asVanishUser(): Deferred<VanishUser> {
-        return CompletableDeferred<VanishUser>().apply {
-            async(VanishAPI.get().getDatabase().dispatcher) {
-                VanishAPI.get().getDatabase().getVanishUser(uniqueId).await() ?: VanishUser.Generic(uniqueId, username, serverId)
-            }.let { complete(it.await()) }
-        }
+    suspend fun asVanishUser(): Deferred<VanishUser> = CompletableDeferred<VanishUser>().apply {
+        async(VanishAPI.get().getDatabase().dispatcher) {
+            VanishAPI.get().getDatabase().getVanishUser(uniqueId).await() ?: VanishUser.Generic(uniqueId, username, serverId)
+        }.let { complete(it.await()) }
     }
 
     /**
@@ -252,9 +234,7 @@ interface User {
      * @return The [VanishUser] instance.
      * @since 2.0.0
      */
-    fun asVanishUserBlocking(): VanishUser {
-        return runBlocking { asVanishUser().await() }
-    }
+    fun asVanishUserBlocking(): VanishUser = runBlocking { asVanishUser().await() }
 
     /**
      * Asynchronously retrieves the [VanishUser] representation of this user and returns a [CompletableFuture].
@@ -262,32 +242,24 @@ interface User {
      * @return A [CompletableFuture] containing the [VanishUser] instance.
      * @since 2.0.0
      */
-    fun asVanishUserFuture(): CompletableFuture<VanishUser> {
-        return async(VanishAPI.get().getDatabase().dispatcher) {
-            asVanishUser().await()
-        }.asCompletableFuture()
-    }
+    fun asVanishUserFuture(): CompletableFuture<VanishUser> = async(VanishAPI.get().getDatabase().dispatcher) {
+        asVanishUser().await()
+    }.asCompletableFuture()
 
-    fun generatedVanishUser(): VanishUser {
-        return VanishUser.Generic(uniqueId, username, serverId)
-    }
+    fun generatedVanishUser(): VanishUser = VanishUser.Generic(uniqueId, username, serverId)
 
-    fun adapt(): User {
-        return Platform.get().adapter.adapt(this)
-    }
+    fun adapt(): User = Platform.get().adapter.adapt(this)
 
     /**
      * @since 2.0.0
      */
     // TODO: use kotlinx-serialization-gson?
-    class JsonAdapter : JsonSerializer<User>, JsonDeserializer<User> {
-        override fun serialize(src: User, typeOfSrc: Type, context: JsonSerializationContext): JsonObject {
-            return JsonParser.parseString(Gson().toJson(src)).asJsonObject
-        }
+    class JsonAdapter :
+        JsonSerializer<User>,
+        JsonDeserializer<User> {
+        override fun serialize(src: User, typeOfSrc: Type, context: JsonSerializationContext): JsonObject = JsonParser.parseString(Gson().toJson(src)).asJsonObject
 
-        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): User {
-            return Gson().fromJson(json, Generic::class.java)
-        }
+        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): User = Gson().fromJson(json, Generic::class.java)
     }
 
     /**
@@ -319,7 +291,7 @@ interface User {
         override val uniqueId: UUID,
         override var username: String,
         override var isOnline: Boolean,
-        override var serverId: String
+        override var serverId: String,
     ) : User
 
     companion object {
@@ -331,9 +303,7 @@ interface User {
          * @since 2.0.0
          */
         @JvmSynthetic
-        fun UUID.userFromCache(): User? {
-            return VanishAPI.get().getCacheService().getUsers()[this]
-        }
+        fun UUID.userFromCache(): User? = VanishAPI.get().getCacheService().getUsers()[this]
 
         /**
          * Asynchronously retrieves a [User] by [UUID] from the database.
@@ -343,9 +313,7 @@ interface User {
          * @since 2.0.0
          */
         @JvmSynthetic
-        suspend fun UUID.user(): Deferred<User?> {
-            return VanishAPI.get().getDatabase().getUser(this)
-        }
+        suspend fun UUID.user(): Deferred<User?> = VanishAPI.get().getDatabase().getUser(this)
 
         /**
          * Retrieves a [User] by [UUID] from the database in a blocking manner.
@@ -355,9 +323,7 @@ interface User {
          * @since 2.0.0
          */
         @JvmSynthetic
-        fun UUID.userBlocking(): User? {
-            return runBlocking { user().await() }
-        }
+        fun UUID.userBlocking(): User? = runBlocking { user().await() }
 
         /**
          * Retrieves a [User] by [UUID] from the database in a blocking manner.
@@ -367,9 +333,7 @@ interface User {
          * @since 2.0.0
          */
         @JvmStatic
-        fun getUserBlocking(uniqueId: UUID): User? {
-            return uniqueId.userBlocking()
-        }
+        fun getUserBlocking(uniqueId: UUID): User? = uniqueId.userBlocking()
 
         /**
          * Asynchronously retrieves a [User] by [UUID] from the database and returns a [CompletableFuture].
@@ -379,11 +343,9 @@ interface User {
          * @since 2.0.0
          */
         @JvmSynthetic
-        fun UUID.userFuture(): CompletableFuture<User?> {
-            return async(VanishAPI.get().getDatabase().dispatcher) {
-                user().await()
-            }.asCompletableFuture()
-        }
+        fun UUID.userFuture(): CompletableFuture<User?> = async(VanishAPI.get().getDatabase().dispatcher) {
+            user().await()
+        }.asCompletableFuture()
 
         /**
          * Retrieves a [User] by [UUID] from the database and returns a [CompletableFuture].
@@ -393,9 +355,6 @@ interface User {
          * @since 2.0.0
          */
         @JvmStatic
-        fun getUserFuture(uniqueId: UUID): CompletableFuture<User?> {
-            return uniqueId.userFuture()
-        }
+        fun getUserFuture(uniqueId: UUID): CompletableFuture<User?> = uniqueId.userFuture()
     }
-
 }

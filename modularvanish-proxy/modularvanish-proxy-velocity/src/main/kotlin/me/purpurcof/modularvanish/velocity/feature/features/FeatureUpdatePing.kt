@@ -23,11 +23,11 @@ import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.proxy.ProxyPingEvent
 import com.velocitypowered.api.proxy.server.ServerPing
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.velocity.feature.ListenedFeature
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 import kotlin.jvm.optionals.getOrNull
 
 @RegisteredFeature

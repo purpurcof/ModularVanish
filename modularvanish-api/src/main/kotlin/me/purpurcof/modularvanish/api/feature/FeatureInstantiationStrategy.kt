@@ -24,7 +24,5 @@ interface FeatureInstantiationStrategy {
 }
 
 object DefaultFeatureInstantiationStrategy : FeatureInstantiationStrategy {
-    override fun create(type: Class<out Feature>): Feature {
-        return Feature.createFromConfig(type)
-    }
+    override fun create(type: Class<out Feature>): Feature = Feature.createFromConfig(type)
 }

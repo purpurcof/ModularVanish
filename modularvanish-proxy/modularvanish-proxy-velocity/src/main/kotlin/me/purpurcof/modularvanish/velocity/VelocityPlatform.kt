@@ -25,41 +25,42 @@ import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.feature.Feature
+import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import me.purpurcof.modularvanish.velocity.feature.features.FeatureSyncEvents
 import me.purpurcof.modularvanish.velocity.feature.features.FeatureUpdate
 import me.purpurcof.modularvanish.velocity.feature.features.FeatureUpdatePing
 import me.purpurcof.modularvanish.velocity.feature.features.hook.*
 import me.purpurcof.modularvanish.velocity.feature.features.prevent.FeaturePreventChat
 import me.purpurcof.modularvanish.velocity.feature.features.prevent.FeaturePreventTabComplete
-import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 
-class VelocityPlatform : Platform(
-    "bukkit",
-    "modularvanish",
-    java.util.logging.Logger.getLogger("modularvanish"),
-    VelocityRuntime.dataDirectory.toFile(),
-    "",
-    VelocityPlatformAdapter,
-    SerializersModule {
-        fun PolymorphicModuleBuilder<Feature>.registerProjectSubclasses() {
-            /* Hooks */
-            subclass(FeatureHookAdvancedServerList::class)
-            subclass(FeatureHookMiniPlaceholders::class)
-            subclass(FeatureHookTAB::class)
-            subclass(FeatureHookVelocitab::class)
-            subclass(FeatureHookLuckPerms::class)
+class VelocityPlatform :
+    Platform(
+        "bukkit",
+        "modularvanish",
+        java.util.logging.Logger.getLogger("modularvanish"),
+        VelocityRuntime.dataDirectory.toFile(),
+        "",
+        VelocityPlatformAdapter,
+        SerializersModule {
+            fun PolymorphicModuleBuilder<Feature>.registerProjectSubclasses() {
+                /* Hooks */
+                subclass(FeatureHookAdvancedServerList::class)
+                subclass(FeatureHookMiniPlaceholders::class)
+                subclass(FeatureHookTAB::class)
+                subclass(FeatureHookVelocitab::class)
+                subclass(FeatureHookLuckPerms::class)
 
-            /* Prevention */
-            subclass(FeaturePreventChat::class)
-            subclass(FeaturePreventTabComplete::class)
+                /* Prevention */
+                subclass(FeaturePreventChat::class)
+                subclass(FeaturePreventTabComplete::class)
 
-            /* General */
-            subclass(FeatureSyncEvents::class)
-            subclass(FeatureUpdate::class)
-            subclass(FeatureUpdatePing::class)
-        }
-        polymorphic(Feature::class) {
-            registerProjectSubclasses()
-        }
-    }
-)
+                /* General */
+                subclass(FeatureSyncEvents::class)
+                subclass(FeatureUpdate::class)
+                subclass(FeatureUpdatePing::class)
+            }
+            polymorphic(Feature::class) {
+                registerProjectSubclasses()
+            }
+        },
+    )

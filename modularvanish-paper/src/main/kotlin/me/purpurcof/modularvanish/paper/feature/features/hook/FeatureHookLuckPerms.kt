@@ -23,6 +23,11 @@ import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.Configurable
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.warn
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
+import me.purpurcof.modularvanish.paper.feature.HookFeature
 import net.luckperms.api.LuckPermsProvider
 import net.luckperms.api.context.ContextCalculator
 import net.luckperms.api.context.ContextConsumer
@@ -33,11 +38,6 @@ import net.luckperms.api.node.types.PermissionNode
 import net.luckperms.api.query.QueryOptions
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
-import me.purpurcof.modularvanish.api.feature.Configurable
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
-import me.purpurcof.modularvanish.paper.feature.HookFeature
-import me.purpurcof.modularvanish.internal.paper.warn
 import java.util.*
 
 @RegisteredFeature
@@ -45,15 +45,15 @@ import java.util.*
 @SerialName("hook_luckperms")
 class FeatureHookLuckPerms(
     @YamlComment(
-    "Whether to register custom context for vanished players.",
-    "This will allow you to check if a player is vanished using the context \"vanished\".",
-    "This is useful for checking permissions based on the player's vanish status.",
+        "Whether to register custom context for vanished players.",
+        "This will allow you to check if a player is vanished using the context \"vanished\".",
+        "This is useful for checking permissions based on the player's vanish status.",
     )
     @Configurable val registerCustomContext: Boolean = true,
     @YamlComment("Whether to check permission using LuckPerms. If false, it will fallback to bukkit permission check.")
     @Configurable val checkPermissionViaLuckPerms: Boolean = false,
     @Configurable val checkPermissionViaLuckPermsFeatures: Boolean = true,
-): HookFeature() {
+) : HookFeature() {
 
     @Transient override val id = "hook_luckperms"
     override var enabled: Boolean = true
@@ -95,7 +95,7 @@ class FeatureHookLuckPerms(
     }
 }
 
-class VanishedContext: ContextCalculator<Player> {
+class VanishedContext : ContextCalculator<Player> {
 
     override fun calculate(target: Player, contextConsumer: ContextConsumer) {
         contextConsumer.accept("vanished", target.getCachedOrCreateVanishUser().isVanished.toString())

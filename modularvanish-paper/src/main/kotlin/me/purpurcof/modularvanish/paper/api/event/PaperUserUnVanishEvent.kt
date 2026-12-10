@@ -19,37 +19,32 @@
  */
 package me.purpurcof.modularvanish.paper.api.event
 
+import me.purpurcof.modularvanish.api.VanishOptions
+import me.purpurcof.modularvanish.paper.api.PaperVanishUser
 import org.bukkit.event.Cancellable
 import org.bukkit.event.Event
 import org.bukkit.event.HandlerList
-import me.purpurcof.modularvanish.api.VanishOptions
-import me.purpurcof.modularvanish.paper.api.PaperVanishUser
 
 // TODO: Implement a universal event api
 class PaperUserUnVanishEvent(
     val user: PaperVanishUser,
     val options: VanishOptions,
-) : Event(), Cancellable {
+) : Event(),
+    Cancellable {
 
     private var cancelled = false
 
-    override fun getHandlers(): HandlerList {
-        return HANDLERS
-    }
+    override fun getHandlers(): HandlerList = HANDLERS
 
     companion object {
         @JvmStatic
         private val HANDLERS: HandlerList = HandlerList()
 
         @JvmStatic
-        fun getHandlerList(): HandlerList {
-            return HANDLERS
-        }
+        fun getHandlerList(): HandlerList = HANDLERS
     }
 
-    override fun isCancelled(): Boolean {
-        return cancelled
-    }
+    override fun isCancelled(): Boolean = cancelled
 
     override fun setCancelled(cancel: Boolean) {
         this.cancelled = cancel

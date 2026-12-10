@@ -19,8 +19,8 @@
  */
 package me.purpurcof.modularvanish.api.storage.redis
 
-import kotlinx.serialization.Serializable
 import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class RedisConfig(
@@ -42,11 +42,11 @@ data class RedisConfig(
         @YamlComment("The password for accessing the Redis server")
         val password: String = "",
         @YamlComment("Whether to use SSL for the connection")
-        val ssl: Boolean = false
+        val ssl: Boolean = false,
     )
 
     @Serializable
     enum class RedisType {
-        STANDALONE
+        STANDALONE,
     }
 }

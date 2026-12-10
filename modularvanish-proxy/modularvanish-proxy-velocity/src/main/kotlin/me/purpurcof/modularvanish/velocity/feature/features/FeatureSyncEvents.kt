@@ -33,7 +33,7 @@ import java.util.*
 @SerialName("sync_events")
 class FeatureSyncEvents(
     @YamlComment("The period of time to check for vanished players. low values may cause performance issues.")
-    val checkPeriodMillis: Long = 50
+    val checkPeriodMillis: Long = 50,
 ) : ListenedFeature() {
 
     @Transient override val id = "sync_events"

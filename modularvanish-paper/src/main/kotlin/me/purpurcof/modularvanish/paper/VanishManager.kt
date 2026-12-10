@@ -19,18 +19,18 @@
  */
 package me.purpurcof.modularvanish.paper
 
+import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.internal.paper.launch
+import me.purpurcof.modularvanish.internal.paper.registerListener
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateUser
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getOrAddUser
+import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
+import me.purpurcof.modularvanish.paper.config.Settings
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
-import me.purpurcof.modularvanish.api.VanishAPI
-import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateUser
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getOrAddUser
-import me.purpurcof.modularvanish.paper.config.Settings
-import me.purpurcof.modularvanish.internal.paper.launch
-import me.purpurcof.modularvanish.internal.paper.registerListener
 
 object VanishManager : Listener {
 
@@ -67,5 +67,4 @@ object VanishManager : Listener {
             vanishedUser.hideFor(event.player)
         }
     }
-
 }

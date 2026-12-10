@@ -32,9 +32,7 @@ object VersionUtils {
         return firstVersion.compareTo(secondVersion)
     }
 
-    fun isNewer(candidate: String, current: String): Boolean {
-        return compare(candidate, current) > 0
-    }
+    fun isNewer(candidate: String, current: String): Boolean = compare(candidate, current) > 0
 
     private data class ParsedVersion(
         val major: Int,
@@ -120,20 +118,18 @@ object VersionUtils {
 
         data class Text(val value: String) : Identifier()
 
-        override fun compareTo(other: Identifier): Int {
-            return when (this) {
-                is Numeric ->
-                    when (other) {
-                        is Numeric -> value.compareTo(other.value)
-                        is Text -> -1
-                    }
+        override fun compareTo(other: Identifier): Int = when (this) {
+            is Numeric ->
+                when (other) {
+                    is Numeric -> value.compareTo(other.value)
+                    is Text -> -1
+                }
 
-                is Text ->
-                    when (other) {
-                        is Numeric -> 1
-                        is Text -> value.compareTo(other.value)
-                    }
-            }
+            is Text ->
+                when (other) {
+                    is Numeric -> 1
+                    is Text -> value.compareTo(other.value)
+                }
         }
     }
 }

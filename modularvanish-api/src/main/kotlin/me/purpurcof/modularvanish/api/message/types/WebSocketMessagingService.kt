@@ -40,26 +40,22 @@ import java.util.*
 
 class WebSocketMessagingService(
     val config: WebSocketConfig,
-    override val dispatcher: AsyncDispatcher
+    override val dispatcher: AsyncDispatcher,
 ) : MessagingService {
 
     val connectionMeta = WebSocketConnectionMeta(
         uri = URI.create(config.uri),
         dispatcher = dispatcher,
         autoHostOnPort = config.autoHostOnPort,
-        hostWhenAutoHosting = config.hostWhenAutoHosting
+        hostWhenAutoHosting = config.hostWhenAutoHosting,
     )
 
     val syncUserPublisher = SyncUserPublisher().apply { this.register() }
     val syncVanishUserPublisher = SyncVanishUserPublisher().apply { this.register() }
 
-    override suspend fun syncUser(user: User): Deferred<Boolean> {
-        return syncUserPublisher.sync(user)
-    }
+    override suspend fun syncUser(user: User): Deferred<Boolean> = syncUserPublisher.sync(user)
 
-    override suspend fun syncVanishUser(vanishUser: VanishUser): Deferred<Boolean> {
-        return syncVanishUserPublisher.sync(vanishUser)
-    }
+    override suspend fun syncVanishUser(vanishUser: VanishUser): Deferred<Boolean> = syncVanishUserPublisher.sync(vanishUser)
 
     override suspend fun shutdown(): Deferred<Boolean> {
         syncUserPublisher.shutdown()
@@ -67,11 +63,12 @@ class WebSocketMessagingService(
         return CompletableDeferred(true)
     }
 
-    inner class SyncUserPublisher : WebSocketPublisher<User, Boolean>(
-        MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_USER.id),
-        connectionMeta,
-        Platform.get().logger
-    ) {
+    inner class SyncUserPublisher :
+        WebSocketPublisher<User, Boolean>(
+            MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_USER.id),
+            connectionMeta,
+            Platform.get().logger,
+        ) {
         override fun handle(payload: User): Boolean? {
             async(VanishAPI.get().getDatabase().dispatcher) {
                 if (VanishAPI.get().getDatabase().hasUser(payload.uniqueId).await()) {
@@ -90,17 +87,18 @@ class WebSocketMessagingService(
                     uniqueId = UUID.randomUUID(),
                     payload = user,
                     behaviour = PayloadBehaviour.FORWARD,
-                    excludeSource = true
-                )
+                    excludeSource = true,
+                ),
             )
         }
     }
 
-    inner class SyncVanishUserPublisher : WebSocketPublisher<VanishUser, Boolean>(
-        MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_VANISH_USER.id),
-        connectionMeta,
-        Platform.get().logger
-    ) {
+    inner class SyncVanishUserPublisher :
+        WebSocketPublisher<VanishUser, Boolean>(
+            MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_VANISH_USER.id),
+            connectionMeta,
+            Platform.get().logger,
+        ) {
         override fun handle(payload: VanishUser): Boolean? {
             async(VanishAPI.get().getDatabase().dispatcher) {
                 if (VanishAPI.get().getDatabase().hasVanishUser(payload.uniqueId).await()) {
@@ -119,8 +117,8 @@ class WebSocketMessagingService(
                     uniqueId = UUID.randomUUID(),
                     payload = vanishUser,
                     behaviour = PayloadBehaviour.FORWARD,
-                    excludeSource = true
-                )
+                    excludeSource = true,
+                ),
             )
         }
     }

@@ -20,37 +20,38 @@
 package me.purpurcof.modularvanish.paper.feature.features.prevent
 
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.Configurable
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
+import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.block.Action
 import org.bukkit.event.block.BlockReceiveGameEvent
 import org.bukkit.event.player.PlayerInteractEvent
-import me.purpurcof.modularvanish.api.feature.Configurable
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 
 @RegisteredFeature
 @Serializable
 @SerialName("prevent_sculk")
 class FeaturePreventSculk(
     @Configurable val preventSculkSensor: Boolean = true,
-    @Configurable val preventShriek: Boolean = true
-): ListenedFeature() {
+    @Configurable val preventShriek: Boolean = true,
+) : ListenedFeature() {
 
     @Transient override val id = "prevent_sculk"
     override var enabled: Boolean = true
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     val sculkBlocks = listOf(
         "SCULK_SENSOR",
         "CALIBRATED_SCULK_SENSOR",
-        "SCULK_SHRIEKER"
+        "SCULK_SHRIEKER",
     )
 
     @Transient
@@ -78,5 +79,4 @@ class FeaturePreventSculk(
         if (!isActive(user)) return
         event.isCancelled = true
     }
-
 }

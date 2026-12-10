@@ -25,6 +25,8 @@ import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.feature.Feature
+import me.purpurcof.modularvanish.internal.paper.plugin
+import me.purpurcof.modularvanish.internal.paper.pluginDirectory
 import me.purpurcof.modularvanish.paper.api.PaperPlatformAdapter
 import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.feature.features.FeatureActionbar
@@ -58,67 +60,66 @@ import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventS
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventServerPing
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventSpawnerSpawn
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventTabComplete
-import me.purpurcof.modularvanish.internal.paper.plugin
-import me.purpurcof.modularvanish.internal.paper.pluginDirectory
 
-class PaperPlatform : Platform(
-    "bukkit",
-    plugin.name,
-    plugin.logger,
-    pluginDirectory,
-    Settings.get().general.serverId,
-    PaperPlatformAdapter,
-    SerializersModule {
-        fun PolymorphicModuleBuilder<Feature>.registerProjectSubclasses() {
-            /* Hooks */
-            subclass(FeatureHookAdvancedServerList::class)
-            subclass(FeatureHookCitizens::class)
-            subclass(FeatureHookDiscordSRV::class)
-            subclass(FeatureHookDynmap::class)
-            subclass(FeatureHookEssentials::class)
-            subclass(FeatureHookLuckPerms::class)
-            subclass(FeatureHookMiniPlaceholders::class)
-            subclass(FeatureHookPl3xMap::class)
-            subclass(FeatureHookPlaceholderAPI::class)
-            subclass(FeatureHookSquareMap::class)
-            subclass(FeatureHookTAB::class)
+class PaperPlatform :
+    Platform(
+        "bukkit",
+        plugin.name,
+        plugin.logger,
+        pluginDirectory,
+        Settings.get().general.serverId,
+        PaperPlatformAdapter,
+        SerializersModule {
+            fun PolymorphicModuleBuilder<Feature>.registerProjectSubclasses() {
+                /* Hooks */
+                subclass(FeatureHookAdvancedServerList::class)
+                subclass(FeatureHookCitizens::class)
+                subclass(FeatureHookDiscordSRV::class)
+                subclass(FeatureHookDynmap::class)
+                subclass(FeatureHookEssentials::class)
+                subclass(FeatureHookLuckPerms::class)
+                subclass(FeatureHookMiniPlaceholders::class)
+                subclass(FeatureHookPl3xMap::class)
+                subclass(FeatureHookPlaceholderAPI::class)
+                subclass(FeatureHookSquareMap::class)
+                subclass(FeatureHookTAB::class)
 
-            /* Prevention */
-            subclass(FeaturePreventAdvancementAnnounce::class)
-            subclass(FeaturePreventBlockBreak::class)
-            subclass(FeaturePreventBlockGrief::class)
-            subclass(FeaturePreventBlockPlace::class)
-            subclass(FeaturePreventChat::class)
-            subclass(FeaturePreventCreatureTarget::class)
-            subclass(FeaturePreventDamage::class)
-            subclass(FeaturePreventFoodLevelChange::class)
-            subclass(FeaturePreventInteract::class)
-            subclass(FeaturePreventPickup::class)
-            subclass(FeatureLegacyPreventPickup::class)
-            subclass(FeaturePreventPush::class)
-            subclass(FeaturePreventRaidTrigger::class)
-            subclass(FeaturePreventSculk::class)
-            subclass(FeaturePreventServerPing::class)
-            subclass(FeaturePreventSpawnerSpawn::class)
-            subclass(FeaturePreventTabComplete::class)
+                /* Prevention */
+                subclass(FeaturePreventAdvancementAnnounce::class)
+                subclass(FeaturePreventBlockBreak::class)
+                subclass(FeaturePreventBlockGrief::class)
+                subclass(FeaturePreventBlockPlace::class)
+                subclass(FeaturePreventChat::class)
+                subclass(FeaturePreventCreatureTarget::class)
+                subclass(FeaturePreventDamage::class)
+                subclass(FeaturePreventFoodLevelChange::class)
+                subclass(FeaturePreventInteract::class)
+                subclass(FeaturePreventPickup::class)
+                subclass(FeatureLegacyPreventPickup::class)
+                subclass(FeaturePreventPush::class)
+                subclass(FeaturePreventRaidTrigger::class)
+                subclass(FeaturePreventSculk::class)
+                subclass(FeaturePreventServerPing::class)
+                subclass(FeaturePreventSpawnerSpawn::class)
+                subclass(FeaturePreventTabComplete::class)
 
-            /* General */
-            subclass(FeatureActionbar::class)
-            subclass(FeatureEffect::class)
-            subclass(FeatureFakeMessage::class)
-            subclass(FeatureFly::class)
-            subclass(FeatureGameMode::class)
-            subclass(FeatureInventoryInspect::class)
-            subclass(FeatureInvulnerability::class)
-            subclass(FeatureLevel::class)
-            subclass(FeatureRideEntity::class)
-            subclass(FeatureSilentContainer::class)
-            subclass(FeatureState::class)
-            subclass(FeatureRegisterPermissions::class)
-            subclass(FeatureUpdate::class)
-        }
-        polymorphic(Feature::class) {
-            registerProjectSubclasses()
-        }
-    }
-)
+                /* General */
+                subclass(FeatureActionbar::class)
+                subclass(FeatureEffect::class)
+                subclass(FeatureFakeMessage::class)
+                subclass(FeatureFly::class)
+                subclass(FeatureGameMode::class)
+                subclass(FeatureInventoryInspect::class)
+                subclass(FeatureInvulnerability::class)
+                subclass(FeatureLevel::class)
+                subclass(FeatureRideEntity::class)
+                subclass(FeatureSilentContainer::class)
+                subclass(FeatureState::class)
+                subclass(FeatureRegisterPermissions::class)
+                subclass(FeatureUpdate::class)
+            }
+            polymorphic(Feature::class) {
+                registerProjectSubclasses()
+            }
+        },
+    )

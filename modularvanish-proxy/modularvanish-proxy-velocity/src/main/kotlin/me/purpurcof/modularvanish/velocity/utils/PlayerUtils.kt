@@ -20,11 +20,11 @@
 package me.purpurcof.modularvanish.velocity.utils
 
 import com.velocitypowered.api.command.CommandSource
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
+import me.purpurcof.modularvanish.internal.velocity.utils.AdventureUtils.component
 import me.purpurcof.modularvanish.proxy.config.Settings
 import me.purpurcof.modularvanish.proxy.config.language
-import me.purpurcof.modularvanish.internal.velocity.utils.AdventureUtils.component
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 
 object PlayerUtils {
     fun CommandSource.sendComponent(content: String, vararg placeholders: TagResolver) {
@@ -32,22 +32,26 @@ object PlayerUtils {
 
         val prefix = language.general.prefix.component()
         val contentComponent = content.component(*placeholders)
-        this.sendMessage(if (Settings.get().general.includePrefixInMessages) {
-            prefix.append(contentComponent)
-        } else {
-            contentComponent
-        })
+        this.sendMessage(
+            if (Settings.get().general.includePrefixInMessages) {
+                prefix.append(contentComponent)
+            } else {
+                contentComponent
+            },
+        )
     }
 
     fun CommandSource.sendComponent(content: Component) {
         if (content == Component.empty()) return
 
         val prefix = language.general.prefix.component()
-        this.sendMessage(if (Settings.get().general.includePrefixInMessages) {
-            prefix.append(content)
-        } else {
-            content
-        })
+        this.sendMessage(
+            if (Settings.get().general.includePrefixInMessages) {
+                prefix.append(content)
+            } else {
+                content
+            },
+        )
     }
 
     fun CommandSource.sendPrefixComponent(content: String, vararg placeholders: TagResolver) {
@@ -71,7 +75,7 @@ object PlayerUtils {
             content
         }
 
-        this.sendComponent( finalContent)
+        this.sendComponent(finalContent)
     }
 
     fun CommandSource.sendRawComponent(content: String, vararg placeholders: TagResolver) {

@@ -27,13 +27,9 @@ data class MessageMeta<P : Any, S : Any>(
     val payloadType: KClass<P>,
     val resultType: KClass<S>,
 ) {
-    fun id(): String {
-        return "$namespace:$name"
-    }
+    fun id(): String = "$namespace:$name"
 
     companion object {
-        inline fun <reified P : Any, reified S : Any> create(namespace: String, name: String): MessageMeta<P, S> {
-            return MessageMeta(namespace, name, P::class, S::class)
-        }
+        inline fun <reified P : Any, reified S : Any> create(namespace: String, name: String): MessageMeta<P, S> = MessageMeta(namespace, name, P::class, S::class)
     }
 }

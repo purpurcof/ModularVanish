@@ -21,33 +21,34 @@ package me.purpurcof.modularvanish.paper.feature.features.prevent
 
 import com.destroystokyo.paper.event.entity.PreSpawnerSpawnEvent
 import kotlinx.serialization.SerialName
-import org.bukkit.GameMode
-import org.bukkit.event.EventHandler
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import me.purpurcof.modularvanish.internal.paper.onlinePlayers
 import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
+import org.bukkit.GameMode
+import org.bukkit.event.EventHandler
 
 @RegisteredFeature
 @Serializable
 @SerialName("prevent_spawner_spawn")
-class FeaturePreventSpawnerSpawn: ListenedFeature() {
+class FeaturePreventSpawnerSpawn : ListenedFeature() {
 
     @Transient override val id = "prevent_spawner_spawn"
     override var enabled: Boolean = true
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     @Transient
     override var condition: Boolean = PaperRuntime.isPaper && ServerVersion.supports(16)
 
     /**
-    * @note This feature will be too performance intense if i want to check feature is active or not on a per-player basis
-    * */
+     * @note This feature will be too performance intense if i want to check feature is active or not on a per-player basis
+     * */
     @EventHandler
     private fun onPreSpawn(event: PreSpawnerSpawnEvent) {
         if (!isActive()) return
@@ -58,5 +59,4 @@ class FeaturePreventSpawnerSpawn: ListenedFeature() {
             event.isCancelled = true
         }
     }
-
 }

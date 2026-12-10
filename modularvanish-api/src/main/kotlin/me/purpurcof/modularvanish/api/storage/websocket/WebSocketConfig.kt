@@ -19,8 +19,8 @@
  */
 package me.purpurcof.modularvanish.api.storage.websocket
 
-import kotlinx.serialization.Serializable
 import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.Serializable
 
 @Serializable
 class WebSocketConfig(
@@ -29,5 +29,5 @@ class WebSocketConfig(
     @YamlComment("If true, when no websocket server is listening on the configured URI port, this node will host one locally.")
     val autoHostOnPort: Boolean = true,
     @YamlComment("Bind address used when autoHostOnPort is enabled.")
-    val hostWhenAutoHosting: String = "0.0.0.0"
+    val hostWhenAutoHosting: String = "0.0.0.0",
 )

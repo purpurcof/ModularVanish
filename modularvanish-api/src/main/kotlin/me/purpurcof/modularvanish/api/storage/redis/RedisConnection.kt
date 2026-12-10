@@ -38,26 +38,27 @@ class RedisConnection(
         redis = when (config.type) {
             RedisConfig.RedisType.STANDALONE -> {
                 val address = HostAndPort(config.standalone.host, config.standalone.port)
-                JedisPool(address, DefaultJedisClientConfig.builder().apply {
-                    if (config.standalone.user.isNotEmpty()) {
-                        user(config.standalone.user)
-                    }
-                    if (config.standalone.password.isNotEmpty()) {
-                        password(config.standalone.password)
-                    }
-                    if (config.standalone.ssl) {
-                        ssl(config.standalone.ssl)
-                    }
-                }.build())
+                JedisPool(
+                    address,
+                    DefaultJedisClientConfig.builder().apply {
+                        if (config.standalone.user.isNotEmpty()) {
+                            user(config.standalone.user)
+                        }
+                        if (config.standalone.password.isNotEmpty()) {
+                            password(config.standalone.password)
+                        }
+                        if (config.standalone.ssl) {
+                            ssl(config.standalone.ssl)
+                        }
+                    }.build(),
+                )
             }
         }
         connected = true
         return CompletableDeferred(true)
     }
 
-    fun connect(): Deferred<Boolean> {
-        return CompletableDeferred(true)
-    }
+    fun connect(): Deferred<Boolean> = CompletableDeferred(true)
 
     fun disconnect(): Deferred<Boolean> {
         redis.close()

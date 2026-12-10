@@ -25,16 +25,16 @@ import kotlinx.coroutines.isActive
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import org.bukkit.event.EventHandler
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.PaperRuntime
+import me.purpurcof.modularvanish.internal.paper.launch
+import me.purpurcof.modularvanish.internal.paper.onlinePlayers
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.internal.paper.PaperRuntime
-import me.purpurcof.modularvanish.internal.paper.launch
-import me.purpurcof.modularvanish.internal.paper.onlinePlayers
+import org.bukkit.event.EventHandler
 
 @RegisteredFeature
 @Serializable
@@ -79,5 +79,4 @@ class FeatureActionbar(
         }
         super.enable()
     }
-
 }

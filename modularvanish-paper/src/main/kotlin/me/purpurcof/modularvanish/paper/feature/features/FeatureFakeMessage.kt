@@ -23,22 +23,22 @@ import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.Permissions
+import me.purpurcof.modularvanish.api.feature.Configurable
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.hook.PlaceholderAPIHook
+import me.purpurcof.modularvanish.internal.paper.onlinePlayers
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
+import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
+import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendRawComponent
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
-import me.purpurcof.modularvanish.api.Permissions
-import me.purpurcof.modularvanish.api.feature.Configurable
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
-import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendRawComponent
-import me.purpurcof.modularvanish.internal.paper.hook.PlaceholderAPIHook
-import me.purpurcof.modularvanish.internal.paper.onlinePlayers
 
 @RegisteredFeature
 @Serializable
@@ -49,19 +49,19 @@ class FeatureFakeMessage(
     @YamlComment("The message to send when a player vanishes")
     @Configurable val sendFakeQuitMessage: Boolean = false,
     @YamlComment(
-    "The message to send when a player vanishes",
-    "",
-    "Note: All PlaceholderAPI placeholders are supported",
-    "Internal Placeholders:",
-    "- <player> - the vanished player's name",
+        "The message to send when a player vanishes",
+        "",
+        "Note: All PlaceholderAPI placeholders are supported",
+        "Internal Placeholders:",
+        "- <player> - the vanished player's name",
     )
     @Configurable val fakeJoinMessage: String = "<yellow><player> joined the game",
     @YamlComment(
-    "The message to send when a player vanishes",
-    "",
-    "Note: All PlaceholderAPI placeholders are supported",
-    "Internal Placeholders:",
-    "- <player> - the vanished player's name"
+        "The message to send when a player vanishes",
+        "",
+        "Note: All PlaceholderAPI placeholders are supported",
+        "Internal Placeholders:",
+        "- <player> - the vanished player's name",
     )
     @Configurable val fakeQuitMessage: String = "<yellow><player> left the game",
     @YamlComment("Whether to use the legacy formatter for the fake messages (NOT RECOMMENDED)")
@@ -126,8 +126,8 @@ class FeatureFakeMessage(
                     player.sendMessage(
                         LegacyComponentSerializer.legacyAmpersand().deserialize(
                             PlaceholderAPIHook.injectPlaceholders(user.offlinePlayer(), fakeQuitMessage)
-                                .replace("<player>", user.username)
-                        )
+                                .replace("<player>", user.username),
+                        ),
                     )
                 } else {
                     player.sendRawComponent(PlaceholderAPIHook.injectPlaceholders(user.offlinePlayer(), fakeQuitMessage), Placeholder.unparsed("player", user.username))
@@ -147,8 +147,8 @@ class FeatureFakeMessage(
                     player.sendMessage(
                         LegacyComponentSerializer.legacyAmpersand().deserialize(
                             PlaceholderAPIHook.injectPlaceholders(user.offlinePlayer(), fakeJoinMessage)
-                                .replace("<player>", user.username)
-                        )
+                                .replace("<player>", user.username),
+                        ),
                     )
                 } else {
                     player.sendRawComponent(PlaceholderAPIHook.injectPlaceholders(user.offlinePlayer(), fakeJoinMessage), Placeholder.unparsed("player", user.username))

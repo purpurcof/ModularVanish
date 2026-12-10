@@ -20,10 +20,10 @@
 package me.purpurcof.modularvanish.api.feature
 
 import me.purpurcof.modularvanish.api.User
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
-import java.util.Locale
 
 interface FeatureRegistry {
     fun add(feature: Feature): Boolean
@@ -43,9 +43,7 @@ class DefaultFeatureRegistry : FeatureRegistry {
     private val features = CopyOnWriteArrayList<Feature>()
     private val userDisabledFeatures = ConcurrentHashMap<UUID, MutableSet<String>>()
 
-    private fun normalize(id: String): String {
-        return id.lowercase(Locale.ROOT)
-    }
+    private fun normalize(id: String): String = id.lowercase(Locale.ROOT)
 
     override fun add(feature: Feature): Boolean {
         if (features.any { it.id.equals(feature.id, ignoreCase = true) }) {
@@ -55,9 +53,7 @@ class DefaultFeatureRegistry : FeatureRegistry {
         return true
     }
 
-    override fun remove(feature: Feature): Boolean {
-        return remove(feature.id)
-    }
+    override fun remove(feature: Feature): Boolean = remove(feature.id)
 
     override fun remove(id: String): Boolean {
         val normalizedId = normalize(id)
@@ -73,13 +69,9 @@ class DefaultFeatureRegistry : FeatureRegistry {
         userDisabledFeatures.clear()
     }
 
-    override fun all(): List<Feature> {
-        return features.toList()
-    }
+    override fun all(): List<Feature> = features.toList()
 
-    override fun findById(id: String): Feature? {
-        return features.firstOrNull { it.id.equals(id, ignoreCase = true) }
-    }
+    override fun findById(id: String): Feature? = features.firstOrNull { it.id.equals(id, ignoreCase = true) }
 
     override fun <T : Feature> findByType(type: Class<T>): T? {
         @Suppress("UNCHECKED_CAST")

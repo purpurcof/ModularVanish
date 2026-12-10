@@ -21,10 +21,10 @@ package me.purpurcof.modularvanish.api
 
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.runBlocking
+import me.purpurcof.modularvanish.api.storage.StorageConfig
 import org.junit.jupiter.api.*
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import me.purpurcof.modularvanish.api.storage.StorageConfig
 import java.io.File
 import java.util.*
 import java.util.concurrent.Executors
@@ -52,8 +52,8 @@ class SimulationTest {
                     Logger.getGlobal(),
                     File("./modularvanish-test"),
                     "test-server",
-                    APIPlatformAdapter()
-                )
+                    APIPlatformAdapter(),
+                ),
             )
             StorageConfig.get().sql.threadCount = 1
             ModularVanishAPI.initialize()

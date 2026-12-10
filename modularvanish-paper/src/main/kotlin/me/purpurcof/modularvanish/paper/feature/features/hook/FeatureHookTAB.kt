@@ -19,21 +19,21 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features.hook
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.neznamy.tab.api.TabPlayer
 import me.neznamy.tab.api.integration.VanishIntegration
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.PaperVanishUser
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.feature.HookFeature
 import me.purpurcof.modularvanish.internal.paper.plugin
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.api.PaperVanishUser
+import me.purpurcof.modularvanish.paper.feature.HookFeature
 
 @RegisteredFeature
 @Serializable
 @SerialName("hook_tab")
-class FeatureHookTAB: HookFeature() {
+class FeatureHookTAB : HookFeature() {
 
     @Transient override val id = "hook_tab"
     override var enabled: Boolean = true
@@ -54,10 +54,8 @@ class FeatureHookTAB: HookFeature() {
     }
 }
 
-private class VanishIntegrationTAB(val feature: FeatureHookTAB): VanishIntegration(plugin.name) {
-    override fun isVanished(player: TabPlayer): Boolean {
-        return player.uniqueId.cachedVanishUser()?.isVanished ?: false
-    }
+private class VanishIntegrationTAB(val feature: FeatureHookTAB) : VanishIntegration(plugin.name) {
+    override fun isVanished(player: TabPlayer): Boolean = player.uniqueId.cachedVanishUser()?.isVanished ?: false
 
     override fun canSee(viewer: TabPlayer, target: TabPlayer): Boolean {
         if (viewer.uniqueId == target.uniqueId) return true

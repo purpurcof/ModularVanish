@@ -36,8 +36,6 @@ interface TransactionType {
                 is TransactionTypes -> TransactionTypes.serializer().serialize(encoder, value)
             }
         }
-        override fun deserialize(decoder: Decoder): TransactionType {
-            return TransactionTypes.serializer().deserialize(decoder)
-        }
+        override fun deserialize(decoder: Decoder): TransactionType = TransactionTypes.serializer().deserialize(decoder)
     }
 }

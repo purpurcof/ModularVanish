@@ -19,9 +19,9 @@
  */
 package me.purpurcof.modularvanish.internal.paper.nms
 
+import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import org.bukkit.GameMode
 import org.bukkit.entity.Player
-import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import java.util.EnumSet
 import java.util.UUID
 
@@ -95,7 +95,7 @@ object PaperPackets {
             if (!warned) {
                 warned = true
                 PaperRuntime.warn(
-                    "Failed to send the tab-list game mode packet. Vanished players may not appear as spectators: ${throwable.message}"
+                    "Failed to send the tab-list game mode packet. Vanished players may not appear as spectators: ${throwable.message}",
                 )
             }
         }

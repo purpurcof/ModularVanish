@@ -19,20 +19,20 @@
  */
 package me.purpurcof.modularvanish.velocity.api
 
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.User
-import me.purpurcof.modularvanish.velocity.VelocityPlatformAdapter
-import me.purpurcof.modularvanish.velocity.utils.PlayerUtils.sendPrefixComponent
 import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import me.purpurcof.modularvanish.internal.velocity.utils.AdventureUtils.component
+import me.purpurcof.modularvanish.velocity.VelocityPlatformAdapter
+import me.purpurcof.modularvanish.velocity.utils.PlayerUtils.sendPrefixComponent
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import java.util.*
 
 open class VelocityUser(
     override val uniqueId: UUID,
     override var username: String,
     override var isOnline: Boolean,
-    override var serverId: String
+    override var serverId: String,
 ) : User {
     fun player() = VelocityRuntime.getPlayer(uniqueId)
 
@@ -48,18 +48,12 @@ open class VelocityUser(
         player()?.sendActionBar(content.component(*placeholders))
     }
 
-    override fun hasPermission(permission: String): Boolean {
-        return player()?.hasPermission(permission) ?: false
-    }
+    override fun hasPermission(permission: String): Boolean = player()?.hasPermission(permission) ?: false
 
-    override fun hasPermission(permission: Permissions): Boolean {
-        return player()?.hasPermission(permission.permission()) ?: false
-    }
+    override fun hasPermission(permission: Permissions): Boolean = player()?.hasPermission(permission.permission()) ?: false
 
     companion object {
         @JvmSynthetic
-        fun User.velocityAdapt(): VelocityUser {
-            return VelocityPlatformAdapter.adapt(this)
-        }
+        fun User.velocityAdapt(): VelocityUser = VelocityPlatformAdapter.adapt(this)
     }
 }

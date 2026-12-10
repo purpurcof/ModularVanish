@@ -19,10 +19,10 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features.prevent
 
-import org.bukkit.entity.Player
-import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
-import org.bukkit.event.server.TabCompleteEvent
+import com.charleskorn.kaml.YamlComment
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishUser
@@ -31,21 +31,22 @@ import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import kotlinx.serialization.Serializable
-import com.charleskorn.kaml.YamlComment
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Transient
+import org.bukkit.entity.Player
+import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
+import org.bukkit.event.server.TabCompleteEvent
 
 @RegisteredFeature
 @Serializable
 @SerialName("prevent_tab_complete")
 class FeaturePreventTabComplete(
     @YamlComment("Whether to keep vanished player in tab completion if the player that is getting the suggestion has a higher level of vanish.")
-    @Configurable val checkVanishLevel: Boolean = false
-): ListenedFeature() {
+    @Configurable val checkVanishLevel: Boolean = false,
+) : ListenedFeature() {
 
     @Transient override val id = "prevent_tab_complete"
     override var enabled: Boolean = true
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -67,5 +68,4 @@ class FeaturePreventTabComplete(
                 .map(VanishUser::username).contains(completion)
         }
     }
-
 }

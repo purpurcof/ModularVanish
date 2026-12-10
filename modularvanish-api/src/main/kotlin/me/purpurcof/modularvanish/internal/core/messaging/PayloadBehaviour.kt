@@ -33,5 +33,5 @@ enum class PayloadBehaviour {
     /**
      * The payload will be sent to the source of the message.
      */
-    RESPONSE
+    RESPONSE,
 }

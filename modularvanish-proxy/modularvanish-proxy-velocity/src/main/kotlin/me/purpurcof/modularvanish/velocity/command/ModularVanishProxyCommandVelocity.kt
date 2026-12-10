@@ -23,23 +23,23 @@ import com.velocitypowered.api.command.CommandSource
 import com.velocitypowered.api.proxy.Player
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.StringArgument
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.VanishOptions
 import me.purpurcof.modularvanish.api.feature.Features
+import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
+import me.purpurcof.modularvanish.internal.velocity.command.VelocityCommand
+import me.purpurcof.modularvanish.internal.velocity.command.executesCommand
+import me.purpurcof.modularvanish.internal.velocity.command.executesSuspending
+import me.purpurcof.modularvanish.internal.velocity.command.suggest
+import me.purpurcof.modularvanish.internal.velocity.plugin
+import me.purpurcof.modularvanish.internal.velocity.utils.AdventureUtils.component
 import me.purpurcof.modularvanish.proxy.config.Settings
 import me.purpurcof.modularvanish.proxy.config.language
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.generateVanishUser
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.getVanishUser
 import me.purpurcof.modularvanish.velocity.feature.features.FeatureUpdate
 import me.purpurcof.modularvanish.velocity.utils.PlayerUtils.sendComponent
-import me.purpurcof.modularvanish.internal.velocity.command.VelocityCommand
-import me.purpurcof.modularvanish.internal.velocity.command.executesCommand
-import me.purpurcof.modularvanish.internal.velocity.command.executesSuspending
-import me.purpurcof.modularvanish.internal.velocity.command.suggest
-import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
-import me.purpurcof.modularvanish.internal.velocity.plugin
-import me.purpurcof.modularvanish.internal.velocity.utils.AdventureUtils.component
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import java.util.concurrent.TimeUnit
 
 class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command.name, *Settings.get().command.aliases.toTypedArray()) {
@@ -67,17 +67,15 @@ class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command
         command.withSubcommand(createForceUpdateCommand())
     }
 
-    private fun stateCommand(state: String): CommandAPICommand {
-        return CommandAPICommand(state)
-            .withPermission(rootPermission)
-            .executesSuspending { sender, _ ->
-                handleVanish(sender, null, state)
-            }
-            .withArguments(playerArgument("player"))
-            .executesSuspending { sender, arguments ->
-                handleVanish(sender, arguments.getByClass("player", String::class.java), state)
-            }
-    }
+    private fun stateCommand(state: String): CommandAPICommand = CommandAPICommand(state)
+        .withPermission(rootPermission)
+        .executesSuspending { sender, _ ->
+            handleVanish(sender, null, state)
+        }
+        .withArguments(playerArgument("player"))
+        .executesSuspending { sender, arguments ->
+            handleVanish(sender, arguments.getByClass("player", String::class.java), state)
+        }
 
     private fun createForceUpdateCommand(): CommandAPICommand {
         var forceUpdateConfirm = false
@@ -152,10 +150,8 @@ class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command
         )
     }
 
-    private fun playerArgument(name: String): StringArgument {
-        return StringArgument(name).suggest {
-            plugin.server.allPlayers.map { player -> player.username }
-        }
+    private fun playerArgument(name: String): StringArgument = StringArgument(name).suggest {
+        plugin.server.allPlayers.map { player -> player.username }
     }
 
     private fun commandPermission(vararg nodes: String): String {

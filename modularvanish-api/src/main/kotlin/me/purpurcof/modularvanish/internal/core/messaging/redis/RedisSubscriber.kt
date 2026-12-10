@@ -40,7 +40,7 @@ import java.util.logging.Logger
 abstract class RedisSubscriber<P : Any, R : Any>(
     messageMeta: MessageMeta<P, R>,
     val connectionMeta: RedisConnectionMeta,
-    val logger: Logger
+    val logger: Logger,
 ) : Subscriber<P, R>(messageMeta) {
 
     init {
@@ -63,30 +63,32 @@ abstract class RedisSubscriber<P : Any, R : Any>(
                                     payloadWrapper.uniqueId,
                                     result.getCompleted(),
                                     PayloadBehaviour.RESPONSE,
-                                    payloadWrapper.source
-                                )
+                                    payloadWrapper.source,
+                                ),
                             )
                         }
                     }
+
                     PayloadBehaviour.FORWARD -> {
                         if (payloadWrapper.excludeSource && isSource(payloadWrapper.uniqueId)) return
                         CoroutineUtils.launch(connectionMeta.dispatcher) {
                             val result =
                                 (HANDLER_LIST.find { it.messageMeta.id() == messageMeta.id() } as? Subscriber<P, R>)?.onSubscribe(
-                                    payloadWrapper.typedPayload(messageMeta.payloadType)
+                                    payloadWrapper.typedPayload(messageMeta.payloadType),
                                 )
-                            if (payloadWrapper.target == "PROCESSED") return@launch;
+                            if (payloadWrapper.target == "PROCESSED") return@launch
                             publishWithTimeout(
                                 PayloadWrapper(
                                     payloadWrapper.uniqueId,
                                     result?.getCompleted() ?: payloadWrapper.payload,
                                     if (result != null) PayloadBehaviour.RESPONSE else payloadWrapper.behaviour,
                                     payloadWrapper.source,
-                                    "PROCESSED"
-                                )
+                                    "PROCESSED",
+                                ),
                             )
                         }
                     }
+
                     else -> { }
                 }
             }
@@ -115,11 +117,9 @@ abstract class RedisSubscriber<P : Any, R : Any>(
             deferred.complete(Unit)
         }
         deferred.awaitWithTimeout(connectionMeta.timeoutMillis) {
-            logger.warning("failed to publish payload `${payload}` within ${connectionMeta.timeoutMillis}ms.")
+            logger.warning("failed to publish payload `$payload` within ${connectionMeta.timeoutMillis}ms.")
         }
     }
 
-    fun isSource(uniqueId: UUID): Boolean {
-        return Publisher.HANDLER_LIST.any { publisher -> publisher.payloads.containsKey(uniqueId) }
-    }
+    fun isSource(uniqueId: UUID): Boolean = Publisher.HANDLER_LIST.any { publisher -> publisher.payloads.containsKey(uniqueId) }
 }

@@ -38,21 +38,17 @@ class FeatureArgumentParser(
 
     private val commentsCache = ConcurrentHashMap<Class<out Feature>, Map<String, String>>()
 
-    fun argument(name: String): CustomArgument<Feature, String> {
-        return CustomArgument(StringArgument(name)) { info ->
-            Features.getFeatureById(info.input())
-                ?: throw CustomArgument.CustomArgumentException.fromString(notFoundMessage())
-        }.suggestTooltip { tooltips() }
-    }
+    fun argument(name: String): CustomArgument<Feature, String> = CustomArgument(StringArgument(name)) { info ->
+        Features.getFeatureById(info.input())
+            ?: throw CustomArgument.CustomArgumentException.fromString(notFoundMessage())
+    }.suggestTooltip { tooltips() }
 
-    private fun tooltips(): Collection<IStringTooltip> {
-        return Features.features().map { feature ->
-            val description = featureDescription(feature)
-            if (description.isNullOrBlank()) {
-                StringTooltip.none(feature.id)
-            } else {
-                StringTooltip.ofString(feature.id, description)
-            }
+    private fun tooltips(): Collection<IStringTooltip> = Features.features().map { feature ->
+        val description = featureDescription(feature)
+        if (description.isNullOrBlank()) {
+            StringTooltip.none(feature.id)
+        } else {
+            StringTooltip.ofString(feature.id, description)
         }
     }
 

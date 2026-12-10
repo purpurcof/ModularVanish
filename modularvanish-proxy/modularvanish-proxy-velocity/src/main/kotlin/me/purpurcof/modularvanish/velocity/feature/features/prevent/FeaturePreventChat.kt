@@ -26,7 +26,6 @@ import com.velocitypowered.api.event.player.PlayerChatEvent
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
@@ -34,13 +33,14 @@ import me.purpurcof.modularvanish.proxy.config.language
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getOrCreateUser
 import me.purpurcof.modularvanish.velocity.feature.ListenedFeature
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 
 @RegisteredFeature
 @Serializable
 @SerialName("prevent_chat")
 class FeaturePreventChat(
     @YamlComment("The character that vanished players can use to bypass the chat prevention.")
-    @Configurable val bypassChar: String = "!"
+    @Configurable val bypassChar: String = "!",
 ) : ListenedFeature() {
 
     @Transient override val id = "prevent_chat"

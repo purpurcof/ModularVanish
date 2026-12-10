@@ -20,21 +20,21 @@
 package me.purpurcof.modularvanish.paper.feature.features.hook
 
 import kotlinx.serialization.SerialName
-import org.bukkit.event.EventHandler
-import org.bukkit.event.Listener
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.internal.paper.registerListener
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.HookFeature
-import me.purpurcof.modularvanish.internal.paper.registerListener
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
+import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import xyz.jpenilla.squaremap.api.SquaremapProvider
 
 @RegisteredFeature
 @Serializable
 @SerialName("hook_squaremap")
-class FeatureHookSquareMap: HookFeature() {
+class FeatureHookSquareMap : HookFeature() {
 
     @Transient override val id = "hook_squaremap"
     override var enabled: Boolean = true
@@ -48,7 +48,7 @@ class FeatureHookSquareMap: HookFeature() {
     }
 }
 
-private class SquaremapHookImpl(val feature: FeatureHookSquareMap): Listener {
+private class SquaremapHookImpl(val feature: FeatureHookSquareMap) : Listener {
 
     init {
         registerListener(this)

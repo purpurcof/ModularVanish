@@ -20,17 +20,17 @@
 package me.purpurcof.modularvanish.paper.feature.features
 
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.feature.RegisteredFeature
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
+import me.purpurcof.modularvanish.paper.feature.ListenedFeature
+import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendPrefixComponent
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.player.PlayerInteractEntityEvent
-import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendPrefixComponent
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 
 @RegisteredFeature
 @Serializable
@@ -38,7 +38,7 @@ import kotlinx.serialization.Transient
 class FeatureRideEntity(
     val leaveVehicleWhenOthersEnter: Boolean = true,
     val exitMessage: String = "<red>You have been removed from the vehicle. because someone else entered it.",
-): ListenedFeature() {
+) : ListenedFeature() {
 
     @Transient override val id = "ride_entity"
     override var enabled: Boolean = true
@@ -57,5 +57,4 @@ class FeatureRideEntity(
             vanishedPassenger.sendPrefixComponent(exitMessage)
         }
     }
-
 }

@@ -20,24 +20,24 @@
 package me.purpurcof.modularvanish.paper.feature.features.prevent
 
 import kotlinx.serialization.SerialName
-import org.bukkit.entity.Player
-import org.bukkit.event.EventHandler
-import org.bukkit.event.entity.EntityChangeBlockEvent
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
+import org.bukkit.entity.Player
+import org.bukkit.event.EventHandler
+import org.bukkit.event.entity.EntityChangeBlockEvent
 
 @RegisteredFeature
 @Serializable
 @SerialName("prevent_block_grief")
-class FeaturePreventBlockGrief(
-): ListenedFeature() {
+class FeaturePreventBlockGrief : ListenedFeature() {
 
     @Transient override val id = "prevent_block_grief"
     override var enabled: Boolean = false
+
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
     @EventHandler
@@ -48,5 +48,4 @@ class FeaturePreventBlockGrief(
             event.isCancelled = true
         }
     }
-
 }
