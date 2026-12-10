@@ -28,7 +28,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.api.utils.DownloadUtils
 import me.purpurcof.modularvanish.api.utils.HangarUtils
 import me.purpurcof.modularvanish.api.utils.VersionInfo
 import me.purpurcof.modularvanish.api.utils.VersionUtils
@@ -37,13 +36,10 @@ import me.purpurcof.modularvanish.internal.velocity.launch
 import me.purpurcof.modularvanish.internal.velocity.log
 import me.purpurcof.modularvanish.internal.velocity.plugin
 import me.purpurcof.modularvanish.internal.velocity.utils.AdventureUtils.component
-import me.purpurcof.modularvanish.proxy.config.Settings
-import me.purpurcof.modularvanish.velocity.ModularVanishPlugin
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.getVanishUser
 import me.purpurcof.modularvanish.velocity.feature.ListenedFeature
 import me.purpurcof.modularvanish.velocity.utils.PlayerUtils.sendComponent
 import me.purpurcof.modularvanish.velocity.utils.PlayerUtils.sendRawComponent
-import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 @RegisteredFeature
@@ -73,7 +69,7 @@ class FeatureUpdate(
     @YamlComment("The content of the update request message")
     val updateRequestContent: List<String> = listOf(
         "<green>A new version of <white>ModularVanish Velocity</white> is available!",
-        "<hover:show_text:'<red>Click to update'><click:run_command:'/${Settings.get().command.name} forceupdate'><aqua>You can install version <version> by clicking on this message</click></hover>",
+        // "<hover:show_text:'<red>Click to update'><click:run_command:'/${Settings.get().command.name} forceupdate'><aqua>You can install version <version> by clicking on this message</click></hover>",
         "<red>Make sure to read the changelog before doing any update to prevent unexpected behaviors",
     ),
 ) : ListenedFeature() {
@@ -160,6 +156,7 @@ class FeatureUpdate(
         return VersionUtils.isNewer(target.name, currentVersion)
     }
 
+    /*
     fun updatePlugin(): CompletableFuture<Boolean> {
         val future = CompletableFuture<Boolean>()
         if (!isNewerVersionAvailable(notifyForSnapshotBuilds)) {
@@ -190,6 +187,7 @@ class FeatureUpdate(
 
         return future
     }
+     */
 
     fun latestVersion(): String = latestComparableVersion(notifyForSnapshotBuilds)?.name ?: "N/A"
 

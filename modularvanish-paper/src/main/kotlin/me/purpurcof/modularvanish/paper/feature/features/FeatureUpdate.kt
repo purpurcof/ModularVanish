@@ -25,12 +25,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.api.utils.DownloadUtils
 import me.purpurcof.modularvanish.api.utils.HangarUtils
 import me.purpurcof.modularvanish.api.utils.VersionInfo
 import me.purpurcof.modularvanish.api.utils.VersionUtils
 import me.purpurcof.modularvanish.internal.paper.*
-import me.purpurcof.modularvanish.paper.ModularVanishPlugin
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedUser
 import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
@@ -41,8 +39,6 @@ import org.bukkit.command.CommandSender
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.player.PlayerJoinEvent
-import java.io.File
-import java.util.concurrent.CompletableFuture
 
 @RegisteredFeature
 @Serializable
@@ -71,7 +67,7 @@ data class FeatureUpdate(
     @YamlComment("The content of the update request message")
     val updateRequestContent: List<String> = listOf(
         "<green>A new version of <white>ModularVanish</white> is available!",
-        "<hover:show_text:'<red>Click to update'><click:run_command:'/${Settings.get().vanishCommand.name} forceupdate'><aqua>You can install version <version> by clicking on this message</click></hover>",
+        // "<hover:show_text:'<red>Click to update'><click:run_command:'/${Settings.get().vanishCommand.name} forceupdate'><aqua>You can install version <version> by clicking on this message</click></hover>",
         "<red>Make sure to read the changelog before doing any update to prevent unexpected behaviors",
     ),
 ) : ListenedFeature() {
@@ -160,6 +156,7 @@ data class FeatureUpdate(
         return VersionUtils.isNewer(target.name, currentVersion)
     }
 
+    /*
     fun updatePlugin(): CompletableFuture<Boolean> {
         val future = CompletableFuture<Boolean>()
         if (!isNewerVersionAvailable(notifyForSnapshotBuilds)) {
@@ -195,14 +192,17 @@ data class FeatureUpdate(
 
         return future
     }
+     */
 
     fun latestVersion(): String = latestComparableVersion(notifyForSnapshotBuilds)?.name ?: "N/A"
 
+    /*
     private val proxyWords = listOf("proxy", "velocity", "bungee")
     fun willAffectProxy(): Boolean {
         val targetVersion = latestComparableVersion(notifyForSnapshotBuilds) ?: return false
         return proxyWords.any { targetVersion.description.contains(it, ignoreCase = true) }
     }
+     */
 
     private fun latestComparableVersion(includeSnapshots: Boolean): VersionInfo? {
         val candidates = buildList {

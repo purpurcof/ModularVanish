@@ -62,7 +62,6 @@ import me.purpurcof.modularvanish.paper.config.LanguageConfig
 import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.config.language
 import me.purpurcof.modularvanish.paper.feature.features.FeatureLevel
-import me.purpurcof.modularvanish.paper.feature.features.FeatureUpdate
 import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendPrefixComponent
 import me.purpurcof.modularvanish.paper.utils.ServerUtils
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
@@ -118,7 +117,7 @@ class ModularVanishCommand :
             subcommand(createRootStateCommand("on"))
             subcommand(createRootStateCommand("off"))
             subcommand(createPlayerCommand())
-            subcommand(createForceUpdateCommand())
+            // subcommand(createForceUpdateCommand())
             subcommand(createPasteCommand())
             subcommand(createHealthCommand())
             subcommand(createReloadCommand())
@@ -150,6 +149,7 @@ class ModularVanishCommand :
         }
     }
 
+    /*
     private fun createForceUpdateCommand(): CommandAPICommand {
         var forceUpdateConfirm = false
         return commandNode("forceupdate") {
@@ -189,6 +189,7 @@ class ModularVanishCommand :
             }
         }
     }
+     */
 
     private fun createPasteCommand(): CommandAPICommand = commandNode("paste") {
         withGeneratedPermission(commandRoot, "paste")

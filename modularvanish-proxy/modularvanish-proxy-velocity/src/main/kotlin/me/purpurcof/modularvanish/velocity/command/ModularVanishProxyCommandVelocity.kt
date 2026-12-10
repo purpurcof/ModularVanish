@@ -26,9 +26,7 @@ import dev.jorel.commandapi.arguments.StringArgument
 import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishOptions
-import me.purpurcof.modularvanish.api.feature.Features
 import me.purpurcof.modularvanish.api.health.HealthService
-import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import me.purpurcof.modularvanish.internal.velocity.command.VelocityCommand
 import me.purpurcof.modularvanish.internal.velocity.command.executesCommand
 import me.purpurcof.modularvanish.internal.velocity.command.executesSuspending
@@ -39,11 +37,9 @@ import me.purpurcof.modularvanish.proxy.config.Settings
 import me.purpurcof.modularvanish.proxy.config.language
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.generateVanishUser
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.getVanishUser
-import me.purpurcof.modularvanish.velocity.feature.features.FeatureUpdate
 import me.purpurcof.modularvanish.velocity.utils.PlayerUtils.sendComponent
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import java.time.Instant
-import java.util.concurrent.TimeUnit
 
 class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command.name, *Settings.get().command.aliases.toTypedArray()) {
 
@@ -67,7 +63,7 @@ class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command
 
         command.withSubcommand(stateCommand("on"))
         command.withSubcommand(stateCommand("off"))
-        command.withSubcommand(createForceUpdateCommand())
+        // command.withSubcommand(createForceUpdateCommand())
         command.withSubcommand(createHealthCommand())
     }
 
@@ -81,6 +77,7 @@ class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command
             handleVanish(sender, arguments.getByClass("player", String::class.java), state)
         }
 
+    /*
     private fun createForceUpdateCommand(): CommandAPICommand {
         var forceUpdateConfirm = false
 
@@ -114,6 +111,7 @@ class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command
                 }
             }
     }
+     */
 
     private fun createHealthCommand(): CommandAPICommand = CommandAPICommand("health")
         .withPermission(commandPermission("health"))
