@@ -46,10 +46,11 @@ object VanishManager {
             user.isOnline = true
             user.saveAndSync().awaitAll()
 
+            val joinOptions = user.currentOptions.copy(isOnJoin = true)
             if (user.isVanished) {
-                server.eventManager.fireAndForget(VelocityUserVanishEvent(user, user.currentOptions))
+                server.eventManager.fireAndForget(VelocityUserVanishEvent(user, joinOptions))
             } else {
-                server.eventManager.fireAndForget(VelocityUserUnVanishEvent(user, user.currentOptions))
+                server.eventManager.fireAndForget(VelocityUserUnVanishEvent(user, joinOptions))
             }
         }
     }

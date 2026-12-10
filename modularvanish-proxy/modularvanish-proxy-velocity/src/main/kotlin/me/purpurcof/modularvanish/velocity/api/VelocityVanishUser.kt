@@ -27,7 +27,10 @@ import me.purpurcof.modularvanish.api.VanishOptions
 import me.purpurcof.modularvanish.api.VanishUser
 import me.purpurcof.modularvanish.api.feature.Features
 import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
+import me.purpurcof.modularvanish.internal.velocity.server
 import me.purpurcof.modularvanish.velocity.VelocityPlatformAdapter
+import me.purpurcof.modularvanish.velocity.event.VelocityUserUnVanishEvent
+import me.purpurcof.modularvanish.velocity.event.VelocityUserVanishEvent
 import me.purpurcof.modularvanish.velocity.feature.features.hook.FeatureHookLuckPerms
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
@@ -64,13 +67,17 @@ open class VelocityVanishUser(
     fun player(): Player? = VelocityRuntime.getPlayer(uniqueId)
 
     override fun disappear(options: VanishOptions) {
-        // TODO: create event. and make sure to apply the options from the event
-        super.disappear(options)
+        val event = VelocityUserVanishEvent(this, options)
+        server.eventManager.fireAndForget(event)
+        currentOptions = event.options
+        saveDisappear(event.options)
     }
 
     override fun appear(options: VanishOptions) {
-        // TODO: create event. and make sure to apply the options from the event
-        super.appear(options)
+        val event = VelocityUserUnVanishEvent(this, options)
+        server.eventManager.fireAndForget(event)
+        currentOptions = event.options
+        saveAppear(event.options)
     }
 
     override fun hasPermission(permission: String): Boolean = player()?.hasPermission(permission) == true
