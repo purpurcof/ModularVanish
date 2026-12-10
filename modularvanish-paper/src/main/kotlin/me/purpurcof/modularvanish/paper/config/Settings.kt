@@ -69,7 +69,7 @@ class Settings(
         val aliases: List<String> = listOf(
             "v",
             "modularvanish",
-            "sv",
+            "mv",
         ),
     )
 

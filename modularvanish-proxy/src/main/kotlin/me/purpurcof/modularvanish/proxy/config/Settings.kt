@@ -65,7 +65,7 @@ class Settings(
         val aliases: List<String> = listOf(
             "vp",
             "vanishp",
-            "svp",
+            "mvp",
         ),
     )
 

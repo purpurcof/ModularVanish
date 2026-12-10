@@ -32,7 +32,7 @@ class SettingsTest {
         val command = Settings.Command()
 
         assertEquals("vanish", command.name)
-        assertEquals(listOf("v", "modularvanish", "sv"), command.aliases)
+        assertEquals(listOf("v", "modularvanish", "mv"), command.aliases)
     }
 
     @Test
