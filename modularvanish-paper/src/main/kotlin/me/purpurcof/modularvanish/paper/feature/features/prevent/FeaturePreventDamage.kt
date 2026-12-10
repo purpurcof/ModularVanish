@@ -27,6 +27,7 @@ import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.entity.Player
+import org.bukkit.entity.Projectile
 import org.bukkit.event.EventHandler
 import org.bukkit.event.entity.EntityDamageByEntityEvent
 
@@ -42,9 +43,16 @@ class FeaturePreventDamage : ListenedFeature() {
 
     @EventHandler
     private fun onEntityDamage(event: EntityDamageByEntityEvent) {
-        val user = (event.entity as? Player)?.cachedVanishUser() ?: return
-        if (!isActive(user)) return
-        if (user.isVanished) {
+        val targetUser = (event.entity as? Player)?.cachedVanishUser()
+        if (targetUser != null && isActive(targetUser) && targetUser.isVanished) {
+            event.isCancelled = true
+            return
+        }
+
+        val damager = (event.damager as? Player) ?: ((event.damager as? Projectile)?.shooter as? Player) ?: return
+        val damagerUser = damager.cachedVanishUser() ?: return
+        if (!isActive(damagerUser)) return
+        if (damagerUser.isVanished) {
             event.isCancelled = true
         }
     }
