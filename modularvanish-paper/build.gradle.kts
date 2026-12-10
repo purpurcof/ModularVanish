@@ -42,6 +42,14 @@ dependencies {
     implementation(libs.mccoroutines.bukkit.core)
     implementation(libs.mccoroutines.folia.api)
     implementation(libs.mccoroutines.folia.core)
+
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 configurations.configureEach {
