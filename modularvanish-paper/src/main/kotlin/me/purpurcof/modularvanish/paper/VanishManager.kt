@@ -63,8 +63,8 @@ object VanishManager : Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     private fun hideVanishedPlayersForJoinedPlayer(event: PlayerJoinEvent) {
-        for (vanishedUser in VanishAPI.get().getCacheService().getVanishUsers().getVanished().map { it.bukkitAdapt() }.filter { it.player() != null }) {
-            vanishedUser.hideFor(event.player)
+        for (vanishedUser in VanishAPI.get().getCacheService().getVanishUsers().getOnlineVanished()) {
+            vanishedUser.bukkitAdapt().hideFor(event.player)
         }
     }
 }

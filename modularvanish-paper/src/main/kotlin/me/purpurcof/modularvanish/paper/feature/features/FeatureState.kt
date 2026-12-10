@@ -90,9 +90,7 @@ class FeatureState(
 
             if (tempUser.hasPermission(Permissions.VANISH_ON_JOIN) || vanishOnJoin) {
                 tempUser.isVanished = true
-                launch {
-                    tempUser.disappear(vanishJoinOptions)
-                }
+                tempUser.disappear(vanishJoinOptions)
             }
 
             launch {

@@ -58,6 +58,7 @@ interface VanishUser : User {
 
     fun saveDisappear(options: VanishOptions) {
         isVanished = true
+        VanishAPI.get().getCacheService().getVanishUsers()[uniqueId] = this
         launch(VanishAPI.get().getDatabase().dispatcher) {
             saveAndSync()
         }
@@ -77,6 +78,7 @@ interface VanishUser : User {
 
     fun saveAppear(options: VanishOptions) {
         isVanished = false
+        VanishAPI.get().getCacheService().getVanishUsers()[uniqueId] = this
         launch(VanishAPI.get().getDatabase().dispatcher) {
             saveAndSync()
         }

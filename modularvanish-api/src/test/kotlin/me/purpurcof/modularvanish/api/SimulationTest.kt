@@ -245,6 +245,17 @@ class SimulationTest {
         assert(users.any { it.uniqueId == testUser1.uniqueId }) { "Users from other servers should not be purged" }
     }
 
+    @Test
+    @Order(15)
+    fun `saveDisappear() updates the vanish cache immediately`() {
+        val user = VanishUser.Generic(UUID.randomUUID(), "cached-vanish-user", Platform.get().serverId)
+        user.saveDisappear(VanishOptions.defaultOptions())
+
+        val cached = VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(user.uniqueId)
+        assert(cached != null) { "Vanish user should be cached as soon as it vanishes" }
+        assert(cached?.isVanished == true) { "Cached vanish user should be marked as vanished" }
+    }
+
     /*@Test
     @Order(14)
     fun `syncUser() updates the cache`() = runBlocking(testDispatcher) {
