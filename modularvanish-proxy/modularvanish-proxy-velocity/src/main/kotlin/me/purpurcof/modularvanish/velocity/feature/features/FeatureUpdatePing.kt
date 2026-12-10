@@ -19,6 +19,7 @@
  */
 package me.purpurcof.modularvanish.velocity.feature.features
 
+import com.charleskorn.kaml.YamlComment
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.proxy.ProxyPingEvent
 import com.velocitypowered.api.proxy.server.ServerPing
@@ -26,6 +27,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.velocity.feature.ListenedFeature
 import kotlin.jvm.optionals.getOrNull
@@ -33,7 +35,13 @@ import kotlin.jvm.optionals.getOrNull
 @RegisteredFeature
 @Serializable
 @SerialName("update_ping")
-class FeatureUpdatePing : ListenedFeature() {
+class FeatureUpdatePing(
+    @YamlComment(
+        "The servers whose players are counted toward the online player count.",
+        "If the list is empty, players from all servers are counted.",
+    )
+    @Configurable val servers: List<String> = emptyList(),
+) : ListenedFeature() {
 
     @Transient override val id = "update_ping"
 
@@ -41,9 +49,19 @@ class FeatureUpdatePing : ListenedFeature() {
     fun onProxyPing(event: ProxyPingEvent) {
         if (!isActive()) return
         val pingPlayers = event.ping.players.getOrNull() ?: return
-        val vanishedOnlineUsers = VanishAPI.get().getCacheService().getVanishUsers().values.filter { vanishUser -> vanishUser.isVanished && vanishUser.isOnline }
-        val nonVanishedPlayersCount = pingPlayers.online - vanishedOnlineUsers.size
-        val nonVanishedPlayersSample = pingPlayers.sample.filter { !vanishedOnlineUsers.map { it.username }.contains(it.name) }
+        val vanishUsers = VanishAPI.get().getCacheService().getVanishUsers()
+        val vanishedOnlineUsers = vanishUsers.values.filter { vanishUser ->
+            vanishUser.isVanished && vanishUser.isOnline && (servers.isEmpty() || vanishUser.serverId in servers)
+        }
+        val vanishedOnlineNames = vanishedOnlineUsers.map { it.username }.toSet()
+        val nonVanishedPlayersCount = if (servers.isEmpty()) {
+            (pingPlayers.online - vanishedOnlineUsers.size).coerceAtLeast(0)
+        } else {
+            VanishAPI.get().getCacheService().getUsers().getOnline().count { user ->
+                user.serverId in servers && user.username !in vanishedOnlineNames
+            }
+        }
+        val nonVanishedPlayersSample = pingPlayers.sample.filter { it.name !in vanishedOnlineNames }
         event.ping = event.ping
             .asBuilder()
             .onlinePlayers(nonVanishedPlayersCount)
