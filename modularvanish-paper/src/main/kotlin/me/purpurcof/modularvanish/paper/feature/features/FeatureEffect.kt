@@ -32,13 +32,24 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.internal.core.configuration.Config
+import me.purpurcof.modularvanish.internal.paper.utils.PotionEffectNames
 import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
+import me.purpurcof.modularvanish.internal.paper.warn
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.event.EventHandler
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
+import java.util.concurrent.ConcurrentHashMap
+
+private val warnedUnknownEffects = ConcurrentHashMap.newKeySet<String>()
+
+private fun warnUnknownPotionEffect(name: String) {
+    if (warnedUnknownEffects.add(name)) {
+        warn("Unknown potion effect '$name' in the effect feature config, skipping it.")
+    }
+}
 
 @RegisteredFeature
 @Serializable
@@ -104,7 +115,7 @@ data class FeatureEffect(
         if (!isActive(user)) return
         val player = user.player() ?: return
         for (effect in effects.filter { !it.keepAfterAppear }) {
-            val type = PotionEffectType.getByName(effect.type) ?: continue
+            val type = effect.toPotionEffect()?.type ?: continue
             if (effect.usePacket) {
                 player.sendPotionEffectChangeRemove(player, type)
             } else {
@@ -132,8 +143,12 @@ class PotionEffectData(
     val ambient: Boolean = false,
     val particles: Boolean = false,
 ) {
-    fun toPotionEffect(): PotionEffect? = PotionEffectType.getByName(type)?.let { effectType ->
-        PotionEffect(
+    fun toPotionEffect(): PotionEffect? {
+        val effectType = PotionEffectType.getByName(PotionEffectNames.resolve(type)) ?: run {
+            warnUnknownPotionEffect(type)
+            return null
+        }
+        return PotionEffect(
             effectType,
             if (ServerVersion.supports(19) && duration == Int.MAX_VALUE) -1 else duration,
             amplifier,
