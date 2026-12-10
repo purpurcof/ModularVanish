@@ -24,9 +24,11 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
+import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
+import org.bukkit.Bukkit
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
@@ -47,6 +49,7 @@ class FeaturePreventCreatureTarget : ListenedFeature() {
         val user = event.user
         val player = user.player() ?: return
         for (entity in player.world.entities.filterIsInstance<Mob>()) {
+            if (PaperRuntime.isFolia && !Bukkit.isOwnedByCurrentRegion(entity)) continue
             if (entity.target != player) continue
             entity.target = null
         }
