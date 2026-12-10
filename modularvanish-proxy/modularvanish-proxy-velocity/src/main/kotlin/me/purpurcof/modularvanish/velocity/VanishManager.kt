@@ -62,6 +62,9 @@ object VanishManager {
             player.getVanishUser()?.velocityAdapt()?.let { user ->
                 user.isOnline = false
                 user.saveAndSync().awaitAll()
+                if (user.isVanished) {
+                    server.eventManager.fireAndForget(VelocityUserUnVanishEvent(user, user.currentOptions.copy(isOnQuit = true)))
+                }
             }
             VanishAPI.get().getDatabase().removeUser(player.uniqueId).await()
         }
