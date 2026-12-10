@@ -59,10 +59,6 @@ class Settings(
             "WARNING: You need to use MySQL or Redis as the database for this feature to work properly.",
         )
         val proxyMode: Boolean = false,
-        @YamlComment("Cache update period in ticks. low values may cause performance issues.")
-        val cacheUpdatePeriodTicks: Long = 20,
-        @YamlComment("Basic cache update period in ticks. low values may cause performance issues.")
-        val basicCacheUpdatePeriodTicks: Long = 20,
     )
 
     @Serializable

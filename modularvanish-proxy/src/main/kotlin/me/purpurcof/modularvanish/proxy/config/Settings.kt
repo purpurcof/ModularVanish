@@ -53,10 +53,6 @@ class Settings(
         @YamlComment("Weather to purge online history of users on startup.")
         val purgeOnlineHistoryOnStartup: Boolean = true,
         val purgeUsersOnStartup: Boolean = true,
-        @YamlComment("Cache update period in milliseconds. low values may cause performance issues.")
-        val cacheUpdatePeriodMillis: Long = 300,
-        @YamlComment("Basic cache update period in milliseconds. low values may cause performance issues.")
-        val basicCacheUpdatePeriodMillis: Long = 5000,
         @YamlComment("Whether to include prefix in messages, can be found in the language file.")
         val includePrefixInMessages: Boolean = true,
     )
