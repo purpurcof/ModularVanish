@@ -47,10 +47,11 @@ class FeaturePreventServerPing : ListenedFeature() {
         if (!isActive()) return
         val vanishedPlayers = VanishAPI.get().getCacheService().getVanishUsers().getVanished().filter { it.bukkitAdapt().player() != null }
         event.numPlayers -= vanishedPlayers.count()
+        val vanishedIds = vanishedPlayers.mapTo(HashSet()) { it.uniqueId }
         if (PaperRuntime.isPaper && ServerVersion.supports(21)) {
-            event.listedPlayers.removeIf { profile -> vanishedPlayers.map { vanishedPlayer -> vanishedPlayer.uniqueId }.contains(profile.id) }
+            event.listedPlayers.removeIf { profile -> profile.id in vanishedIds }
         } else {
-            event.playerSample.removeIf { profile -> vanishedPlayers.map { vanishedPlayer -> vanishedPlayer.uniqueId }.contains(profile.id) }
+            event.playerSample.removeIf { profile -> profile.id in vanishedIds }
         }
     }
 }
