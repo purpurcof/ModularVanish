@@ -21,6 +21,9 @@ dynmap = "3.8"
 velocity-api = "3.5.1"
 velocitab = "1.7.9"
 
+# tooling
+ktlint = "1.8.0"
+
 # internal framework
 kotlin = "2.5.0"
 kotlin-reflect = "2.5.0"

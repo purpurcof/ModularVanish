@@ -118,6 +118,7 @@ allprojects {
             kotlin {
                 target("src/**/*.kt")
                 targetExclude("**/generated/**", "**/build/**", "**/docs/**")
+                ktlint(libs.versions.ktlint.get())
             }
             groovy {
                 target("src/**/*.groovy")
