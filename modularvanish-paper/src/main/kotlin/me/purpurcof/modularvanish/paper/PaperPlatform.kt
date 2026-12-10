@@ -30,6 +30,7 @@ import me.purpurcof.modularvanish.internal.paper.pluginDirectory
 import me.purpurcof.modularvanish.paper.api.PaperPlatformAdapter
 import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.feature.features.FeatureActionbar
+import me.purpurcof.modularvanish.paper.feature.features.FeatureBossBar
 import me.purpurcof.modularvanish.paper.feature.features.FeatureEffect
 import me.purpurcof.modularvanish.paper.feature.features.FeatureFakeMessage
 import me.purpurcof.modularvanish.paper.feature.features.FeatureFly
@@ -105,6 +106,7 @@ class PaperPlatform :
 
                 /* General */
                 subclass(FeatureActionbar::class)
+                subclass(FeatureBossBar::class)
                 subclass(FeatureEffect::class)
                 subclass(FeatureFakeMessage::class)
                 subclass(FeatureFly::class)
