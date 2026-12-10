@@ -35,7 +35,9 @@ class AsyncDispatcher(
     private val threadCounter = AtomicInteger(0)
 
     private val threadFactory = ThreadFactory { runnable ->
-        Thread(runnable, "$threadPrefix-${threadCounter.getAndIncrement()}")
+        Thread(runnable, "$threadPrefix-${threadCounter.getAndIncrement()}").apply {
+            isDaemon = true
+        }
     }
 
     private val threadPool: ExecutorService = Executors.newFixedThreadPool(
@@ -45,5 +47,9 @@ class AsyncDispatcher(
 
     override fun dispatch(context: CoroutineContext, block: Runnable) {
         threadPool.submit(block)
+    }
+
+    fun close() {
+        threadPool.shutdownNow()
     }
 }

@@ -82,9 +82,10 @@ class TransactionDatabase : Database {
     override suspend fun connect(): Deferred<Boolean> = CompletableDeferred(connected)
 
     override suspend fun disconnect(): Deferred<Boolean> {
-        databaseTypes.forEach { (_, database) ->
-            database.disconnect()
+        databaseTypes.values.forEach { database ->
+            database.disconnect().await()
         }
+        dispatcher.close()
         connected = false
         return CompletableDeferred(connected)
     }
