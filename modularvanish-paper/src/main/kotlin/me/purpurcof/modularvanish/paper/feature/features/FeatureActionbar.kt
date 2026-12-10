@@ -25,12 +25,12 @@ import kotlinx.coroutines.isActive
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import me.purpurcof.modularvanish.internal.paper.launch
-import me.purpurcof.modularvanish.internal.paper.onlinePlayers
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
+import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
@@ -69,10 +69,10 @@ class FeatureActionbar(
         launch {
             delay(delayMillis)
             while (PaperRuntime.plugin().isEnabled && enabled && isActive) {
-                // TODO: remove this warning
-                for (user in onlinePlayers.mapNotNull { it.cachedVanishUser() }.filter { it.isVanished }) {
-                    if (!isActive(user)) continue
-                    user.sendActionbar(content)
+                for (user in VanishAPI.get().getCacheService().getVanishUsers().getOnlineVanished()) {
+                    val vanishUser = user.bukkitAdapt()
+                    if (!isActive(vanishUser)) continue
+                    vanishUser.sendActionbar(content)
                 }
                 delay(periodMillis)
             }
