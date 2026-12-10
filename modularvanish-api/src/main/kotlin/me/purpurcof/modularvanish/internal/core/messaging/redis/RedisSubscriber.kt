@@ -94,20 +94,26 @@ abstract class RedisSubscriber<P : Any, R : Any>(
             }
         }
         Thread({
-            while (true) {
+            while (!Thread.currentThread().isInterrupted) {
                 try {
                     connectionMeta.pool.resource.use { jedis ->
                         jedis.subscribe(pubSub, messageMeta.id())
                     }
+                    logger.warning("Redis subscription for channel ${messageMeta.id()} ended. Retrying in ${connectionMeta.timeoutMillis} milliseconds...")
                 } catch (e: JedisConnectionException) {
                     logger.severe("Redis connection lost for channel ${messageMeta.id()}: ${e.message}. Retrying in ${connectionMeta.timeoutMillis} milliseconds...")
-                    Thread.sleep(connectionMeta.timeoutMillis)
                 } catch (e: Exception) {
                     logger.severe("Unexpected error in RedisSubscriber: ${e.message}")
+                }
+
+                try {
                     Thread.sleep(connectionMeta.timeoutMillis)
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    break
                 }
             }
-        }, "redis-sub-sub-thread-${messageMeta.id()}-${UUID.randomUUID().toString().split("-").first()}").start()
+        }, "redis-sub-sub-thread-${messageMeta.id()}-${UUID.randomUUID().toString().split("-").first()}").apply { isDaemon = true }.start()
     }
 
     private suspend fun publishWithTimeout(payload: PayloadWrapper<*>) {
