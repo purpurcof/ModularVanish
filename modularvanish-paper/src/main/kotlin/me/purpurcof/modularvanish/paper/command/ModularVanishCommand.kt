@@ -46,6 +46,7 @@ import me.purpurcof.modularvanish.internal.paper.runAsync
 import me.purpurcof.modularvanish.internal.paper.runSync
 import me.purpurcof.modularvanish.internal.paper.unregisterListener
 import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils.component
+import me.purpurcof.modularvanish.paper.VanishManager
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getOrAddVanishUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.user
@@ -271,6 +272,7 @@ class ModularVanishCommand :
                     val user = target.getOrAddVanishUser()
                     user.vanishLevel = level
                     user.saveAndSync()
+                    target.player?.let { VanishManager.refreshVisibility(it) }
 
                     if (Features.getFeature<FeatureLevel>().levelMethod == FeatureLevel.LevelMethod.PERMISSION) {
                         sender.sendPrefixComponent(

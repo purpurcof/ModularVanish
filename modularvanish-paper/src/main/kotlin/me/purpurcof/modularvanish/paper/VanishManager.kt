@@ -20,12 +20,21 @@
 package me.purpurcof.modularvanish.paper
 
 import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.feature.Features
 import me.purpurcof.modularvanish.internal.paper.launch
+import me.purpurcof.modularvanish.internal.paper.nms.PaperPackets
+import me.purpurcof.modularvanish.internal.paper.plugin
 import me.purpurcof.modularvanish.internal.paper.registerListener
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateUser
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getOrAddUser
 import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
 import me.purpurcof.modularvanish.paper.config.Settings
+import me.purpurcof.modularvanish.paper.feature.features.FeatureLevel
+import org.bukkit.Bukkit
+import org.bukkit.GameMode
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
@@ -65,6 +74,39 @@ object VanishManager : Listener {
     private fun hideVanishedPlayersForJoinedPlayer(event: PlayerJoinEvent) {
         for (vanishedUser in VanishAPI.get().getCacheService().getVanishUsers().getOnlineVanished()) {
             vanishedUser.bukkitAdapt().hideFor(event.player)
+        }
+    }
+
+    fun refreshVisibility(player: Player) {
+        scheduleRefresh(player)
+        if (player.cachedVanishUser()?.isVanished != true) return
+        for (onlinePlayer in Bukkit.getOnlinePlayers()) {
+            if (onlinePlayer.uniqueId == player.uniqueId) continue
+            scheduleRefresh(onlinePlayer)
+        }
+    }
+
+    private fun scheduleRefresh(player: Player) {
+        player.scheduler.run(plugin, { _ -> refreshVisibilityNow(player) }, null)
+    }
+
+    private fun refreshVisibilityNow(player: Player) {
+        if (!player.isOnline) return
+        player.recalculatePermissions()
+
+        val levelFeature = Features.getFeature<FeatureLevel>()
+        val viewer = player.getCachedOrCreateVanishUser()
+        for (vanishedUser in VanishAPI.get().getCacheService().getVanishUsers().getVanished()) {
+            if (vanishedUser.uniqueId == player.uniqueId) continue
+            val target = vanishedUser.bukkitAdapt().player() ?: continue
+            if (viewer.canSee(vanishedUser)) {
+                player.showPlayer(plugin, target)
+                if (levelFeature.isActive(vanishedUser) && levelFeature.seeAsSpectator) {
+                    PaperPackets.sendGameModeUpdate(player, target, GameMode.SPECTATOR)
+                }
+            } else {
+                player.hidePlayer(plugin, target)
+            }
         }
     }
 }

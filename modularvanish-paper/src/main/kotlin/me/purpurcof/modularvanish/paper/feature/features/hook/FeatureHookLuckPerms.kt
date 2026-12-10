@@ -50,8 +50,11 @@ class FeatureHookLuckPerms(
     override val plugin: String = "LuckPerms"
 
     override fun enable() {
-        if (hasPlugin() && registerCustomContext) {
-            LuckPermsHook.registerCalculator()
+        if (hasPlugin()) {
+            if (registerCustomContext) {
+                LuckPermsHook.registerCalculator()
+            }
+            LuckPermsHook.registerVisibilityListener()
         }
         super.enable()
     }
@@ -59,6 +62,7 @@ class FeatureHookLuckPerms(
     override fun disable(reload: Boolean) {
         if (hasPlugin()) {
             LuckPermsHook.unregisterCalculator()
+            LuckPermsHook.unregisterVisibilityListener()
         }
         super.disable(reload)
     }

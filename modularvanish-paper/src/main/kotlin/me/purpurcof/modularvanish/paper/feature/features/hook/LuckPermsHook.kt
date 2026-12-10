@@ -19,15 +19,19 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features.hook
 
+import me.purpurcof.modularvanish.paper.VanishManager
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import net.luckperms.api.LuckPermsProvider
 import net.luckperms.api.context.ContextCalculator
 import net.luckperms.api.context.ContextConsumer
 import net.luckperms.api.context.ContextSet
 import net.luckperms.api.context.ImmutableContextSet
+import net.luckperms.api.event.EventSubscription
+import net.luckperms.api.event.user.UserDataRecalculateEvent
 import net.luckperms.api.node.NodeEqualityPredicate
 import net.luckperms.api.node.types.PermissionNode
 import net.luckperms.api.query.QueryOptions
+import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import java.util.*
 
@@ -38,6 +42,7 @@ import java.util.*
 internal object LuckPermsHook {
 
     private var calculator: Any? = null
+    private var visibilitySubscription: EventSubscription<UserDataRecalculateEvent>? = null
 
     fun registerCalculator() {
         val vanishedContext = VanishedContext()
@@ -50,6 +55,19 @@ internal object LuckPermsHook {
         calculator = null
         @Suppress("UNCHECKED_CAST")
         LuckPermsProvider.get().contextManager.unregisterCalculator(current as ContextCalculator<Player>)
+    }
+
+    fun registerVisibilityListener() {
+        if (visibilitySubscription != null) return
+        visibilitySubscription = LuckPermsProvider.get().eventBus.subscribe(UserDataRecalculateEvent::class.java) { event ->
+            val player = Bukkit.getPlayer(event.user.uniqueId) ?: return@subscribe
+            VanishManager.refreshVisibility(player)
+        }
+    }
+
+    fun unregisterVisibilityListener() {
+        visibilitySubscription?.close()
+        visibilitySubscription = null
     }
 
     fun hasPermission(uniqueId: UUID, permission: String): Boolean {
