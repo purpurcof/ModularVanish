@@ -26,9 +26,11 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
+import kotlinx.coroutines.delay
 import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import me.purpurcof.modularvanish.internal.velocity.command.CommandApiLifecycle
 import me.purpurcof.modularvanish.internal.velocity.launch
@@ -37,6 +39,7 @@ import me.purpurcof.modularvanish.proxy.config.Settings
 import me.purpurcof.modularvanish.proxy.config.language
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI
 import me.purpurcof.modularvanish.velocity.command.ModularVanishProxyCommandVelocity
+import me.purpurcof.modularvanish.velocity.utils.HealthUtils
 import org.slf4j.Logger
 import java.io.File
 import java.nio.file.Path
@@ -73,7 +76,16 @@ class ModularVanishPlugin @Inject constructor(
 
         Platform.get().serverId = Settings.get().general.serverId
 
+        HealthService.provide(HealthUtils::getHealthReport)
+
         ModularVanishProxyCommandVelocity()
+
+        launch {
+            delay(10_000)
+            runCatching { VanishAPI.get().getMessagingService().healthCheck().await() }
+                .onSuccess { reports -> HealthService.logWarnings(reports) }
+                .onFailure { error -> logger.warn("Health check failed: ${error.message}") }
+        }
 
         registerListener(VanishManager)
 

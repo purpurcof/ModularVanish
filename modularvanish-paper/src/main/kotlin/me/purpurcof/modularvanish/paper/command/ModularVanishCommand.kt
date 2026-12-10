@@ -22,6 +22,7 @@ package me.purpurcof.modularvanish.paper.command
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.EntitySelectorArgument.OnePlayer
 import dev.jorel.commandapi.arguments.IntegerArgument
+import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.executors.CommandArguments
 import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.Permissions
@@ -30,6 +31,7 @@ import me.purpurcof.modularvanish.api.VanishOptions
 import me.purpurcof.modularvanish.api.feature.Feature
 import me.purpurcof.modularvanish.api.feature.Features
 import me.purpurcof.modularvanish.api.feature.RegisteredFeatureHandler
+import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.api.message.MessageConfig
 import me.purpurcof.modularvanish.api.storage.StorageConfig
 import me.purpurcof.modularvanish.api.utils.Paste
@@ -69,6 +71,7 @@ import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.event.Listener
 import java.io.File
+import java.time.Instant
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 import me.purpurcof.modularvanish.internal.paper.command.command as commandNode
@@ -117,6 +120,7 @@ class ModularVanishCommand :
             subcommand(createPlayerCommand())
             subcommand(createForceUpdateCommand())
             subcommand(createPasteCommand())
+            subcommand(createHealthCommand())
             subcommand(createReloadCommand())
             subcommand(createLevelCommand())
             subcommand(createFeatureCommand())
@@ -225,6 +229,74 @@ class ModularVanishCommand :
                 } catch (exception: Exception) {
                     exception.printStackTrace()
                     sender.sendPrefixComponent(language.paste.failedToGenerate)
+                }
+            }
+        }
+    }
+
+    private fun createHealthCommand(): CommandAPICommand = commandNode("health") {
+        withGeneratedPermission(commandRoot, "health")
+        optionalArguments(StringArgument("server"))
+        executesSuspend { sender, args ->
+            sender.sendPrefixComponent(language.health.collecting)
+            val target = args.optional("server", String::class.java)
+            val reports = VanishAPI.get().getMessagingService().healthCheck().await()
+
+            if (reports.isEmpty()) {
+                sender.sendPrefixComponent(language.health.noReports)
+                return@executesSuspend
+            }
+
+            if (target != null) {
+                val report = reports.firstOrNull { it.serverId == target }
+                if (report == null) {
+                    sender.sendPrefixComponent(
+                        language.health.notFound,
+                        Placeholder.unparsed("server", target),
+                    )
+                    return@executesSuspend
+                }
+
+                sender.sendPrefixComponent(
+                    language.health.report,
+                    Placeholder.unparsed("server", report.serverId),
+                    Placeholder.unparsed("platform", report.platform),
+                    Placeholder.unparsed("server-version", report.serverVersion),
+                    Placeholder.unparsed("plugin-version", report.pluginVersion),
+                    Placeholder.unparsed("database", report.database),
+                    Placeholder.unparsed("messaging", report.messaging),
+                    Placeholder.unparsed("proxy-mode", if (report.proxyMode) "enabled" else "disabled"),
+                    Placeholder.unparsed("online", report.onlinePlayers.toString()),
+                    Placeholder.unparsed("vanished", report.vanishedPlayers.toString()),
+                    Placeholder.unparsed("features", "${report.featuresEnabled}/${report.featuresTotal}"),
+                    Placeholder.unparsed("uptime", report.uptimeText()),
+                    Placeholder.unparsed("response", report.responseText()),
+                    Placeholder.unparsed("reported", Instant.ofEpochMilli(report.createdAt).toString()),
+                )
+                return@executesSuspend
+            }
+
+            reports.forEach { report ->
+                sender.sendPrefixComponent(
+                    language.health.summary,
+                    Placeholder.unparsed("server", report.serverId),
+                    Placeholder.unparsed("platform", report.platform),
+                    Placeholder.unparsed("online", report.onlinePlayers.toString()),
+                    Placeholder.unparsed("vanished", report.vanishedPlayers.toString()),
+                    Placeholder.unparsed("features", "${report.featuresEnabled}/${report.featuresTotal}"),
+                    Placeholder.unparsed("uptime", report.uptimeText()),
+                    Placeholder.unparsed("response", report.responseText()),
+                )
+            }
+
+            val warnings = HealthService.warnings(reports)
+            if (warnings.isNotEmpty()) {
+                sender.sendPrefixComponent(
+                    language.health.warningsHeader,
+                    Placeholder.unparsed("amount", warnings.size.toString()),
+                )
+                warnings.forEach { warning ->
+                    sender.sendPrefixComponent(language.health.warning, Placeholder.unparsed("warning", warning))
                 }
             }
         }

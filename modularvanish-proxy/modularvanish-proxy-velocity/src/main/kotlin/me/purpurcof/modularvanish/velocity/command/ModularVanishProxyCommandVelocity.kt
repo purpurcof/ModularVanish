@@ -24,8 +24,10 @@ import com.velocitypowered.api.proxy.Player
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.StringArgument
 import me.purpurcof.modularvanish.api.Permissions
+import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishOptions
 import me.purpurcof.modularvanish.api.feature.Features
+import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import me.purpurcof.modularvanish.internal.velocity.command.VelocityCommand
 import me.purpurcof.modularvanish.internal.velocity.command.executesCommand
@@ -40,6 +42,7 @@ import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.getV
 import me.purpurcof.modularvanish.velocity.feature.features.FeatureUpdate
 import me.purpurcof.modularvanish.velocity.utils.PlayerUtils.sendComponent
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
+import java.time.Instant
 import java.util.concurrent.TimeUnit
 
 class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command.name, *Settings.get().command.aliases.toTypedArray()) {
@@ -65,6 +68,7 @@ class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command
         command.withSubcommand(stateCommand("on"))
         command.withSubcommand(stateCommand("off"))
         command.withSubcommand(createForceUpdateCommand())
+        command.withSubcommand(createHealthCommand())
     }
 
     private fun stateCommand(state: String): CommandAPICommand = CommandAPICommand(state)
@@ -110,6 +114,71 @@ class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command
                 }
             }
     }
+
+    private fun createHealthCommand(): CommandAPICommand = CommandAPICommand("health")
+        .withPermission(commandPermission("health"))
+        .withOptionalArguments(StringArgument("server"))
+        .executesSuspending { sender, args ->
+            sender.sendComponent(language.health.collecting.component())
+            val target = args.get("server") as? String
+            val reports = VanishAPI.get().getMessagingService().healthCheck().await()
+
+            if (reports.isEmpty()) {
+                sender.sendComponent(language.health.noReports.component())
+                return@executesSuspending
+            }
+
+            if (target != null) {
+                val report = reports.firstOrNull { it.serverId == target }
+                if (report == null) {
+                    sender.sendComponent(language.health.notFound.component(Placeholder.unparsed("server", target)))
+                    return@executesSuspending
+                }
+
+                sender.sendComponent(
+                    language.health.report.component(
+                        Placeholder.unparsed("server", report.serverId),
+                        Placeholder.unparsed("platform", report.platform),
+                        Placeholder.unparsed("server-version", report.serverVersion),
+                        Placeholder.unparsed("plugin-version", report.pluginVersion),
+                        Placeholder.unparsed("database", report.database),
+                        Placeholder.unparsed("messaging", report.messaging),
+                        Placeholder.unparsed("proxy-mode", if (report.proxyMode) "enabled" else "disabled"),
+                        Placeholder.unparsed("online", report.onlinePlayers.toString()),
+                        Placeholder.unparsed("vanished", report.vanishedPlayers.toString()),
+                        Placeholder.unparsed("features", "${report.featuresEnabled}/${report.featuresTotal}"),
+                        Placeholder.unparsed("uptime", report.uptimeText()),
+                        Placeholder.unparsed("response", report.responseText()),
+                        Placeholder.unparsed("reported", Instant.ofEpochMilli(report.createdAt).toString()),
+                    ),
+                )
+                return@executesSuspending
+            }
+
+            reports.forEach { report ->
+                sender.sendComponent(
+                    language.health.summary.component(
+                        Placeholder.unparsed("server", report.serverId),
+                        Placeholder.unparsed("platform", report.platform),
+                        Placeholder.unparsed("online", report.onlinePlayers.toString()),
+                        Placeholder.unparsed("vanished", report.vanishedPlayers.toString()),
+                        Placeholder.unparsed("features", "${report.featuresEnabled}/${report.featuresTotal}"),
+                        Placeholder.unparsed("uptime", report.uptimeText()),
+                        Placeholder.unparsed("response", report.responseText()),
+                    ),
+                )
+            }
+
+            val warnings = HealthService.warnings(reports)
+            if (warnings.isNotEmpty()) {
+                sender.sendComponent(
+                    language.health.warningsHeader.component(Placeholder.unparsed("amount", warnings.size.toString())),
+                )
+                warnings.forEach { warning ->
+                    sender.sendComponent(language.health.warning.component(Placeholder.unparsed("warning", warning)))
+                }
+            }
+        }
 
     private suspend fun handleVanish(sender: CommandSource, targetName: String?, state: String?) {
         if (targetName == null && sender !is Player) {

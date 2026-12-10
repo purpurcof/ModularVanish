@@ -21,12 +21,16 @@ package me.purpurcof.modularvanish.api.message.types
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.delay
 import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishUser
 import me.purpurcof.modularvanish.api.event.VanishEventBus
+import me.purpurcof.modularvanish.api.health.HealthReport
+import me.purpurcof.modularvanish.api.health.HealthService
+import me.purpurcof.modularvanish.api.message.HealthPayload
 import me.purpurcof.modularvanish.api.message.MessagingCategoryTypes
 import me.purpurcof.modularvanish.api.message.MessagingService
 import me.purpurcof.modularvanish.api.message.VanishEventPayload
@@ -51,6 +55,7 @@ class RedisMessagingService(
     val syncUserPublisher = SyncUserPublisher().apply { this.register() }
     val syncVanishUserPublisher = SyncVanishUserPublisher().apply { this.register() }
     val syncVanishEventPublisher = SyncVanishEventPublisher().apply { this.register() }
+    val healthCheckPublisher = HealthCheckPublisher().apply { this.register() }
 
     override suspend fun syncUser(user: User): Deferred<Boolean> = syncUserPublisher.sync(user)
 
@@ -58,10 +63,13 @@ class RedisMessagingService(
 
     override suspend fun syncVanishEvent(payload: VanishEventPayload): Deferred<Boolean> = syncVanishEventPublisher.sync(payload)
 
+    override suspend fun healthCheck(): Deferred<List<HealthReport>> = healthCheckPublisher.request()
+
     override suspend fun shutdown(): Deferred<Boolean> {
         syncUserPublisher.shutdown()
         syncVanishUserPublisher.shutdown()
         syncVanishEventPublisher.shutdown()
+        healthCheckPublisher.shutdown()
 
         if (connection.connected) {
             connection.disconnect().await()
@@ -151,6 +159,38 @@ class RedisMessagingService(
                 ),
             )
             return CompletableDeferred(true)
+        }
+    }
+
+    inner class HealthCheckPublisher :
+        RedisPublisher<HealthPayload, Boolean>(
+            MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.HEALTH_CHECK.id),
+            RedisConnectionMeta(connection.redis, dispatcher),
+            Platform.get().logger,
+        ) {
+        override fun handle(payload: HealthPayload): Boolean? {
+            if (payload.report != null) {
+                HealthService.record(payload.report)
+                return null
+            }
+
+            async(dispatcher) {
+                val report = HealthService.localReport() ?: return@async
+                HealthService.record(report)
+                publishOneWay(PayloadWrapper(payload = HealthPayload(report)))
+            }
+            return null
+        }
+
+        suspend fun request(): Deferred<List<HealthReport>> {
+            HealthService.beginRequest()
+            publishOneWay(PayloadWrapper(payload = HealthPayload(), excludeSource = true))
+
+            return async(dispatcher) {
+                delay(HealthPayload.RESPONSE_WINDOW_MS)
+                HealthService.endRequest()
+                HealthService.responses()
+            }
         }
     }
 }

@@ -30,6 +30,7 @@ public var language: LanguageConfig = LanguageConfig.fromConfig() ?: LanguageCon
 class LanguageConfig(
     val general: General = General(),
     val vanish: Vanish = Vanish(),
+    val health: Health = Health(),
 ) {
 
     @Serializable
@@ -53,6 +54,17 @@ class LanguageConfig(
         val placeholderSuffix: String = " &r&7[Vanished]",
         val vanishToggle: String = "<gray>Successfully updated <aqua><player></aqua> vanish state to <state>",
         val cantChatWhileVanished: String = "<gray>You can't chat while you are vanished, add <gold><bold><char></bold></gold> at the beginning of your message to bypass this.",
+    )
+
+    @Serializable
+    data class Health(
+        val collecting: String = "<gray>Collecting health reports...",
+        val noReports: String = "<red>No health reports were received. Make sure messaging is enabled and the other servers are connected.",
+        val notFound: String = "<red>No health report found for <gold><server></gold>.",
+        val summary: String = "<gray>- <gold><server></gold> <dark_gray>(</dark_gray><white><platform></white><dark_gray>)</dark_gray> <gray>players <white><online></white>, vanished <white><vanished></white>, features <white><features></white>, uptime <white><uptime></white>, response <white><response></white>",
+        val report: String = "<gray>Server: <gold><server></gold>\n<gray>Platform: <white><platform></white> <dark_gray>|</dark_gray> <gray>Server version: <white><server-version></white> <dark_gray>|</dark_gray> <gray>Plugin: <white><plugin-version></white>\n<gray>Database: <white><database></white> <dark_gray>|</dark_gray> <gray>Messaging: <white><messaging></white> <dark_gray>|</dark_gray> <gray>Proxy mode: <white><proxy-mode></white>\n<gray>Players: <white><online></white> <dark_gray>|</dark_gray> <gray>Vanished: <white><vanished></white> <dark_gray>|</dark_gray> <gray>Features: <white><features></white>\n<gray>Uptime: <white><uptime></white> <dark_gray>|</dark_gray> <gray>Response: <white><response></white> <dark_gray>|</dark_gray> <gray>Reported: <white><reported></white>",
+        val warningsHeader: String = "<gold>Detected <white><amount></white> possible configuration issue(s) in this network:",
+        val warning: String = "<red>! <white><warning>",
     )
 
     @Serializable

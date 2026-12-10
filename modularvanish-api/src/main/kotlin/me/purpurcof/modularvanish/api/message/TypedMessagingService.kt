@@ -24,6 +24,8 @@ import kotlinx.coroutines.Deferred
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishUser
+import me.purpurcof.modularvanish.api.health.HealthReport
+import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.api.message.types.RedisMessagingService
 import me.purpurcof.modularvanish.api.message.types.WebSocketMessagingService
 import me.purpurcof.modularvanish.api.utils.Gson
@@ -135,6 +137,13 @@ class TypedMessagingService : MessagingService {
             return CompletableDeferred(true)
         }
         return messagingService(MessagingCategoryTypes.SYNC_VANISH_EVENT).syncVanishEvent(payload)
+    }
+
+    override suspend fun healthCheck(): Deferred<List<HealthReport>> {
+        if (!enabled || messageTypes.isEmpty()) {
+            return CompletableDeferred(listOfNotNull(HealthService.localReport()))
+        }
+        return messagingService(MessagingCategoryTypes.HEALTH_CHECK).healthCheck()
     }
 
     fun messagingService(type: MessagingType): MessagingService {

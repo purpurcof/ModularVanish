@@ -127,6 +127,14 @@ open class RedisPublisher<P : Any, S : Any>(
         return result
     }
 
+    override suspend fun publishOneWay(payload: PayloadWrapper<P>) {
+        if (!HANDLER_LIST.contains(this)) {
+            throw IllegalStateException("Publisher with id ${messageMeta.id()} is not registered")
+        }
+
+        connectionMeta.pool.resource.publish(messageMeta.id().toByteArray(), payload.asJson().toByteArray())
+    }
+
     open fun shutdown() {
         running = false
         runCatching { pubSub.unsubscribe() }

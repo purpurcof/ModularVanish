@@ -25,6 +25,8 @@ import kotlinx.coroutines.future.asCompletableFuture
 import kotlinx.coroutines.runBlocking
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishUser
+import me.purpurcof.modularvanish.api.health.HealthReport
+import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
 import me.purpurcof.modularvanish.internal.core.utils.async
 import java.util.concurrent.CompletableFuture
@@ -71,4 +73,10 @@ interface MessagingService {
     fun syncVanishEventFuture(payload: VanishEventPayload): CompletableFuture<Boolean> = async(dispatcher) { syncVanishEvent(payload).await() }.asCompletableFuture()
 
     fun syncVanishEventBlocking(payload: VanishEventPayload): Boolean = runBlocking { syncVanishEvent(payload).await() }
+
+    suspend fun healthCheck(): Deferred<List<HealthReport>> = CompletableDeferred(listOfNotNull(HealthService.localReport()))
+
+    fun healthCheckFuture(): CompletableFuture<List<HealthReport>> = async(dispatcher) { healthCheck().await() }.asCompletableFuture()
+
+    fun healthCheckBlocking(): List<HealthReport> = runBlocking { healthCheck().await() }
 }

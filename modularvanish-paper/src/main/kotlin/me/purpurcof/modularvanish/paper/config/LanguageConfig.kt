@@ -32,6 +32,7 @@ data class LanguageConfig(
     val vanish: Vanish = Vanish(),
     val feature: Feature = Feature(),
     val paste: Paste = Paste(),
+    val health: Health = Health(),
 ) {
 
     @Serializable
@@ -89,6 +90,17 @@ data class LanguageConfig(
         val use: String = "<gray>Your paste key is <gold><key></gold>, <red>Make sure to check the content before sharing it with others and remove the data you don't want to share. <white><click:open_url:'<url>'>(Click to open paste)</click>",
         val generating: String = "<gold>Generating paste, please wait...",
         val failedToGenerate: String = "<red>Failed to generate paste, please try again later and make sure your machine is connected to internet.",
+    )
+
+    @Serializable
+    data class Health(
+        val collecting: String = "<gray>Collecting health reports...",
+        val noReports: String = "<red>No health reports were received. Make sure messaging is enabled and the other servers are connected.",
+        val notFound: String = "<red>No health report found for <gold><server></gold>.",
+        val summary: String = "<gray>- <gold><server></gold> <dark_gray>(</dark_gray><white><platform></white><dark_gray>)</dark_gray> <gray>players <white><online></white>, vanished <white><vanished></white>, features <white><features></white>, uptime <white><uptime></white>, response <white><response></white>",
+        val report: String = "<gray>Server: <gold><server></gold>\n<gray>Platform: <white><platform></white> <dark_gray>|</dark_gray> <gray>Server version: <white><server-version></white> <dark_gray>|</dark_gray> <gray>Plugin: <white><plugin-version></white>\n<gray>Database: <white><database></white> <dark_gray>|</dark_gray> <gray>Messaging: <white><messaging></white> <dark_gray>|</dark_gray> <gray>Proxy mode: <white><proxy-mode></white>\n<gray>Players: <white><online></white> <dark_gray>|</dark_gray> <gray>Vanished: <white><vanished></white> <dark_gray>|</dark_gray> <gray>Features: <white><features></white>\n<gray>Uptime: <white><uptime></white> <dark_gray>|</dark_gray> <gray>Response: <white><response></white> <dark_gray>|</dark_gray> <gray>Reported: <white><reported></white>",
+        val warningsHeader: String = "<gold>Detected <white><amount></white> possible configuration issue(s) in this network:",
+        val warning: String = "<red>! <white><warning>",
     )
 
     fun save() {

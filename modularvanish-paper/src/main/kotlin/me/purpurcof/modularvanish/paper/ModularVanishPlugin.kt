@@ -19,21 +19,25 @@
  */
 package me.purpurcof.modularvanish.paper
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.api.storage.DatabaseType
 import me.purpurcof.modularvanish.api.storage.StorageConfig
 import me.purpurcof.modularvanish.api.storage.sql.SQLConfig
 import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import me.purpurcof.modularvanish.internal.paper.command.CommandApiLifecycle
 import me.purpurcof.modularvanish.internal.paper.error
+import me.purpurcof.modularvanish.internal.paper.launch
 import me.purpurcof.modularvanish.paper.api.Metrics
 import me.purpurcof.modularvanish.paper.api.PaperVanishEventBridge
 import me.purpurcof.modularvanish.paper.command.ModularVanishCommand
 import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.config.language
+import me.purpurcof.modularvanish.paper.utils.ServerUtils
 import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
 import java.io.File
@@ -64,10 +68,21 @@ class ModularVanishPlugin : JavaPlugin() {
 
         language
 
+        HealthService.provide(ServerUtils::getHealthReport)
+
         VanishManager
         PaperVanishEventBridge.register()
 
         ModularVanishCommand()
+
+        if (Settings.get().general.proxyMode) {
+            launch {
+                delay(10_000)
+                runCatching { VanishAPI.get().getMessagingService().healthCheck().await() }
+                    .onSuccess { reports -> HealthService.logWarnings(reports) }
+                    .onFailure { error -> logger.warning("Health check failed: ${error.message}") }
+            }
+        }
 
         /*
         if (Settings.get().general.bstats) {

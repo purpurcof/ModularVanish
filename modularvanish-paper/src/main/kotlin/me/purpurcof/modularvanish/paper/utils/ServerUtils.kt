@@ -22,16 +22,46 @@ package me.purpurcof.modularvanish.paper.utils
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.feature.Features
+import me.purpurcof.modularvanish.api.health.HealthReport
+import me.purpurcof.modularvanish.api.health.HealthService
+import me.purpurcof.modularvanish.api.storage.DatabaseType
+import me.purpurcof.modularvanish.api.storage.StorageConfig
 import me.purpurcof.modularvanish.internal.paper.onlinePlayers
 import me.purpurcof.modularvanish.internal.paper.plugin
 import me.purpurcof.modularvanish.internal.paper.server
+import me.purpurcof.modularvanish.paper.config.Settings
 import org.bukkit.plugin.Plugin
 import java.time.Instant
 
 object ServerUtils {
 
     val gson = GsonBuilder().setPrettyPrinting().create()
+
+    fun getHealthReport(): HealthReport {
+        val features = Features.features()
+        val vanished = VanishAPI.get().getCacheService().getVanishUsers().values.count { user -> user.isVanished && user.isOnline }
+        val database = StorageConfig.get().method
+
+        return HealthReport(
+            serverId = Platform.get().serverId,
+            platform = server.name,
+            pluginVersion = plugin.description.version,
+            serverVersion = server.version,
+            onlinePlayers = onlinePlayers.size,
+            vanishedPlayers = vanished,
+            featuresEnabled = features.count { feature -> feature.enabled },
+            featuresTotal = features.size,
+            database = database.name,
+            sqlMethod = if (database == DatabaseType.SQL) StorageConfig.get().sql.method.name else "",
+            proxyMode = Settings.get().general.proxyMode,
+            messaging = HealthService.messagingStatus(),
+            uptimeMillis = HealthService.uptimeMillis(),
+            createdAt = System.currentTimeMillis(),
+        )
+    }
 
     suspend fun getServerData(additionalData: Map<String, String> = emptyMap()): String {
         val jsonObject = JsonObject()

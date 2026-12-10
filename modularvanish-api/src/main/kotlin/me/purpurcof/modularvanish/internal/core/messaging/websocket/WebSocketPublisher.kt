@@ -500,6 +500,32 @@ open class WebSocketPublisher<P : Any, R : Any>(
         return result
     }
 
+    override suspend fun publishOneWay(payload: PayloadWrapper<P>) {
+        if (closed || endpoint.shuttingDown) {
+            throw IllegalStateException("Publisher with id ${messageMeta.id()} is shut down")
+        }
+        if (!HANDLER_LIST.contains(this)) {
+            throw IllegalStateException("Publisher with id ${messageMeta.id()} is not registered")
+        }
+
+        launch(this@WebSocketPublisher.connectionMeta.dispatcher) {
+            if (closed || endpoint.shuttingDown) return@launch
+            val connected = connectOrStartServerBlocking(endpoint)
+            val ws = endpoint.client
+            if (!connected || ws == null || !ws.isOpen) {
+                logger.warning("WebSocket is not connected to ${connectionMeta.uri}. Payload not sent (id: ${messageMeta.id()}).")
+                return@launch
+            }
+
+            try {
+                withTimeoutOrNull(500) { endpoint.openSignal?.await() }
+                ws.send(payload.asJson())
+            } catch (e: Exception) {
+                logger.warning("Failed to publish payload (id: ${messageMeta.id()}): ${e.message}")
+            }
+        }
+    }
+
     private fun closeQuietly() {
         if (closed) return
         closed = true

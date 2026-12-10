@@ -46,6 +46,16 @@ abstract class Publisher<M : ConnectionMeta, P : Any, R : Any>(
         return deferred
     }
 
+    /**
+     * Publishes a payload without waiting for a response.
+     *
+     * The default implementation falls back to [publish], which is safe because the
+     * deferred result is simply ignored by the caller.
+     */
+    open suspend fun publishOneWay(payloadWrapper: PayloadWrapper<P>) {
+        publish(payloadWrapper)
+    }
+
     open fun handle(payload: P): R? = null
 
     fun isSource(uniqueId: UUID): Boolean = HANDLER_LIST.any { publisher -> publisher.payloads.containsKey(uniqueId) }
