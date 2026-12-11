@@ -29,10 +29,12 @@ import me.purpurcof.modularvanish.api.VanishUser
 import me.purpurcof.modularvanish.api.event.VanishEventBus
 import me.purpurcof.modularvanish.api.health.HealthReport
 import me.purpurcof.modularvanish.api.health.HealthService
+import me.purpurcof.modularvanish.api.message.AbstractMessagingService
+import me.purpurcof.modularvanish.api.message.HealthMessagePublisher
 import me.purpurcof.modularvanish.api.message.HealthPayload
 import me.purpurcof.modularvanish.api.message.MessageConfig
 import me.purpurcof.modularvanish.api.message.MessagingCategoryTypes
-import me.purpurcof.modularvanish.api.message.MessagingService
+import me.purpurcof.modularvanish.api.message.SyncMessagePublisher
 import me.purpurcof.modularvanish.api.message.VanishEventPayload
 import me.purpurcof.modularvanish.api.storage.websocket.WebSocketConfig
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
@@ -47,8 +49,8 @@ import java.util.*
 
 class WebSocketMessagingService(
     val config: WebSocketConfig,
-    override val dispatcher: AsyncDispatcher,
-) : MessagingService {
+    dispatcher: AsyncDispatcher,
+) : AbstractMessagingService(dispatcher) {
 
     val connectionMeta = WebSocketConnectionMeta(
         uri = URI.create(config.uri),
@@ -58,33 +60,18 @@ class WebSocketMessagingService(
         secret = MessageConfig.get().signingSecret.takeIf { it.isNotEmpty() },
     )
 
-    val syncUserPublisher = SyncUserPublisher().apply { this.register() }
-    val syncVanishUserPublisher = SyncVanishUserPublisher().apply { this.register() }
-    val syncVanishEventPublisher = SyncVanishEventPublisher().apply { this.register() }
-    val healthCheckPublisher = HealthCheckPublisher().apply { this.register() }
-
-    override suspend fun syncUser(user: User): Deferred<Boolean> = syncUserPublisher.sync(user)
-
-    override suspend fun syncVanishUser(vanishUser: VanishUser): Deferred<Boolean> = syncVanishUserPublisher.sync(vanishUser)
-
-    override suspend fun syncVanishEvent(payload: VanishEventPayload): Deferred<Boolean> = syncVanishEventPublisher.sync(payload)
-
-    override suspend fun healthCheck(): Deferred<List<HealthReport>> = healthCheckPublisher.request()
-
-    override suspend fun shutdown(): Deferred<Boolean> {
-        syncUserPublisher.shutdown()
-        syncVanishUserPublisher.shutdown()
-        syncVanishEventPublisher.shutdown()
-        healthCheckPublisher.shutdown()
-        return CompletableDeferred(true)
-    }
+    override val syncUserPublisher = SyncUserPublisher().apply { this.register() }
+    override val syncVanishUserPublisher = SyncVanishUserPublisher().apply { this.register() }
+    override val syncVanishEventPublisher = SyncVanishEventPublisher().apply { this.register() }
+    override val healthCheckPublisher = HealthCheckPublisher().apply { this.register() }
 
     inner class SyncUserPublisher :
         WebSocketPublisher<User, Boolean>(
             MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_USER.id),
             connectionMeta,
             Platform.get().logger,
-        ) {
+        ),
+        SyncMessagePublisher<User> {
         override fun handle(payload: User): Boolean? {
             async(VanishAPI.get().getDatabase().dispatcher) {
                 if (VanishAPI.get().getDatabase().hasUser(payload.uniqueId).await()) {
@@ -96,7 +83,7 @@ class WebSocketMessagingService(
             return true
         }
 
-        suspend fun sync(user: User): CompletableDeferred<Boolean> {
+        override suspend fun sync(user: User): CompletableDeferred<Boolean> {
             handle(user)
             return publish(
                 PayloadWrapper(
@@ -114,7 +101,8 @@ class WebSocketMessagingService(
             MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_VANISH_USER.id),
             connectionMeta,
             Platform.get().logger,
-        ) {
+        ),
+        SyncMessagePublisher<VanishUser> {
         override fun handle(payload: VanishUser): Boolean? {
             async(VanishAPI.get().getDatabase().dispatcher) {
                 if (VanishAPI.get().getDatabase().hasVanishUser(payload.uniqueId).await()) {
@@ -126,7 +114,7 @@ class WebSocketMessagingService(
             return true
         }
 
-        suspend fun sync(vanishUser: VanishUser): CompletableDeferred<Boolean> {
+        override suspend fun sync(vanishUser: VanishUser): CompletableDeferred<Boolean> {
             handle(vanishUser)
             return publish(
                 PayloadWrapper(
@@ -144,13 +132,14 @@ class WebSocketMessagingService(
             MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.SYNC_VANISH_EVENT.id),
             connectionMeta,
             Platform.get().logger,
-        ) {
+        ),
+        SyncMessagePublisher<VanishEventPayload> {
         override fun handle(payload: VanishEventPayload): Boolean? {
             VanishEventBus.fire(payload.toEvent(remote = true))
             return true
         }
 
-        suspend fun sync(payload: VanishEventPayload): CompletableDeferred<Boolean> {
+        override suspend fun sync(payload: VanishEventPayload): CompletableDeferred<Boolean> {
             publish(
                 PayloadWrapper(
                     uniqueId = UUID.randomUUID(),
@@ -168,7 +157,8 @@ class WebSocketMessagingService(
             MessageMeta.create(Platform.get().pluginName.lowercase(), MessagingCategoryTypes.HEALTH_CHECK.id),
             connectionMeta,
             Platform.get().logger,
-        ) {
+        ),
+        HealthMessagePublisher {
         override fun handle(payload: HealthPayload): Boolean? {
             if (payload.report != null) {
                 HealthService.record(payload.report)
@@ -183,7 +173,7 @@ class WebSocketMessagingService(
             return null
         }
 
-        suspend fun request(): Deferred<List<HealthReport>> {
+        override suspend fun request(): Deferred<List<HealthReport>> {
             HealthService.beginRequest()
             publishOneWay(PayloadWrapper(payload = HealthPayload(), excludeSource = true))
 
