@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.util.function.BiConsumer
 
 class MetricsJsonBuilderTest {
 
@@ -99,6 +98,6 @@ class MetricsJsonBuilderTest {
         assertNull(request(Metrics.AdvancedPie("advanced") { emptyMap() }))
     }
 
-    private fun request(chart: Metrics.CustomChart): com.google.gson.JsonObject? = chart.getRequestJsonObject(BiConsumer { _, _ -> }, false)
+    private fun request(chart: Metrics.CustomChart): com.google.gson.JsonObject? = chart.getRequestJsonObject({ _, _ -> }, false)
         ?.let { JsonParser.parseString(it.toString()).asJsonObject }
 }

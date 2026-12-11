@@ -38,7 +38,7 @@ class SimulationTest {
     private val testDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
 
     companion object {
-        val uniqueId = UUID.fromString("6f7e7d15-89ee-4e09-afe0-ff316c66999f")
+        val uniqueId: UUID = UUID.fromString("6f7e7d15-89ee-4e09-afe0-ff316c66999f")
         val testUser1 = User.Generic(uniqueId, "test-user-1", true, Platform.get().serverId)
         val testUser2 = User.Generic(UUID.fromString("7f7e7d15-89ee-4e09-afe0-ff316c66999f"), "test-user-2", false, Platform.get().serverId)
 

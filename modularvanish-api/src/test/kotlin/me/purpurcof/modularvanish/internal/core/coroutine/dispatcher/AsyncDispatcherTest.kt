@@ -19,7 +19,6 @@
  */
 package me.purpurcof.modularvanish.internal.core.coroutine.dispatcher
 
-import kotlinx.coroutines.Runnable
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -35,13 +34,13 @@ class AsyncDispatcherTest {
         val dispatcher = AsyncDispatcher("test-dispatcher", 1)
         val latch = CountDownLatch(1)
 
-        dispatcher.dispatch(EmptyCoroutineContext, Runnable { latch.countDown() })
+        dispatcher.dispatch(EmptyCoroutineContext) { latch.countDown() }
         assertTrue(latch.await(5, TimeUnit.SECONDS), "task should run on the pool")
 
         dispatcher.close()
 
         assertThrows(RejectedExecutionException::class.java) {
-            dispatcher.dispatch(EmptyCoroutineContext, Runnable { })
+            dispatcher.dispatch(EmptyCoroutineContext) { }
         }
     }
 }
