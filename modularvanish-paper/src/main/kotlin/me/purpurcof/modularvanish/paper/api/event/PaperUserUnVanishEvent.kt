@@ -25,7 +25,6 @@ import org.bukkit.event.Cancellable
 import org.bukkit.event.Event
 import org.bukkit.event.HandlerList
 
-// TODO: Implement a universal event api
 class PaperUserUnVanishEvent(
     val user: PaperVanishUser,
     val options: VanishOptions,

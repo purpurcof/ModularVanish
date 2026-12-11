@@ -225,7 +225,6 @@ class SimulationTest {
         assert(loaded == null) { "VanishUser should be removed from database" }
     }
 
-    // TODO: Fix websocket messaging on tests
     @Test
     @Order(14)
     fun `purgeUsers(serverId) removes more users than the SQLite variable limit`() = runBlocking(testDispatcher) {

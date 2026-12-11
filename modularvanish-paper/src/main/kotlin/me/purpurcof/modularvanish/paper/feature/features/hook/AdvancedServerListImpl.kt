@@ -30,7 +30,6 @@ import me.purpurcof.modularvanish.internal.paper.onlinePlayers
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.config.language
 
-// TODO: we have so many placeholder providers, maybe we should create a common base class for them?
 class AdvancedServerListImpl : PlaceholderProvider("modularvanish") {
     fun register() {
         try {

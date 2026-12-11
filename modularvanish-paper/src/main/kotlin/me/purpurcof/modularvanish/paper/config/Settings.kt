@@ -27,7 +27,6 @@ import me.purpurcof.modularvanish.internal.paper.pluginDirectory
 import java.io.File
 import java.util.*
 
-// TODO: switch to kotlinx-serialization for yaml too?
 @Serializable
 class Settings(
     @YamlComment(
@@ -52,7 +51,6 @@ class Settings(
         val includePrefixInMessages: Boolean = true,
         @YamlComment("Enable or disable bStats metrics")
         val bstats: Boolean = true,
-        // TODO: Make a pinger or something to detect if the proxy mode is enabled or not
         @YamlComment(
             "If you want to synchronize the vanish status of players across multiple servers, enable this.",
             "You will also need to install the ModularVanish proxy plugin on your proxy server.",
@@ -73,10 +71,7 @@ class Settings(
         ),
     )
 
-    fun serverId(): String {
-        // TODO: use proxy server name on proxy servers
-        return general.serverId
-    }
+    fun serverId(): String = general.serverId
 
     fun save() {
         Config.save(settingsFile, this)

@@ -253,7 +253,6 @@ interface User {
     /**
      * @since 2.0.0
      */
-    // TODO: use kotlinx-serialization-gson?
     class JsonAdapter :
         JsonSerializer<User>,
         JsonDeserializer<User> {
