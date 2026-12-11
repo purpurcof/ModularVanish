@@ -41,20 +41,20 @@ class FeatureHookTAB : HookFeature() {
 
     override fun enable() {
         if (hasPlugin()) {
-            VanishIntegrationTAB(this).register()
+            VanishIntegrationTAB().register()
         }
         super.enable()
     }
 
     override fun disable(reload: Boolean) {
         if (hasPlugin()) {
-            VanishIntegrationTAB(this).unregister()
+            VanishIntegrationTAB().unregister()
         }
         super.disable(reload)
     }
 }
 
-private class VanishIntegrationTAB(val feature: FeatureHookTAB) : VanishIntegration(plugin.name) {
+private class VanishIntegrationTAB : VanishIntegration(plugin.name) {
     override fun isVanished(player: TabPlayer): Boolean = player.uniqueId.cachedVanishUser()?.isVanished ?: false
 
     override fun canSee(viewer: TabPlayer, target: TabPlayer): Boolean {

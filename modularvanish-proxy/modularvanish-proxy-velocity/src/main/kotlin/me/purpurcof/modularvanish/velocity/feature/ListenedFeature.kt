@@ -31,8 +31,4 @@ abstract class ListenedFeature : Feature() {
         registerListener(this)
         super.enable()
     }
-
-    override fun disable(reload: Boolean) {
-        super.disable(reload)
-    }
 }

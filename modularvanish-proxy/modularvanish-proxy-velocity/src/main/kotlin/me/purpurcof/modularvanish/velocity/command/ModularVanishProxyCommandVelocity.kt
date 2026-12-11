@@ -28,7 +28,6 @@ import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishOptions
 import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.internal.velocity.command.VelocityCommand
-import me.purpurcof.modularvanish.internal.velocity.command.executesCommand
 import me.purpurcof.modularvanish.internal.velocity.command.executesSuspending
 import me.purpurcof.modularvanish.internal.velocity.command.suggest
 import me.purpurcof.modularvanish.internal.velocity.plugin

@@ -85,7 +85,7 @@ private class CitizensHookImpl(val feature: FeatureHookCitizens) : Listener {
         val iterator = context.iterator()
         while (iterator.hasNext()) {
             val recipient = iterator.next()
-            val player = recipient.getEntity() as? Player ?: continue
+            val player = recipient.entity as? Player ?: continue
             val user = player.cachedVanishUser() ?: continue
             if (user.isVanished) {
                 iterator.remove()

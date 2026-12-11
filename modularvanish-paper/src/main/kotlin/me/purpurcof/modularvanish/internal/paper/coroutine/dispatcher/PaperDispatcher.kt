@@ -21,7 +21,6 @@ package me.purpurcof.modularvanish.internal.paper.coroutine.dispatcher
 
 import com.github.shynixn.mccoroutine.bukkit.asyncDispatcher
 import com.github.shynixn.mccoroutine.bukkit.minecraftDispatcher
-import kotlinx.coroutines.Dispatchers
 import me.purpurcof.modularvanish.internal.paper.plugin
 import kotlin.coroutines.CoroutineContext
 
@@ -33,5 +32,3 @@ object PaperDispatcher {
         plugin.minecraftDispatcher
     }
 }
-
-fun Dispatchers.paper(async: Boolean = false): CoroutineContext = PaperDispatcher.get(async)

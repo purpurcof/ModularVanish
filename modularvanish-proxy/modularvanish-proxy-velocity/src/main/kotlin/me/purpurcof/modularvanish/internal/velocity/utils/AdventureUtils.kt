@@ -19,7 +19,6 @@
  */
 package me.purpurcof.modularvanish.internal.velocity.utils
 
-import com.velocitypowered.api.proxy.Player
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver

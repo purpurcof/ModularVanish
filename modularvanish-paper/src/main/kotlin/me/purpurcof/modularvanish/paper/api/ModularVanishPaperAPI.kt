@@ -35,7 +35,6 @@ class ModularVanishPaperAPI {
         @JvmSynthetic
         suspend fun UUID.getOrCreateUser(): User {
             val offlinePlayer = Bukkit.getOfflinePlayer(this)
-            val player = offlinePlayer.player
             return VanishAPI.get().getDatabase().getUser(this).await() ?: PaperVanishUser(
                 this,
                 offlinePlayer.name ?: this.toString(),

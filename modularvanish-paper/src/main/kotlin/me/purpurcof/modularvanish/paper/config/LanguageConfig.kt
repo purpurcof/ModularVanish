@@ -24,7 +24,7 @@ import me.purpurcof.modularvanish.internal.core.configuration.Config
 import me.purpurcof.modularvanish.internal.paper.pluginDirectory
 import java.io.File
 
-public var language: LanguageConfig = LanguageConfig.fromConfig() ?: LanguageConfig.defaultConfig()
+var language: LanguageConfig = LanguageConfig.fromConfig() ?: LanguageConfig.defaultConfig()
 
 @Serializable
 data class LanguageConfig(

@@ -31,7 +31,6 @@ import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
 import me.purpurcof.modularvanish.proxy.config.language
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getCachedOrCreateVanishUser
-import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getOrCreateUser
 import me.purpurcof.modularvanish.velocity.feature.ListenedFeature
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 

@@ -82,11 +82,7 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
         val logErrors = config.getBoolean("logFailedRequests", false)
         val logSentData = config.getBoolean("logSentData", false)
         val logResponseStatusText = config.getBoolean("logResponseStatusText", false)
-        var isFolia = false
-        try {
-            isFolia = Class.forName("io.papermc.paper.threadedregions.RegionizedServer") != null
-        } catch (e: Exception) {
-        }
+        val isFolia = runCatching { Class.forName("io.papermc.paper.threadedregions.RegionizedServer") }.isSuccess
         metricsBase =
             MetricsBase(
                 "paper",
@@ -318,7 +314,7 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
             appendServiceDataConsumer.accept(serviceJsonBuilder)
             val chartData =
                 customCharts.stream()
-                    .map<JsonObjectBuilder.JsonObject?> { customChart: CustomChart ->
+                    .map { customChart: CustomChart ->
                         customChart.getRequestJsonObject(
                             errorLogger,
                             logErrors,
@@ -472,7 +468,7 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
                 }
                 var allSkipped = true
                 for ((key, value) in map) {
-                    if (value.size == 0) {
+                    if (value.isEmpty()) {
                         // Skip this invalid
                         continue
                     }
@@ -639,14 +635,7 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
             }
     }
 
-    abstract class CustomChart protected constructor(chartId: String) {
-        private val chartId: String
-
-        init {
-            requireNotNull(chartId) { "chartId must not be null" }
-            this.chartId = chartId
-        }
-
+    abstract class CustomChart protected constructor(private val chartId: String) {
         fun getRequestJsonObject(
             errorLogger: BiConsumer<String?, Throwable?>,
             logErrors: Boolean,
@@ -731,7 +720,6 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
          * @return A reference to this object.
          */
         fun appendField(key: String, value: String): JsonObjectBuilder {
-            requireNotNull(value) { "JSON value must not be null" }
             appendFieldUnescaped(key, "\"" + escape(value) + "\"")
             return this
         }
@@ -756,7 +744,6 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
          * @return A reference to this object.
          */
         fun appendField(key: String, `object`: JsonObject): JsonObjectBuilder {
-            requireNotNull(`object`) { "JSON object must not be null" }
             appendFieldUnescaped(key, `object`.toString())
             return this
         }
@@ -769,7 +756,6 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
          * @return A reference to this object.
          */
         fun appendField(key: String, values: Array<String>): JsonObjectBuilder {
-            requireNotNull(values) { "JSON values must not be null" }
             val escapedValues =
                 Arrays.stream(values)
                     .map { value: String -> "\"" + escape(value) + "\"" }
@@ -786,7 +772,6 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
          * @return A reference to this object.
          */
         fun appendField(key: String, values: IntArray): JsonObjectBuilder {
-            requireNotNull(values) { "JSON values must not be null" }
             val escapedValues =
                 Arrays.stream(values).mapToObj { i: Int -> java.lang.String.valueOf(i) }
                     .collect(Collectors.joining(","))
@@ -802,7 +787,6 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
          * @return A reference to this object.
          */
         fun appendField(key: String, values: Array<JsonObject>): JsonObjectBuilder {
-            requireNotNull(values) { "JSON values must not be null" }
             val escapedValues =
                 Arrays.stream(values).map { obj: JsonObject -> obj.toString() }.collect(Collectors.joining(","))
             appendFieldUnescaped(key, "[$escapedValues]")
@@ -817,7 +801,6 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
          */
         private fun appendFieldUnescaped(key: String, escapedValue: String) {
             checkNotNull(builder) { "JSON has already been built" }
-            requireNotNull(key) { "JSON key must not be null" }
             if (hasAtLeastOneField) {
                 builder!!.append(",")
             }
@@ -863,8 +846,7 @@ class Metrics(private val plugin: Plugin, serviceId: Int) {
              */
             private fun escape(value: String): String {
                 val builder = StringBuilder()
-                for (i in 0..<value.length) {
-                    val c = value[i]
+                for (c in value) {
                     if (c == '"') {
                         builder.append("\\\"")
                     } else if (c == '\\') {

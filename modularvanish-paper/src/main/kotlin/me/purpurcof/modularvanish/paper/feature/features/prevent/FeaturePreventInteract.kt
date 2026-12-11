@@ -65,7 +65,7 @@ class FeaturePreventInteract(
         if (user.isVanished) {
             val isPressurePlate = pressurePlateTrigger && event.action == Action.PHYSICAL && event.clickedBlock?.type?.name?.contains("PLATE") == true
             val isDripLeaf = dripLeaf && event.action == Action.PHYSICAL && event.clickedBlock?.type?.name?.equals("BIG_DRIPLEAF") == true
-            if (interact || (isPressurePlate && pressurePlateTrigger) || (isDripLeaf && dripLeaf)) {
+            if (interact || isPressurePlate || isDripLeaf) {
                 event.isCancelled = true
             }
         }

@@ -22,7 +22,6 @@ package me.purpurcof.modularvanish.internal.core.utils
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
-import kotlin.math.pow
 
 class MilliCounter {
     var decimalFormat = DecimalFormat("#.00", DecimalFormatSymbols(Locale.ROOT))

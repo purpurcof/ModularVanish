@@ -25,9 +25,7 @@ import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.VanishUser
-import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import java.util.*
-import kotlin.jvm.optionals.getOrNull
 
 class ModularVanishVelocityAPI {
     companion object {

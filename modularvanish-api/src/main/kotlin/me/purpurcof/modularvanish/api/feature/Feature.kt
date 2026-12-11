@@ -20,9 +20,6 @@
 package me.purpurcof.modularvanish.api.feature
 
 import com.charleskorn.kaml.Yaml
-import kotlinx.serialization.EncodeDefault
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.Required
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.Platform
@@ -32,7 +29,6 @@ import me.purpurcof.modularvanish.internal.core.configuration.Config
 import java.io.File
 
 @Serializable
-@OptIn(ExperimentalSerializationApi::class)
 abstract class Feature {
     abstract val id: String
 

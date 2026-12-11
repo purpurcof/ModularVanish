@@ -21,14 +21,10 @@ package me.purpurcof.modularvanish.api.storage
 
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.Platform
-import me.purpurcof.modularvanish.api.feature.Feature.Companion.directory
 import me.purpurcof.modularvanish.api.storage.redis.RedisConfig
 import me.purpurcof.modularvanish.api.storage.sql.SQLConfig
-import me.purpurcof.modularvanish.api.storage.websocket.WebSocketConfig
 import me.purpurcof.modularvanish.internal.core.configuration.Config
-import org.spongepowered.configurate.serialize.TypeSerializerCollection
 import java.io.File
 
 @Serializable

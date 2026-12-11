@@ -27,7 +27,6 @@ import net.kyori.adventure.text.format.TextDecoration
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
-import net.md_5.bungee.api.chat.BaseComponent
 import org.bukkit.ChatColor
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
@@ -63,15 +62,6 @@ object AdventureUtils {
     }
 
     @JvmStatic
-    fun sendComponent(sender: CommandSender, message: Component, vararg placeholder: TagResolver) {
-        if (!ServerVersion.isAtLeast(21, 6)) {
-            senderAudience(sender).sendMessage(message)
-        } else {
-            sender.sendMessage(message)
-        }
-    }
-
-    @JvmStatic
     fun sendComponent(sender: CommandSender, message: Component) {
         if (!ServerVersion.isAtLeast(21, 6)) {
             senderAudience(sender).sendMessage(message)
@@ -86,15 +76,6 @@ object AdventureUtils {
             senderAudience(player).sendActionBar(PlaceholderAPIHook.injectPlaceholders(player, content).component(*placeholder))
         } else {
             player.sendActionBar(PlaceholderAPIHook.injectPlaceholders(player, content).component(*placeholder))
-        }
-    }
-
-    @JvmStatic
-    fun sendComponentActionbar(player: Player, content: Component, vararg placeholder: TagResolver) {
-        if (!ServerVersion.isAtLeast(21, 6)) {
-            senderAudience(player).sendActionBar(content)
-        } else {
-            player.sendActionBar(content)
         }
     }
 

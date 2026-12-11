@@ -61,7 +61,7 @@ class FeatureHookPlaceholderAPI(
     override fun enable() {
         if (hasPlugin()) {
             var hook = hook as? HookPlaceholderAPI?
-            if (hook == null || hook.isRegistered() == false) {
+            if (hook == null || !hook.isRegistered) {
                 hook = HookPlaceholderAPI()
                 hook.register()
                 this.hook = hook
@@ -76,7 +76,7 @@ class FeatureHookPlaceholderAPI(
     override fun disable(reload: Boolean) {
         if (hasPlugin()) {
             val hook = this.hook as? HookPlaceholderAPI?
-            if (hook?.isRegistered() == true) {
+            if (hook?.isRegistered == true) {
                 hook.unregister()
             }
             PlaceholderAPIHook.injectComponent(false)

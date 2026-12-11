@@ -25,7 +25,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.api.utils.HangarUtils
 import me.purpurcof.modularvanish.api.utils.VersionInfo
 import me.purpurcof.modularvanish.api.utils.VersionUtils
 import me.purpurcof.modularvanish.internal.paper.*
@@ -34,7 +33,6 @@ import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendPrefixComponent
 import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendRawComponent
-import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -78,33 +76,6 @@ data class FeatureUpdate(
     @Transient var latestRelease: VersionInfo? = null
 
     @Transient var latestSnapshot: VersionInfo? = null
-
-    override fun enable() {
-        /*
-        runAsync({
-            if (!isActive()) return@runAsync
-            log("Checking for updates...")
-            HangarUtils.getLatestRelease().whenComplete { latestRelease, releaseError ->
-                releaseError?.printStackTrace()
-
-                log("Checked latest release")
-                this.latestRelease = latestRelease
-
-                HangarUtils.getLatestSnapshot().whenComplete { latestSnapshot, snapshotError ->
-                    snapshotError?.printStackTrace()
-
-                    log("Checked latest snapshot")
-                    this.latestSnapshot = latestSnapshot
-
-                    runSync {
-                        sendUpdateNotification(Bukkit.getConsoleSender())
-                    }
-                }
-            }
-        }, 0, checkEveryXMinutes * 60 * 20L)
-         */
-        super.enable()
-    }
 
     @EventHandler(priority = EventPriority.HIGH)
     private fun onJoin(event: PlayerJoinEvent) {

@@ -22,7 +22,6 @@ package me.purpurcof.modularvanish.api.message
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.Serializable
 import me.purpurcof.modularvanish.api.Platform
-import me.purpurcof.modularvanish.api.feature.Feature.Companion.directory
 import me.purpurcof.modularvanish.api.storage.redis.RedisConfig
 import me.purpurcof.modularvanish.api.storage.websocket.WebSocketConfig
 import me.purpurcof.modularvanish.internal.core.configuration.Config

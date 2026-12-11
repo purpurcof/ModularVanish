@@ -98,8 +98,6 @@ data class PayloadWrapper<P>(
 
         fun <P> String.asPayloadWrapper(): PayloadWrapper<P> = parsePayloadWrapper(this)
 
-        fun <P> String.asPayloadWrapper(clazz: Class<P>): PayloadWrapper<P> = parsePayloadWrapper(this)
-
         fun <P> String.asOptionalPayloadWrapper(): PayloadWrapper<P>? = try {
             parsePayloadWrapper(this)
         } catch (_: Exception) {

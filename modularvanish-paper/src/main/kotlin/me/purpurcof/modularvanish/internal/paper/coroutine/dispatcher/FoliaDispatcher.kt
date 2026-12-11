@@ -21,7 +21,6 @@ package me.purpurcof.modularvanish.internal.paper.coroutine.dispatcher
 
 import com.github.shynixn.mccoroutine.folia.asyncDispatcher
 import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
-import kotlinx.coroutines.Dispatchers
 import me.purpurcof.modularvanish.internal.paper.plugin
 import kotlin.coroutines.CoroutineContext
 
@@ -33,5 +32,3 @@ object FoliaDispatcher {
         plugin.globalRegionDispatcher
     }
 }
-
-fun Dispatchers.folia(async: Boolean = false): CoroutineContext = FoliaDispatcher.get(async)

@@ -19,6 +19,7 @@
  */
 package me.purpurcof.modularvanish.paper.utils
 
+import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -39,7 +40,7 @@ import java.time.Instant
 
 object ServerUtils {
 
-    val gson = GsonBuilder().setPrettyPrinting().create()
+    val gson: Gson = GsonBuilder().setPrettyPrinting().create()
 
     private val totalSystemMemory: Long? by lazy {
         runCatching {
@@ -128,7 +129,7 @@ object ServerUtils {
         jsonObject.add(
             "additional-data",
             JsonObject().apply {
-                additionalData.map { this.addProperty(it.key, it.value) }
+                additionalData.forEach { (key, value) -> this.addProperty(key, value) }
             },
         )
 

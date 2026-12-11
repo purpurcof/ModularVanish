@@ -30,7 +30,6 @@ import me.purpurcof.modularvanish.api.event.VanishEventBus
 import me.purpurcof.modularvanish.api.event.VanishEventListener
 import me.purpurcof.modularvanish.internal.velocity.launch
 import me.purpurcof.modularvanish.internal.velocity.server
-import me.purpurcof.modularvanish.velocity.VelocityPlatformAdapter
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getOrCreateVanishUser
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.getVanishUser
 import me.purpurcof.modularvanish.velocity.api.VelocityVanishUser.Companion.velocityAdapt
