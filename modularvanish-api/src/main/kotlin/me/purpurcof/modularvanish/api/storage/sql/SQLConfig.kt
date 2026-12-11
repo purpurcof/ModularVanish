@@ -40,9 +40,6 @@ class SQLConfig(
     val password: String = "",
     @YamlComment("Properties for the connection pool")
     val poolProperties: PoolProperties = PoolProperties(),
-    // TODO: use this?
-    @YamlComment("The prefix for the table names in the SQL database")
-    val tablePrefix: String = "modularvanish_",
 ) {
     @Serializable
     data class PoolProperties(
