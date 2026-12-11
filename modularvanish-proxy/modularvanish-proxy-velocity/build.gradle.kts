@@ -6,7 +6,6 @@ dependencies {
     compileOnly(libs.velocity.api)
     compileOnly(libs.velocitab)
     compileOnly(libs.miniplaceholders.api)
-    annotationProcessor(libs.velocity.api)
 
     api(project(":modularvanish-proxy"))
     implementation(libs.kaml)

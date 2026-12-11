@@ -112,6 +112,7 @@ tasks {
         jvmArgs("-Dnet.kyori.adventure.text.warnWhenLegacyFormattingDetected=false")
     }
     register<RunServer>("runServer2") {
+        description = "Runs a second Paper server for multi-server testing."
         runDirectory = file("run/paper-2")
         jvmArgs("-Dnet.kyori.adventure.text.warnWhenLegacyFormattingDetected=false", "-Dserver.id=lobby-2")
     }

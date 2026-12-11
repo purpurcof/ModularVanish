@@ -25,7 +25,6 @@ velocitab = "1.7.9"
 ktlint = "1.8.0"
 
 # internal framework
-kotlin = "2.5.0"
 kotlin-reflect = "2.5.0"
 kotlinx-coroutines = "1.11.0"
 kaml = "0.104.0"
@@ -69,7 +68,6 @@ velocity-api = { group = "com.velocitypowered", name="velocity-api", version.ref
 velocitab = { group = "net.william278", name="velocitab", version.ref="velocitab" }
 
 # internal framework
-kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
 kotlin-reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect", version.ref = "kotlin-reflect" }
 kotlinx-coroutines = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core-jvm", version.ref = "kotlinx-coroutines" }
 kaml = { group = "com.charleskorn.kaml", name = "kaml", version.ref = "kaml" }
