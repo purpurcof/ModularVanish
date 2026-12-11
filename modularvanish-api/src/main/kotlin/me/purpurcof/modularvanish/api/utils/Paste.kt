@@ -22,46 +22,36 @@ package me.purpurcof.modularvanish.api.utils
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
-import java.io.BufferedReader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.charset.StandardCharsets
-import java.util.concurrent.CompletableFuture
 
 class Paste(
     val language: String,
     val content: List<String>,
 ) {
 
-    suspend fun post(): Deferred<String> {
-        val deferred = CompletableDeferred<String>()
-
+    suspend fun post(): Deferred<String> = withContext(Dispatchers.IO) {
         val url = URL(POST_URL)
         val connection = url.openConnection() as HttpURLConnection
-        connection.setRequestMethod("POST")
-        connection.setRequestProperty("User-Agent", USER_AGENT)
-        connection.setRequestProperty("Content-Type", "text/$language")
-        connection.setDoOutput(true)
-        connection.connectTimeout = 10000
+        try {
+            connection.requestMethod = "POST"
+            connection.setRequestProperty("User-Agent", USER_AGENT)
+            connection.setRequestProperty("Content-Type", "text/$language")
+            connection.doOutput = true
+            connection.connectTimeout = 10000
 
-        connection.outputStream.use { os ->
-            val input: ByteArray = content.joinToString("\n").byteInputStream(StandardCharsets.UTF_8).readAllBytes()
-            os.write(input, 0, input.size)
-        }
+            connection.outputStream.use { os ->
+                val input: ByteArray = content.joinToString("\n").byteInputStream(StandardCharsets.UTF_8).readAllBytes()
+                os.write(input, 0, input.size)
+            }
 
-        val responseCode: Int = connection.getResponseCode()
-        if (responseCode == HttpURLConnection.HTTP_OK || responseCode == HttpURLConnection.HTTP_CREATED) {
-            BufferedReader(InputStreamReader(connection.inputStream, StandardCharsets.UTF_8)).use { br ->
-                var inputLine: String?
-                val response = StringBuilder()
-
-                while ((br.readLine().also { inputLine = it }) != null) {
-                    response.append(inputLine)
-                }
-
-                val body = response.toString()
+            val responseCode: Int = connection.responseCode
+            if (responseCode == HttpURLConnection.HTTP_OK || responseCode == HttpURLConnection.HTTP_CREATED) {
+                val body = connection.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
                 val key =
                     runCatching {
                         JsonParser.parseString(body).asJsonObject.get("key").asString
@@ -69,11 +59,12 @@ class Paste(
                         ?: connection.getHeaderField("Location")
                         ?: throw IOException("Paste API did not return a key.")
 
-                deferred.complete(key)
-                return deferred
+                CompletableDeferred(key)
+            } else {
+                throw IOException("Failed to upload content, HTTP response code: $responseCode")
             }
-        } else {
-            throw IOException("Failed to upload content, HTTP response code: $responseCode")
+        } finally {
+            connection.disconnect()
         }
     }
 

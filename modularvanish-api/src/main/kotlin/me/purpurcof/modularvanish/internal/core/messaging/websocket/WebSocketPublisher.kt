@@ -19,10 +19,10 @@
  */
 package me.purpurcof.modularvanish.internal.core.messaging.websocket
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import me.purpurcof.modularvanish.internal.core.messaging.MessageMeta
 import me.purpurcof.modularvanish.internal.core.messaging.MessageSigner
@@ -226,7 +226,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
         return object : WebSocketClient(uri, Draft_6455(), headers, 0) {
             override fun onOpen(handshakedata: ServerHandshake?) {
                 if (!signal.isCompleted) signal.complete(Unit)
-                this.setConnectionLostTimeout(10)
+                this.connectionLostTimeout = 10
                 endpoint.waitingForServer = false
                 endpoint.autoHostAnnounced = false
                 infoRateLimited(endpoint, "Connected to WebSocket server ${uri.host}:${uri.port}")
@@ -381,9 +381,12 @@ open class WebSocketPublisher<P : Any, R : Any>(
             attempt++
             if (replaceClient(endpoint, uri)) {
                 val ok = runCatching {
-                    runBlocking {
-                        withTimeoutOrNull(500) { endpoint.openSignal?.await() } != null && (endpoint.client?.isOpen == true)
+                    val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(500)
+                    while (System.nanoTime() < deadline && !endpoint.shuttingDown) {
+                        if (endpoint.client?.isOpen == true) return@runCatching true
+                        Thread.sleep(5)
                     }
+                    endpoint.client?.isOpen == true
                 }.getOrDefault(false)
                 if (ok) return true
             }
@@ -569,6 +572,8 @@ open class WebSocketPublisher<P : Any, R : Any>(
             try {
                 withTimeoutOrNull(500) { endpoint.openSignal?.await() }
                 ws.send(payload.asJson(messageMeta.id()))
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 logger.warning("Failed to publish payload (id: ${messageMeta.id()}): ${e.message}")
             }
