@@ -47,6 +47,29 @@ class HealthServiceTest {
     }
 
     @Test
+    fun `remote reports are capped`() {
+        repeat(300) { HealthService.record(report("lobby-$it")) }
+
+        assertEquals(256, HealthService.reports().size)
+    }
+
+    @Test
+    fun `known reports can still be updated at the cap`() {
+        repeat(256) { HealthService.record(report("lobby-$it")) }
+
+        HealthService.record(report("lobby-0", pluginVersion = "9.9.9"))
+
+        assertEquals("9.9.9", HealthService.reports().first { it.serverId == "lobby-0" }.pluginVersion)
+    }
+
+    @Test
+    fun `overlong server ids are ignored`() {
+        HealthService.record(report("l".repeat(257)))
+
+        assertTrue(HealthService.reports().isEmpty())
+    }
+
+    @Test
     fun `a single report has no warnings`() {
         val warnings = HealthService.warnings(listOf(report("lobby-1")))
 

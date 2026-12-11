@@ -34,6 +34,9 @@ object HealthService {
 
     private const val SLOW_RESPONSE_MILLIS = 1_000L
 
+    private const val MAX_REMOTE_REPORTS = 256
+    private const val MAX_SERVER_ID_LENGTH = 256
+
     private val remoteReports = ConcurrentHashMap<String, HealthReport>()
 
     private val respondedServers = ConcurrentHashMap.newKeySet<String>()
@@ -68,6 +71,8 @@ object HealthService {
     @JvmStatic
     fun record(report: HealthReport) {
         if (report.serverId == Platform.get().serverId) return
+        if (report.serverId.length > MAX_SERVER_ID_LENGTH) return
+        if (!remoteReports.containsKey(report.serverId) && remoteReports.size >= MAX_REMOTE_REPORTS) return
 
         val startedAt = requestStartedAt
         val responseMillis = if (startedAt > 0) {
