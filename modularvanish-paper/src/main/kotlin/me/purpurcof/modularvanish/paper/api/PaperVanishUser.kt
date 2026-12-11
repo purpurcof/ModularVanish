@@ -60,19 +60,18 @@ open class PaperVanishUser(
         VanishAPI.get().getCacheService().getUsers()[uniqueId]?.isOnline ?: false
     }
     override var vanishLevel: Int = 0
-        get() = if (Features.getFeature<FeatureLevel>().levelMethod == FeatureLevel.LevelMethod.PERMISSION) {
-            player()?.let { player ->
-                player.effectivePermissions
-                    .filter { it.permission.startsWith("modularvanish.level.") }
-                    .maxOfOrNull { it.permission.substringAfter("modularvanish.level.").toIntOrNull() ?: field }
-                    ?: if (hasPermission(Permissions.VANISH)) {
-                        1
-                    } else {
-                        if (isVanished) 1 else field
-                    }
-            } ?: field
-        } else {
-            field
+        get() {
+            val levelFeature = Features.findFeature<FeatureLevel>() ?: return field
+            if (levelFeature.levelMethod != FeatureLevel.LevelMethod.PERMISSION) return field
+            val player = player() ?: return field
+            return player.effectivePermissions
+                .filter { it.permission.startsWith("modularvanish.level.") }
+                .maxOfOrNull { it.permission.substringAfter("modularvanish.level.").toIntOrNull() ?: field }
+                ?: if (hasPermission(Permissions.VANISH)) {
+                    1
+                } else {
+                    if (isVanished) 1 else field
+                }
         }
 
     fun player(): Player? = Bukkit.getPlayer(uniqueId)

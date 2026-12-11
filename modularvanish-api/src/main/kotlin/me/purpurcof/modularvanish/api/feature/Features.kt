@@ -30,8 +30,20 @@ object Features {
     inline fun <reified T : Feature> getFeature(): T = getFeature(T::class.java)
 
     @JvmStatic
-    fun <T : Feature> getFeature(type: Class<T>): T = registry().findByType(type)
+    fun <T : Feature> getFeature(type: Class<T>): T = findFeature(type)
         ?: throw IllegalArgumentException("Feature `${type.simpleName}` is not registered.")
+
+    /**
+     * Returns the first registered feature of the given type, or `null` when it is not registered.
+     *
+     * Prefer this over [getFeature] in code that can run while features are still being registered,
+     * for example during startup or a reload.
+     */
+    @JvmStatic
+    inline fun <reified T : Feature> findFeature(): T? = findFeature(T::class.java)
+
+    @JvmStatic
+    fun <T : Feature> findFeature(type: Class<T>): T? = registry().findByType(type)
 
     @JvmStatic
     fun getFeatureById(id: String): Feature? = registry().findById(id)

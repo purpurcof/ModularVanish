@@ -94,14 +94,14 @@ object VanishManager : Listener {
         if (!player.isOnline) return
         player.recalculatePermissions()
 
-        val levelFeature = Features.getFeature<FeatureLevel>()
+        val levelFeature = Features.findFeature<FeatureLevel>()
         val viewer = player.getCachedOrCreateVanishUser()
         for (vanishedUser in VanishAPI.get().getCacheService().getVanishUsers().getVanished()) {
             if (vanishedUser.uniqueId == player.uniqueId) continue
             val target = vanishedUser.bukkitAdapt().player() ?: continue
             if (viewer.canSee(vanishedUser)) {
                 player.showPlayer(plugin, target)
-                if (levelFeature.isActive(vanishedUser) && levelFeature.seeAsSpectator) {
+                if (levelFeature != null && levelFeature.isActive(vanishedUser) && levelFeature.seeAsSpectator) {
                     PaperPackets.sendGameModeUpdate(player, target, GameMode.SPECTATOR)
                 }
             } else {
