@@ -62,8 +62,6 @@ open class VelocityVanishUser(
             }
         } ?: field
 
-    override fun stateText(isVanished: Boolean) = if (isVanished) "<green>ON</green>" else "<red>OFF</red>"
-
     fun player(): Player? = VelocityRuntime.getPlayer(uniqueId)
 
     override fun disappear(options: VanishOptions) {
