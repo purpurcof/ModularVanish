@@ -171,9 +171,23 @@ class RedisDatabase(
     }
 
     override suspend fun purgeUsers(serverId: String): Deferred<Boolean> = async {
-        // TODO: only remove users from this server id
-        redis.resource.use { it.del("users") }
-        true
+        redis.resource.use { resource ->
+            val uniqueIds = resource.hgetAll("users")
+                .filterValues { payload -> parseServerId(payload) == serverId }
+                .keys
+                .toList()
+
+            if (uniqueIds.isEmpty()) return@use true
+
+            var removed = false
+            uniqueIds.chunked(PURGE_CHUNK_SIZE).forEach { chunk ->
+                val fields = chunk.toTypedArray()
+                removed = resource.hdel("users", *fields) > 0L || removed
+                removed = resource.hdel("vanish_users", *fields) > 0L || removed
+            }
+
+            removed
+        }
     }
 
     fun <T> async(
@@ -193,8 +207,15 @@ class RedisDatabase(
         ?: Platform.get().serverId
 
     private fun readServerId(resource: Jedis, key: String, uniqueId: UUID): String? = resource.hget(key, uniqueId.toString())
-        ?.let { JsonParser.parseString(it).asJsonObject }
-        ?.let { json ->
-            if (json.has("serverId") && !json.get("serverId").isJsonNull) json.get("serverId").asString else null
-        }
+        ?.let(::parseServerId)
+
+    private fun parseServerId(payload: String): String? = runCatching {
+        JsonParser.parseString(payload).asJsonObject
+    }.getOrNull()?.let { json ->
+        if (json.has("serverId") && !json.get("serverId").isJsonNull) json.get("serverId").asString else null
+    }
+
+    private companion object {
+        private const val PURGE_CHUNK_SIZE = 500
+    }
 }
