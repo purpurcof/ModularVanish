@@ -59,11 +59,7 @@ open class Platform(
             "modularvanish",
             "ModularVanish",
             Logger.getGlobal(),
-            File(".", "modularvanish").apply {
-                if (!this.exists()) {
-                    this.mkdirs()
-                }
-            },
+            File(".", "modularvanish"),
             "modularvanish-virtual-server",
             APIPlatformAdapter(),
         )
