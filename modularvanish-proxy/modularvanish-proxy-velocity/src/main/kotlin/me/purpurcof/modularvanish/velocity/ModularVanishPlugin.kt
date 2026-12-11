@@ -39,6 +39,7 @@ import me.purpurcof.modularvanish.internal.velocity.registerListener
 import me.purpurcof.modularvanish.proxy.config.Settings
 import me.purpurcof.modularvanish.proxy.config.language
 import me.purpurcof.modularvanish.velocity.command.ModularVanishProxyCommandVelocity
+import me.purpurcof.modularvanish.velocity.feature.VelocityFeatures
 import me.purpurcof.modularvanish.velocity.startup.StartupPurge
 import me.purpurcof.modularvanish.velocity.utils.HealthUtils
 import org.slf4j.Logger
@@ -64,6 +65,7 @@ class ModularVanishPlugin @Inject constructor(
         suspendingPluginContainer.initialize(this)
         setInstance(this)
         Platform.get().rootDirectory = dataDirectory.toFile()
+        VelocityFeatures.register()
 
         if (!Platform.setAndRegister(VelocityPlatform())) return
 

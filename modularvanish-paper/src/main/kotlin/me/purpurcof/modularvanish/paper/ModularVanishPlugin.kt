@@ -37,6 +37,7 @@ import me.purpurcof.modularvanish.paper.api.PaperVanishEventBridge
 import me.purpurcof.modularvanish.paper.command.ModularVanishCommand
 import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.config.language
+import me.purpurcof.modularvanish.paper.feature.PaperFeatures
 import me.purpurcof.modularvanish.paper.utils.ServerUtils
 import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
@@ -53,6 +54,7 @@ class ModularVanishPlugin : JavaPlugin() {
     override fun onEnable() {
         CommandApiLifecycle.enable()
         setInstance(this)
+        PaperFeatures.register()
 
         if (!Platform.setAndRegister(PaperPlatform())) {
             Bukkit.getPluginManager().disablePlugin(this)

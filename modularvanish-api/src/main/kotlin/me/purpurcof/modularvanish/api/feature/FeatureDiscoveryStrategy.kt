@@ -26,6 +26,16 @@ interface FeatureDiscoveryStrategy {
     fun discover(platform: Platform): Collection<Class<out Feature>>
 }
 
+/**
+ * Discovery strategy that does not scan anything.
+ *
+ * Use it together with [RegisteredFeatureHandler.registerFeatureClass] when all features are known
+ * at compile time, so startup and reloads do not have to scan the plugin jar.
+ */
+object EmptyFeatureDiscoveryStrategy : FeatureDiscoveryStrategy {
+    override fun discover(platform: Platform): Collection<Class<out Feature>> = emptyList()
+}
+
 object DefaultFeatureDiscoveryStrategy : FeatureDiscoveryStrategy {
     override fun discover(platform: Platform): Collection<Class<out Feature>> {
         val discovered = linkedSetOf<Class<out Feature>>()
