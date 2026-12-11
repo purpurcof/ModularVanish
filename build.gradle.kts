@@ -3,8 +3,6 @@ import com.diffplug.gradle.spotless.SpotlessExtension
 import io.papermc.hangarpublishplugin.model.Platforms
 import net.kyori.indra.licenser.spotless.IndraSpotlessLicenserExtension
 import java.io.ByteArrayOutputStream
-import java.net.HttpURLConnection
-import java.net.URL
 
 plugins {
     java
@@ -29,47 +27,15 @@ fun executeGitCommand(vararg command: String): String {
     return byteOut.toString(Charsets.UTF_8).trim()
 }
 
-fun lastCommitMessages(): String {
-    val url = URL("https://api.github.com/repos/purpurcof/$name/actions/runs?status=success&per_page=1")
-    val connection = url.openConnection() as HttpURLConnection
-    connection.requestMethod = "GET"
-    connection.setRequestProperty("Accept", "application/vnd.github.v3+json")
-    // TODO: fix this
-    /*val response = runCatching { connection.inputStream.bufferedReader().use { it.readText() } }.getOrNull() ?: let {
-        println("Failed to fetch last commit messages from GitHub Actions API: ${connection.responseCode} ${connection.responseMessage}")
-        return "No recent commits found."
-    }
+fun changelogSinceLastTag(): String {
+    val range = runCatching {
+        val tag = executeGitCommand("describe", "--tags", "--abbrev=0", "HEAD^")
+        if (tag.isBlank()) "HEAD" else "$tag..HEAD"
+    }.getOrDefault("HEAD")
 
-    val sha = JsonParser.parseString(response).asJsonObject.getAsJsonArray("workflow_runs").let {
-        if (it.size() == 0) {
-            null
-        } else {
-            it.get(0).asJsonObject.get("head_sha").asString
-        }
-    }
-
-    return if (sha != null) {
-        executeGitCommand("log", "--pretty=format:%C(auto)%h %s %C(blue)<%an>", "$sha..HEAD")
-    } else {
-        "No changes"
-    }*/
-    return "Changelog unavailable due to API changes."
-}
-
-fun lastReleaseCommitMessages(): String {
-    val url = URL("https://api.github.com/repos/purpurcof/$name/releases")
-    val connection = url.openConnection() as HttpURLConnection
-    connection.requestMethod = "GET"
-    connection.setRequestProperty("Accept", "application/vnd.github.v3+json")
-    val response = connection.inputStream.bufferedReader().use { it.readText() }
-    // TODO: fix this
-    /*val previousReleaseVersion = JsonParser.parseString(response).asJsonArray.get(1).asJsonObject.get("tag_name").asString
-
-    val currentProjectVersion = versionString
-
-    return executeGitCommand("log", "--pretty=format:%s%n", "$previousReleaseVersion..$currentProjectVersion")*/
-
-    return "Changelog unavailable due to API changes."
+    return runCatching {
+        executeGitCommand("log", "--pretty=format:%h %s <%an>", range)
+    }.getOrNull().orEmpty().ifBlank { "No changes" }
 }
 
 val versionString: String = findProperty("version")!! as String
@@ -79,7 +45,7 @@ val publishVersion = if (isRelease) versionString else "$versionString-build.${S
 val commitVersion = publishVersion + "-" + (System.getenv("GITHUB_SHA")?.substring(0, 7) ?: "local")
 version = commitVersion
 
-val changelogContent: String = if (isRelease) lastReleaseCommitMessages() else lastCommitMessages()
+val changelogContent: String = changelogSinceLastTag()
 
 /*
 tasks {
