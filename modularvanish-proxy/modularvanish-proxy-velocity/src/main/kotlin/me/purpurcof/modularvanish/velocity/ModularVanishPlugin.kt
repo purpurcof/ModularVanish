@@ -39,6 +39,7 @@ import me.purpurcof.modularvanish.proxy.config.Settings
 import me.purpurcof.modularvanish.proxy.config.language
 import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI
 import me.purpurcof.modularvanish.velocity.command.ModularVanishProxyCommandVelocity
+import me.purpurcof.modularvanish.velocity.startup.StartupPurge
 import me.purpurcof.modularvanish.velocity.utils.HealthUtils
 import org.slf4j.Logger
 import java.io.File
@@ -89,21 +90,8 @@ class ModularVanishPlugin @Inject constructor(
 
         registerListener(VanishManager)
 
-        // TODO: move this somewhere else. it's not something to be on main class and the main initialization method
         launch {
-            if (Settings.get().general.purgeOnlineHistoryOnStartup) {
-                for (onlineServer in server.allServers) {
-                    VanishAPI.get().getDatabase().purgeUsers(onlineServer.serverInfo.name)
-                }
-                VanishAPI.get().getDatabase().purgeUsers(Settings.get().general.serverId)
-            }
-
-            if (Settings.get().general.purgeUsersOnStartup) {
-                for (user in VanishAPI.get().getDatabase().getUsers().await()) {
-                    user.isOnline = false
-                    user.save()
-                }
-            }
+            StartupPurge.run(server)
         }
     }
 
