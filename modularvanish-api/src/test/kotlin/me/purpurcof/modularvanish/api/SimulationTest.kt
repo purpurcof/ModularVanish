@@ -45,6 +45,8 @@ class SimulationTest {
         @BeforeAll
         @JvmStatic
         fun setPlatform() {
+            // Always start from a clean database so local runs match a fresh CI checkout.
+            File("./modularvanish-test").deleteRecursively()
             Platform.setAndRegister(
                 Platform(
                     "modularvanish-test-suite",

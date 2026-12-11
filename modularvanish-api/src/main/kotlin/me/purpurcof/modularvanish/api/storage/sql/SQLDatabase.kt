@@ -76,11 +76,18 @@ class SQLDatabase(
     override suspend fun initialize(): Deferred<Boolean> {
         transaction {
             val tableArray = tables.toTypedArray()
-            buildList {
-                addAll(SchemaUtils.createStatements(*tableArray))
-                addAll(SchemaUtils.addMissingColumnsStatements(*tableArray, withLogs = false))
-                addAll(SchemaUtils.checkMappingConsistence(*tableArray, withLogs = false))
-            }.distinct().forEach { exec(it) }
+
+            // Create statements have to be executed before the metadata is inspected,
+            // otherwise missing tables make the column lookup fail on a fresh database.
+            val createStatements = SchemaUtils.createStatements(*tableArray)
+            createStatements.forEach { exec(it) }
+
+            val alterStatements = SchemaUtils.addMissingColumnsStatements(*tableArray, withLogs = false)
+            alterStatements.forEach { exec(it) }
+
+            SchemaUtils.checkMappingConsistence(*tableArray, withLogs = false)
+                .filter { statement -> statement !in createStatements && statement !in alterStatements }
+                .forEach { exec(it) }
         }
         return CompletableDeferred(true)
     }
