@@ -78,7 +78,14 @@ open class VelocityVanishUser(
         saveAppear(event.options)
     }
 
-    override fun hasPermission(permission: String): Boolean = player()?.hasPermission(permission) == true
+    override fun hasPermission(permission: String): Boolean {
+        val luckPermsHook = Features.getFeatureById("hook_luckperms") as? FeatureHookLuckPerms
+        return if (luckPermsHook?.isActive() == true && luckPermsHook.checkPermissionViaLuckPerms) {
+            luckPermsHook.hasPermission(uniqueId, permission)
+        } else {
+            player()?.hasPermission(permission) == true
+        }
+    }
 
     companion object {
         @JvmStatic
