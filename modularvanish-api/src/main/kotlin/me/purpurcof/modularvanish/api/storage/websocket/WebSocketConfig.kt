@@ -28,6 +28,9 @@ class WebSocketConfig(
     val uri: String = "ws://localhost:8083",
     @YamlComment("If true, when no websocket server is listening on the configured URI port, this node will host one locally.")
     val autoHostOnPort: Boolean = true,
-    @YamlComment("Bind address used when autoHostOnPort is enabled.")
-    val hostWhenAutoHosting: String = "0.0.0.0",
+    @YamlComment(
+        "Bind address used when autoHostOnPort is enabled.",
+        "Keep 127.0.0.1 unless another node has to connect to this server; the embedded server is unauthenticated unless signing-secret is set.",
+    )
+    val hostWhenAutoHosting: String = "127.0.0.1",
 )

@@ -30,6 +30,7 @@ import me.purpurcof.modularvanish.api.event.VanishEventBus
 import me.purpurcof.modularvanish.api.health.HealthReport
 import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.api.message.HealthPayload
+import me.purpurcof.modularvanish.api.message.MessageConfig
 import me.purpurcof.modularvanish.api.message.MessagingCategoryTypes
 import me.purpurcof.modularvanish.api.message.MessagingService
 import me.purpurcof.modularvanish.api.message.VanishEventPayload
@@ -54,6 +55,7 @@ class WebSocketMessagingService(
         dispatcher = dispatcher,
         autoHostOnPort = config.autoHostOnPort,
         hostWhenAutoHosting = config.hostWhenAutoHosting,
+        secret = MessageConfig.get().signingSecret.takeIf { it.isNotEmpty() },
     )
 
     val syncUserPublisher = SyncUserPublisher().apply { this.register() }

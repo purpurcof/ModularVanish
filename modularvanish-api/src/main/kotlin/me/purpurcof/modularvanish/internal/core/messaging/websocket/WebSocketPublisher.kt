@@ -25,6 +25,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import me.purpurcof.modularvanish.internal.core.messaging.MessageMeta
+import me.purpurcof.modularvanish.internal.core.messaging.MessageSigner
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadBehaviour
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper.Companion.asJson
@@ -34,8 +35,12 @@ import me.purpurcof.modularvanish.internal.core.messaging.Publisher
 import me.purpurcof.modularvanish.internal.core.utils.CoroutineUtils.launch
 import org.java_websocket.WebSocket
 import org.java_websocket.client.WebSocketClient
+import org.java_websocket.drafts.Draft
+import org.java_websocket.drafts.Draft_6455
+import org.java_websocket.exceptions.InvalidHandshakeException
 import org.java_websocket.handshake.ClientHandshake
 import org.java_websocket.handshake.ServerHandshake
+import org.java_websocket.handshake.ServerHandshakeBuilder
 import org.java_websocket.server.WebSocketServer
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -66,6 +71,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
             val uri: URI,
             val autoHostOnPort: Boolean,
             val hostWhenAutoHosting: String,
+            val secret: String?,
         )
 
         private data class ServerLease(
@@ -133,6 +139,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
             uri = connectionMeta.uri,
             autoHostOnPort = connectionMeta.autoHostOnPort,
             hostWhenAutoHosting = connectionMeta.hostWhenAutoHosting,
+            secret = connectionMeta.secret,
         )
 
         return ENDPOINT_REGISTRY.compute(key) { _, existing ->
@@ -202,13 +209,21 @@ open class WebSocketPublisher<P : Any, R : Any>(
         return false
     }
 
+    private fun authHeaders(secret: String?): Map<String, String> = if (secret.isNullOrEmpty()) emptyMap() else mapOf("Authorization" to "Bearer $secret")
+
+    private fun isLoopback(host: String): Boolean = when (host.trim().lowercase()) {
+        "localhost", "127.0.0.1", "::1", "0:0:0:0:0:0:0:1" -> true
+        else -> false
+    }
+
     private fun dispatchInbound(endpoint: SharedEndpoint, message: String) {
         endpoint.publishers.forEach { it.handleMessage(message) }
     }
 
     private fun buildClient(endpoint: SharedEndpoint, uri: URI): WebSocketClient {
         val signal = CompletableDeferred<Unit>().also { endpoint.openSignal = it }
-        return object : WebSocketClient(uri) {
+        val headers = authHeaders(endpoint.key.secret)
+        return object : WebSocketClient(uri, Draft_6455(), headers, 0) {
             override fun onOpen(handshakedata: ServerHandshake?) {
                 if (!signal.isCompleted) signal.complete(Unit)
                 this.setConnectionLostTimeout(10)
@@ -274,6 +289,18 @@ open class WebSocketPublisher<P : Any, R : Any>(
             }
 
             val srv = object : WebSocketServer(InetSocketAddress(bindHost, port)) {
+                override fun onWebsocketHandshakeReceivedAsServer(
+                    conn: WebSocket,
+                    draft: Draft,
+                    request: ClientHandshake,
+                ): ServerHandshakeBuilder {
+                    val secret = endpoint.key.secret
+                    if (!secret.isNullOrEmpty() && !MessageSigner.matches("Bearer $secret", request.getFieldValue("Authorization"))) {
+                        throw InvalidHandshakeException("Unauthorized")
+                    }
+                    return super.onWebsocketHandshakeReceivedAsServer(conn, draft, request)
+                }
+
                 override fun onOpen(conn: WebSocket, handshake: ClientHandshake?) {}
                 override fun onClose(conn: WebSocket, code: Int, reason: String?, remote: Boolean) {}
                 override fun onMessage(conn: WebSocket, message: String?) {
@@ -394,15 +421,25 @@ open class WebSocketPublisher<P : Any, R : Any>(
                 return false
             }
 
+            val requestedHost = endpoint.key.hostWhenAutoHosting
+            val insecureBind = endpoint.key.secret.isNullOrEmpty() && !isLoopback(requestedHost)
+            val bindHost = if (insecureBind) "127.0.0.1" else requestedHost
+
             if (!endpoint.autoHostAnnounced) {
                 endpoint.autoHostAnnounced = true
+                if (insecureBind) {
+                    endpoint.logger.warning(
+                        "Refusing to host an unauthenticated WebSocket server on $requestedHost; binding to 127.0.0.1 instead. " +
+                            "Set `signing-secret` in message.yml to allow remote connections.",
+                    )
+                }
                 endpoint.logger.info(
                     "No active WebSocket server on ${targetUri.host}:${targetUri.port}. " +
-                        "Attempting to auto-host on ${endpoint.key.hostWhenAutoHosting}:${targetUri.port}.",
+                        "Attempting to auto-host on $bindHost:${targetUri.port}.",
                 )
             }
 
-            startServer(endpoint, endpoint.key.hostWhenAutoHosting, targetUri.port)
+            startServer(endpoint, bindHost, targetUri.port)
             try {
                 Thread.sleep(200)
             } catch (_: InterruptedException) {}
