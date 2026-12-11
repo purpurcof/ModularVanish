@@ -20,12 +20,10 @@
 package me.purpurcof.modularvanish.api
 
 import com.google.gson.*
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.future.asCompletableFuture
 import kotlinx.coroutines.runBlocking
-import me.purpurcof.modularvanish.api.User.Companion.user
 import me.purpurcof.modularvanish.api.event.UserUnVanishEvent
 import me.purpurcof.modularvanish.api.event.UserVanishEvent
 import me.purpurcof.modularvanish.api.event.VanishEventBus
@@ -109,16 +107,12 @@ interface VanishUser : User {
     fun canSee(otherVanishUser: VanishUser): Boolean = VanishAPI.get().canSee(this, otherVanishUser)
 
     @JvmSynthetic
-    override suspend fun save(): Deferred<Boolean> {
-        val deferred = CompletableDeferred<Boolean>()
-        async(VanishAPI.get().getDatabase().dispatcher) {
-            listOf(
-                super.save(),
-                VanishAPI.get().getDatabase().saveVanishUser(this@VanishUser),
-            ).awaitAll()
-            deferred.complete(true)
-        }
-        return deferred
+    override suspend fun save(): Deferred<Boolean> = async(VanishAPI.get().getDatabase().dispatcher) {
+        listOf(
+            super.save(),
+            VanishAPI.get().getDatabase().saveVanishUser(this@VanishUser),
+        ).awaitAll()
+        true
     }
 
     override fun saveBlocking(): Boolean = runBlocking { save().await() }
@@ -127,30 +121,20 @@ interface VanishUser : User {
         save().await()
     }.asCompletableFuture()
 
-    override suspend fun delete(): Deferred<Boolean> {
-        val deferred = CompletableDeferred<Boolean>()
-        async(VanishAPI.get().getDatabase().dispatcher) {
-            VanishAPI.get().getDatabase().removeVanishUser(uniqueId).await()
-            VanishAPI.get().getMessagingService().syncVanishUser(this@VanishUser).await()
-            VanishAPI.get().getCacheService().getVanishUsers().remove(uniqueId)
-
-            deferred.complete(true)
-        }
-
-        return deferred
+    override suspend fun delete(): Deferred<Boolean> = async(VanishAPI.get().getDatabase().dispatcher) {
+        VanishAPI.get().getDatabase().removeVanishUser(uniqueId).await()
+        VanishAPI.get().getMessagingService().syncVanishUser(this@VanishUser).await()
+        VanishAPI.get().getCacheService().getVanishUsers().remove(uniqueId)
+        true
     }
 
     @JvmSynthetic
-    override suspend fun sync(): Deferred<Boolean> {
-        val deferred = CompletableDeferred<Boolean>()
-        async(VanishAPI.get().getDatabase().dispatcher) {
-            listOf(
-                super.sync(),
-                VanishAPI.get().getMessagingService().syncVanishUser(this@VanishUser),
-            ).awaitAll()
-            deferred.complete(true)
-        }
-        return deferred
+    override suspend fun sync(): Deferred<Boolean> = async(VanishAPI.get().getDatabase().dispatcher) {
+        listOf(
+            super.sync(),
+            VanishAPI.get().getMessagingService().syncVanishUser(this@VanishUser),
+        ).awaitAll()
+        true
     }
 
     override fun syncBlocking(): Boolean = runBlocking { sync().await() }

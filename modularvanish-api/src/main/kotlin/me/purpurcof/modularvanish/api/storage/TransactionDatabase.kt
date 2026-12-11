@@ -48,8 +48,8 @@ class TransactionDatabase : Database {
                 DatabaseType.SQL -> {
                     databaseTypes[DatabaseType.SQL] = try {
                         SQLDatabase(StorageConfig.get()).also { sqlDatabase ->
-                            sqlDatabase.connect()
-                            sqlDatabase.initialize()
+                            sqlDatabase.connect().await()
+                            sqlDatabase.initialize().await()
                         }
                     } catch (e: Exception) {
                         databaseConnected = false
@@ -61,8 +61,8 @@ class TransactionDatabase : Database {
                 DatabaseType.REDIS -> {
                     databaseTypes[DatabaseType.REDIS] = try {
                         RedisDatabase(StorageConfig.get()).also { redisDatabase ->
-                            redisDatabase.connect()
-                            redisDatabase.initialize()
+                            redisDatabase.connect().await()
+                            redisDatabase.initialize().await()
                         }
                     } catch (e: Exception) {
                         databaseConnected = false

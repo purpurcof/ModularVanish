@@ -34,7 +34,7 @@ class RedisConnection(
 
     lateinit var redis: JedisPool
 
-    suspend fun initialize(): Deferred<Boolean> {
+    fun initialize(): Deferred<Boolean> {
         redis = when (config.type) {
             RedisConfig.RedisType.STANDALONE -> {
                 val address = HostAndPort(config.standalone.host, config.standalone.port)

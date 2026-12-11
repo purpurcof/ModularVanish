@@ -28,7 +28,6 @@ import me.purpurcof.modularvanish.api.health.HealthReport
 import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.api.message.types.RedisMessagingService
 import me.purpurcof.modularvanish.api.message.types.WebSocketMessagingService
-import me.purpurcof.modularvanish.api.utils.Gson
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
 import me.purpurcof.modularvanish.internal.core.messaging.MessageSigner
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper
@@ -58,7 +57,7 @@ class TypedMessagingService : MessagingService {
         this.enabled = enabled
         MessageSigner.configure(MessageConfig.get().signingSecret)
         if (!enabled) {
-            shutdown()
+            shutdown().await()
             return CompletableDeferred(true)
         }
         if (messageTypes.isNotEmpty()) {
@@ -74,12 +73,12 @@ class TypedMessagingService : MessagingService {
 
         val messagingTypes = MessageConfig.get().categoryTypes.map { it.type }.distinct()
         for (method in messagingTypes) {
-            when {
-                method == MessagingTypes.REDIS -> {
+            when (method) {
+                MessagingTypes.REDIS -> {
                     messageTypes[MessagingTypes.REDIS] = try {
                         RedisMessagingService(MessageConfig.get().redis, dispatcher).also { redisMessaging ->
-                            redisMessaging.connection.connect()
-                            redisMessaging.connection.initialize()
+                            redisMessaging.connection.connect().await()
+                            redisMessaging.connection.initialize().await()
                         }
                     } catch (e: Exception) {
                         messagingConnected = false
@@ -88,7 +87,7 @@ class TypedMessagingService : MessagingService {
                     }
                 }
 
-                method == MessagingTypes.WEBSOCKET -> {
+                MessagingTypes.WEBSOCKET -> {
                     messageTypes[MessagingTypes.WEBSOCKET] = try {
                         WebSocketMessagingService(MessageConfig.get().webSocketConfig, dispatcher)
                     } catch (e: Exception) {
@@ -105,7 +104,7 @@ class TypedMessagingService : MessagingService {
 
     override suspend fun reload(enabled: Boolean): Deferred<Boolean> {
         if (!enabled) {
-            shutdown()
+            shutdown().await()
             return CompletableDeferred(true)
         }
 
@@ -113,7 +112,7 @@ class TypedMessagingService : MessagingService {
             return CompletableDeferred(true)
         }
 
-        shutdown()
+        shutdown().await()
         return initialize(true)
     }
 

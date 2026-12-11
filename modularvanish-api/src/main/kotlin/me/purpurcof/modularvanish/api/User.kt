@@ -148,24 +148,19 @@ interface User {
         save().await()
     }.asCompletableFuture()
 
-    suspend fun delete(): Deferred<Boolean> {
-        val deferred = CompletableDeferred<Boolean>()
-        async(VanishAPI.get().getDatabase().dispatcher) {
-            VanishAPI.get().getDatabase().removeUser(uniqueId).await()
-            VanishAPI.get().getMessagingService().syncUser(this@User).await()
-            VanishAPI.get().getCacheService().getUsers().remove(uniqueId)
+    suspend fun delete(): Deferred<Boolean> = async(VanishAPI.get().getDatabase().dispatcher) {
+        VanishAPI.get().getDatabase().removeUser(uniqueId).await()
+        VanishAPI.get().getMessagingService().syncUser(this@User).await()
+        VanishAPI.get().getCacheService().getUsers().remove(uniqueId)
 
-            val vanishedUser = VanishAPI.get().getDatabase().getVanishUser(uniqueId).await()
-            if (vanishedUser != null) {
-                VanishAPI.get().getDatabase().removeVanishUser(uniqueId).await()
-                VanishAPI.get().getMessagingService().syncVanishUser(vanishedUser).await()
-                VanishAPI.get().getCacheService().getVanishUsers().remove(uniqueId)
-            }
-
-            deferred.complete(true)
+        val vanishedUser = VanishAPI.get().getDatabase().getVanishUser(uniqueId).await()
+        if (vanishedUser != null) {
+            VanishAPI.get().getDatabase().removeVanishUser(uniqueId).await()
+            VanishAPI.get().getMessagingService().syncVanishUser(vanishedUser).await()
+            VanishAPI.get().getCacheService().getVanishUsers().remove(uniqueId)
         }
 
-        return deferred
+        true
     }
 
     /**

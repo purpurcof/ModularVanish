@@ -105,7 +105,7 @@ class FeatureState(
             user.sendMessageWithPrefix(language.vanish.noPermissionToKeepVanished, Placeholder.unparsed("permission", Permissions.VANISH.permission()))
             user.appear(vanishJoinOptions)
             launch {
-                user.delete()
+                user.delete().await()
             }
             return
         }
@@ -124,7 +124,7 @@ class FeatureState(
         }
 
         launch {
-            user.save()
+            user.save().await()
         }
 
         return

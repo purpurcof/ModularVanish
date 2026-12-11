@@ -44,6 +44,7 @@ import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper
 import me.purpurcof.modularvanish.internal.core.messaging.websocket.WebSocketConnectionMeta
 import me.purpurcof.modularvanish.internal.core.messaging.websocket.WebSocketPublisher
 import me.purpurcof.modularvanish.internal.core.utils.async
+import me.purpurcof.modularvanish.internal.core.utils.launch
 import java.net.URI
 import java.util.*
 
@@ -73,7 +74,7 @@ class WebSocketMessagingService(
         ),
         SyncMessagePublisher<User> {
         override fun handle(payload: User): Boolean? {
-            async(VanishAPI.get().getDatabase().dispatcher) {
+            launch(VanishAPI.get().getDatabase().dispatcher) {
                 if (VanishAPI.get().getDatabase().hasUser(payload.uniqueId).await()) {
                     VanishAPI.get().getCacheService().getUsers().put(payload.uniqueId, payload)
                 } else {
@@ -104,7 +105,7 @@ class WebSocketMessagingService(
         ),
         SyncMessagePublisher<VanishUser> {
         override fun handle(payload: VanishUser): Boolean? {
-            async(VanishAPI.get().getDatabase().dispatcher) {
+            launch(VanishAPI.get().getDatabase().dispatcher) {
                 if (VanishAPI.get().getDatabase().hasVanishUser(payload.uniqueId).await()) {
                     VanishAPI.get().getCacheService().getVanishUsers().put(payload.uniqueId, payload)
                 } else {
@@ -165,8 +166,8 @@ class WebSocketMessagingService(
                 return null
             }
 
-            async(dispatcher) {
-                val report = HealthService.localReport() ?: return@async
+            launch(dispatcher) {
+                val report = HealthService.localReport() ?: return@launch
                 HealthService.record(report)
                 publishOneWay(PayloadWrapper(payload = HealthPayload(report)))
             }

@@ -51,7 +51,7 @@ class RedisDatabase(
     lateinit var redis: JedisPool
 
     override suspend fun initialize(): Deferred<Boolean> {
-        connection.initialize()
+        connection.initialize().await()
         redis = connection.redis
         connected = connection.connected
         return CompletableDeferred(connected)
@@ -66,39 +66,39 @@ class RedisDatabase(
     }
 
     override suspend fun getVanishUser(uniqueId: UUID): Deferred<VanishUser?> = async {
-        redis.resource.use {
-            it.hget("vanish_users", uniqueId.toString())
-                ?.let {
-                    Gson.get().fromJson(JsonParser.parseString(it), VanishUser::class.java)
+        redis.resource.use { connection ->
+            connection.hget("vanish_users", uniqueId.toString())
+                ?.let { json ->
+                    Gson.get().fromJson(JsonParser.parseString(json), VanishUser::class.java)
                 }
                 ?.adapt()
         }
     }
 
     override suspend fun getVanishUsers(): Deferred<List<VanishUser>> = async {
-        redis.resource.use {
-            it.hgetAll("vanish_users")
-                .map {
-                    Gson.get().fromJson(JsonParser.parseString(it.value), VanishUser::class.java).adapt()
+        redis.resource.use { connection ->
+            connection.hgetAll("vanish_users")
+                .map { entry ->
+                    Gson.get().fromJson(JsonParser.parseString(entry.value), VanishUser::class.java).adapt()
                 }
         }
     }
 
     override suspend fun getUser(uniqueId: UUID): Deferred<User?> = async {
-        redis.resource.use {
-            it
+        redis.resource.use { connection ->
+            connection
                 .hget("users", uniqueId.toString())
-                ?.let {
-                    Gson.get().fromJson(JsonParser.parseString(it), User::class.java)
+                ?.let { json ->
+                    Gson.get().fromJson(JsonParser.parseString(json), User::class.java)
                 }
         }
     }
 
     override suspend fun getUsers(): Deferred<List<User>> = async {
-        redis.resource.use {
-            it
+        redis.resource.use { connection ->
+            connection
                 .hgetAll("users")
-                .map { Gson.get().fromJson(JsonParser.parseString(it.value), User::class.java) }
+                .map { entry -> Gson.get().fromJson(JsonParser.parseString(entry.value), User::class.java) }
         }
     }
 

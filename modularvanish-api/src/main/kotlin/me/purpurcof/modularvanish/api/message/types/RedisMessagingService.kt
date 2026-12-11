@@ -22,7 +22,6 @@ package me.purpurcof.modularvanish.api.message.types
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.delay
-import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishAPI
@@ -45,6 +44,7 @@ import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper
 import me.purpurcof.modularvanish.internal.core.messaging.redis.RedisConnectionMeta
 import me.purpurcof.modularvanish.internal.core.messaging.redis.RedisPublisher
 import me.purpurcof.modularvanish.internal.core.utils.async
+import me.purpurcof.modularvanish.internal.core.utils.launch
 import java.util.UUID
 
 class RedisMessagingService(
@@ -59,7 +59,7 @@ class RedisMessagingService(
     override val healthCheckPublisher = HealthCheckPublisher().apply { this.register() }
 
     override suspend fun shutdown(): Deferred<Boolean> {
-        super.shutdown()
+        super.shutdown().await()
 
         if (connection.connected) {
             connection.disconnect().await()
@@ -76,7 +76,7 @@ class RedisMessagingService(
         ),
         SyncMessagePublisher<User> {
         override fun handle(payload: User): Boolean? {
-            async(VanishAPI.get().getDatabase().dispatcher) {
+            launch(VanishAPI.get().getDatabase().dispatcher) {
                 if (VanishAPI.get().getDatabase().hasUser(payload.uniqueId).await()) {
                     VanishAPI.get().getCacheService().getUsers().put(payload.uniqueId, payload)
                 } else {
@@ -107,7 +107,7 @@ class RedisMessagingService(
         ),
         SyncMessagePublisher<VanishUser> {
         override fun handle(payload: VanishUser): Boolean? {
-            async(VanishAPI.get().getDatabase().dispatcher) {
+            launch(VanishAPI.get().getDatabase().dispatcher) {
                 if (VanishAPI.get().getDatabase().hasVanishUser(payload.uniqueId).await()) {
                     VanishAPI.get().getCacheService().getVanishUsers().put(payload.uniqueId, payload)
                 } else {
@@ -168,8 +168,8 @@ class RedisMessagingService(
                 return null
             }
 
-            async(dispatcher) {
-                val report = HealthService.localReport() ?: return@async
+            launch(dispatcher) {
+                val report = HealthService.localReport() ?: return@launch
                 HealthService.record(report)
                 publishOneWay(PayloadWrapper(payload = HealthPayload(report)))
             }
