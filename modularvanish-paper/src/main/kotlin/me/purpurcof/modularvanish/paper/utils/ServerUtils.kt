@@ -34,11 +34,18 @@ import me.purpurcof.modularvanish.internal.paper.plugin
 import me.purpurcof.modularvanish.internal.paper.server
 import me.purpurcof.modularvanish.paper.config.Settings
 import org.bukkit.plugin.Plugin
+import java.lang.management.ManagementFactory
 import java.time.Instant
 
 object ServerUtils {
 
     val gson = GsonBuilder().setPrettyPrinting().create()
+
+    private val totalSystemMemory: Long? by lazy {
+        runCatching {
+            (ManagementFactory.getOperatingSystemMXBean() as? com.sun.management.OperatingSystemMXBean)?.totalMemorySize
+        }.getOrNull()?.takeIf { it > 0 }
+    }
 
     fun getHealthReport(): HealthReport {
         val features = Features.features()
@@ -72,17 +79,16 @@ object ServerUtils {
             },
         )
 
-        // TODO: re-add system info
         jsonObject.add(
             "machine",
             JsonObject().apply {
                 this.addProperty("operating-system", System.getProperty("os.name"))
-//            this.addProperty("processor", SystemInfo().hardware.processor.processorIdentifier.name)
+                this.addProperty("processor", System.getenv("PROCESSOR_IDENTIFIER") ?: System.getProperty("os.arch"))
                 this.addProperty("available-processors", Runtime.getRuntime().availableProcessors())
                 this.addProperty("free-memory", Runtime.getRuntime().freeMemory() / 1024)
                 val maxMemory = Runtime.getRuntime().maxMemory()
                 this.addProperty("max-memory", if (maxMemory == Long.MAX_VALUE) -1 else (maxMemory / 1024))
-//            this.addProperty("system-memory", SystemInfo().hardware.memory.total / 1024)
+                this.addProperty("system-memory", totalSystemMemory?.let { it / 1024 } ?: -1)
             },
         )
 
