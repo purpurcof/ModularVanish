@@ -111,18 +111,19 @@ allprojects {
         }
 
         extensions.configure<SpotlessExtension>("spotless") {
+            // Exclusions are rooted at src: a leading **/ makes Gradle scan the whole project directory.
             java {
                 target("src/**/*.java")
-                targetExclude("**/generated/**", "**/build/**", "**/docs/**")
+                targetExclude("src/**/generated/**", "src/**/build/**", "src/**/docs/**")
             }
             kotlin {
                 target("src/**/*.kt")
-                targetExclude("**/generated/**", "**/build/**", "**/docs/**")
+                targetExclude("src/**/generated/**", "src/**/build/**", "src/**/docs/**")
                 ktlint(libs.versions.ktlint.get())
             }
             groovy {
                 target("src/**/*.groovy")
-                targetExclude("**/generated/**", "**/build/**", "**/docs/**")
+                targetExclude("src/**/generated/**", "src/**/build/**", "src/**/docs/**")
             }
         }
 
