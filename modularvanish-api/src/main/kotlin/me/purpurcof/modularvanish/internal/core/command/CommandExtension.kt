@@ -21,7 +21,4 @@ package me.purpurcof.modularvanish.internal.core.command
 
 interface CommandExtension {
     fun register()
-
-    fun unregister() {
-    }
 }

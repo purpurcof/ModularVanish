@@ -19,7 +19,6 @@
  */
 package me.purpurcof.modularvanish.internal.paper.command
 
-import dev.jorel.commandapi.CommandAPI
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.IStringTooltip
 import dev.jorel.commandapi.SuggestionInfo
@@ -45,13 +44,6 @@ abstract class PaperCommand(
 
         build(command)
         command.register(plugin)
-    }
-
-    final override fun unregister() {
-        CommandAPI.unregister(name, true)
-        aliases.forEach {
-            CommandAPI.unregister(it, true)
-        }
     }
 
     protected abstract fun build(command: CommandAPICommand)

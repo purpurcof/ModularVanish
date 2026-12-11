@@ -20,7 +20,6 @@
 package me.purpurcof.modularvanish.internal.velocity.command
 
 import com.velocitypowered.api.command.CommandSource
-import dev.jorel.commandapi.CommandAPI
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.SuggestionInfo
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
@@ -42,13 +41,6 @@ abstract class VelocityCommand(
 
         build(command)
         command.register(plugin.instance)
-    }
-
-    final override fun unregister() {
-        CommandAPI.unregister(name, true)
-        aliases.forEach {
-            CommandAPI.unregister(it, true)
-        }
     }
 
     protected abstract fun build(command: CommandAPICommand)
