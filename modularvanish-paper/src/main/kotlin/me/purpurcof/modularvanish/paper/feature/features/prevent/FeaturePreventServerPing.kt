@@ -26,8 +26,6 @@ import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.internal.paper.PaperRuntime
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.event.EventHandler
@@ -48,10 +46,6 @@ class FeaturePreventServerPing : ListenedFeature() {
         val vanishedPlayers = VanishAPI.get().getCacheService().getVanishUsers().getVanished().filter { it.bukkitAdapt().player() != null }
         event.numPlayers -= vanishedPlayers.count()
         val vanishedIds = vanishedPlayers.mapTo(HashSet()) { it.uniqueId }
-        if (PaperRuntime.isPaper && ServerVersion.supports(21)) {
-            event.listedPlayers.removeIf { profile -> profile.id in vanishedIds }
-        } else {
-            event.playerSample.removeIf { profile -> profile.id in vanishedIds }
-        }
+        event.listedPlayers.removeIf { profile -> profile.id in vanishedIds }
     }
 }

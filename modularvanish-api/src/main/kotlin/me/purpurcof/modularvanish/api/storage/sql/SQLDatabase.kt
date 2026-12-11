@@ -40,7 +40,7 @@ import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
-import org.jetbrains.exposed.v1.jdbc.transactions.experimental.suspendedTransactionAsync
+import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.upsert
 import java.util.*
@@ -75,10 +75,12 @@ class SQLDatabase(
 
     override suspend fun initialize(): Deferred<Boolean> {
         transaction {
-            SchemaUtils.createMissingTablesAndColumns(
-                *tables.toTypedArray(),
-                withLogs = false,
-            )
+            val tableArray = tables.toTypedArray()
+            buildList {
+                addAll(SchemaUtils.createStatements(*tableArray))
+                addAll(SchemaUtils.addMissingColumnsStatements(*tableArray, withLogs = false))
+                addAll(SchemaUtils.checkMappingConsistence(*tableArray, withLogs = false))
+            }.distinct().forEach { exec(it) }
         }
         return CompletableDeferred(true)
     }
@@ -245,7 +247,7 @@ class SQLDatabase(
         }
     }
 
-    private fun Transaction.vanishUserFromResult(result: ResultRow): VanishUser = VanishUser.Generic(
+    private fun vanishUserFromResult(result: ResultRow): VanishUser = VanishUser.Generic(
         result[VanishUser.Schema.uniqueId],
         result[User.Schema.username],
         result[User.Schema.serverId],
@@ -255,14 +257,14 @@ class SQLDatabase(
         optionsFromResult(result),
     )
 
-    private fun Transaction.userFromResult(result: ResultRow): User = User.Generic(
+    private fun userFromResult(result: ResultRow): User = User.Generic(
         result[User.Schema.uniqueId],
         result[User.Schema.username],
         result[User.Schema.isOnline],
         result[User.Schema.serverId],
     )
 
-    private fun Transaction.optionsFromResult(result: ResultRow): VanishOptions = VanishOptions(
+    private fun optionsFromResult(result: ResultRow): VanishOptions = VanishOptions(
         sendMessage = result[VanishOptions.Schema.sendMessage],
         notifyStatusChangeToOthers = result[VanishOptions.Schema.notifyStatusChangeToOthers],
         notifyJoinQuitVanished = result[VanishOptions.Schema.notifyJoinQuitVanished],
@@ -270,7 +272,7 @@ class SQLDatabase(
         isOnQuit = result[VanishOptions.Schema.isOnQuit],
     )
 
-    private fun Transaction.upsertOptions(uniqueId: UUID, options: VanishOptions): Boolean {
+    private fun upsertOptions(uniqueId: UUID, options: VanishOptions): Boolean {
         VanishOptions.Schema.upsert { row ->
             row[VanishOptions.Schema.uniqueId] = uniqueId
             row[VanishOptions.Schema.sendMessage] = options.sendMessage
@@ -283,10 +285,8 @@ class SQLDatabase(
     }
 
     fun <T> async(statement: suspend Transaction.() -> T): Deferred<T> = CoroutineUtils.async(dispatcher) {
-        suspendedTransactionAsync(
-            dispatcher,
-            database,
-            statement = statement,
-        ).await()
+        suspendTransaction(db = database) {
+            statement()
+        }
     }
 }
