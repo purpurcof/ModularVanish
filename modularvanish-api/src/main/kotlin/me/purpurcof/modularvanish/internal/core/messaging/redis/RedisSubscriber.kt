@@ -47,7 +47,13 @@ abstract class RedisSubscriber<P : Any, R : Any>(
         val pubSub = object : JedisPubSub() {
             override fun onMessage(channel: String, message: String) {
                 if (channel != messageMeta.id()) return
-                val payloadWrapper = message.asPayloadWrapper<P>()
+                val payloadWrapper = try {
+                    message.asPayloadWrapper<P>()
+                } catch (e: Exception) {
+                    logger.warning("Dropped an invalid Redis message: ${e.message}")
+                    return
+                }
+                if (payloadWrapper.channel != null && payloadWrapper.channel != channel) return
 
                 when (payloadWrapper.behaviour) {
                     PayloadBehaviour.FORWARD_PROXY -> {
@@ -119,7 +125,7 @@ abstract class RedisSubscriber<P : Any, R : Any>(
     private suspend fun publishWithTimeout(payload: PayloadWrapper<*>) {
         val deferred = CompletableDeferred<Unit>()
         CoroutineUtils.launch(connectionMeta.dispatcher) {
-            connectionMeta.pool.resource.publish(messageMeta.id().toByteArray(), payload.asJson().toByteArray())
+            connectionMeta.pool.resource.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
             deferred.complete(Unit)
         }
         deferred.awaitWithTimeout(connectionMeta.timeoutMillis) {

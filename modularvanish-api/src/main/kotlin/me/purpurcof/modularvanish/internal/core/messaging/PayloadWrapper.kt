@@ -22,6 +22,7 @@ package me.purpurcof.modularvanish.internal.core.messaging
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonIOException
+import com.google.gson.JsonParser
 import com.google.gson.TypeAdapter
 import java.util.*
 import kotlin.reflect.KClass
@@ -33,6 +34,8 @@ data class PayloadWrapper<P>(
     var source: String? = null,
     val target: String? = null,
     val excludeSource: Boolean = false,
+    val channel: String? = null,
+    val signature: String? = null,
 ) {
     constructor(payload: P, behaviour: PayloadBehaviour = PayloadBehaviour.FORWARD) : this(UUID.randomUUID(), payload, behaviour)
 
@@ -78,16 +81,44 @@ data class PayloadWrapper<P>(
             gson = builder.create()
         }
 
-        fun PayloadWrapper<*>.asJson(): String = gson.toJson(this, PayloadWrapper::class.java)
+        fun PayloadWrapper<*>.asJson(channel: String? = null): String {
+            val element = JsonParser.parseString(gson.toJson(this, PayloadWrapper::class.java)).asJsonObject
+            if (channel != null) {
+                element.addProperty("channel", channel)
+            }
+            element.remove("signature")
 
-        fun <P> String.asPayloadWrapper(): PayloadWrapper<P> = gson.fromJson<PayloadWrapper<P>>(this, PayloadWrapper::class.java)
+            val secret = MessageSigner.secret
+            if (secret.isNotEmpty()) {
+                element.addProperty("signature", MessageSigner.sign(secret, element.toString()))
+            }
 
-        fun <P> String.asPayloadWrapper(clazz: Class<P>): PayloadWrapper<P> = gson.fromJson<PayloadWrapper<P>>(this, PayloadWrapper::class.java)
+            return element.toString()
+        }
+
+        fun <P> String.asPayloadWrapper(): PayloadWrapper<P> = parsePayloadWrapper(this)
+
+        fun <P> String.asPayloadWrapper(clazz: Class<P>): PayloadWrapper<P> = parsePayloadWrapper(this)
 
         fun <P> String.asOptionalPayloadWrapper(): PayloadWrapper<P>? = try {
-            gson.fromJson<PayloadWrapper<P>>(this, PayloadWrapper::class.java)
+            parsePayloadWrapper(this)
         } catch (_: Exception) {
             null
+        }
+
+        private fun <P> parsePayloadWrapper(message: String): PayloadWrapper<P> {
+            val element = JsonParser.parseString(message).asJsonObject
+
+            val secret = MessageSigner.secret
+            if (secret.isNotEmpty()) {
+                val signature = element.get("signature")?.takeIf { !it.isJsonNull }?.asString
+                val unsigned = element.deepCopy().apply { remove("signature") }
+                if (!MessageSigner.verify(secret, unsigned.toString(), signature)) {
+                    throw SecurityException("Invalid message signature")
+                }
+            }
+
+            return gson.fromJson<PayloadWrapper<P>>(element, PayloadWrapper::class.java)
         }
 
         fun <P : Any> PayloadWrapper<*>.typedPayload(payloadType: KClass<P>): P = try {

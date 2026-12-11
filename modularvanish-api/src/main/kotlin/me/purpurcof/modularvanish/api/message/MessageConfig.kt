@@ -32,6 +32,11 @@ import java.io.File
 class MessageConfig(
     @YamlComment("Configuration for Redis database")
     val threadCount: Int = 5,
+    @YamlComment(
+        "Shared secret used to sign inter-server messages and to authenticate WebSocket connections.",
+        "Must be the same on every server. Leave empty to disable authentication.",
+    )
+    val signingSecret: String = "",
     val redis: RedisConfig = RedisConfig(),
     val webSocketConfig: WebSocketConfig = WebSocketConfig(),
     val categoryTypes: List<MessagingCategoryType> = MessagingCategoryTypes.entries,

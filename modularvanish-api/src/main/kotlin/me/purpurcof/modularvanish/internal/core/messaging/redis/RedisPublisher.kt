@@ -50,7 +50,13 @@ open class RedisPublisher<P : Any, S : Any>(
     private val pubSub = object : JedisPubSub() {
         override fun onMessage(channel: String, message: String) {
             if (channel != this@RedisPublisher.messageMeta.id()) return
-            val result = message.asPayloadWrapper<S>()
+            val result = try {
+                message.asPayloadWrapper<S>()
+            } catch (e: Exception) {
+                logger.warning("Dropped an invalid Redis message: ${e.message}")
+                return
+            }
+            if (result.channel != null && result.channel != channel) return
             when (result.behaviour) {
                 PayloadBehaviour.FORWARD -> {
                     val wrappedPayload = message.asPayloadWrapper<P>()
@@ -65,7 +71,7 @@ open class RedisPublisher<P : Any, S : Any>(
                             wrappedPayload.source,
                             wrappedPayload.target,
                             wrappedPayload.excludeSource,
-                        ).asJson().toByteArray(),
+                        ).asJson(channel).toByteArray(),
                     )
                 }
 
@@ -121,7 +127,7 @@ open class RedisPublisher<P : Any, S : Any>(
         }
 
         CoroutineUtils.launch(connectionMeta.dispatcher) {
-            connectionMeta.pool.resource.publish(messageMeta.id().toByteArray(), payload.asJson().toByteArray())
+            connectionMeta.pool.resource.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
         }
 
         return result
@@ -132,7 +138,7 @@ open class RedisPublisher<P : Any, S : Any>(
             throw IllegalStateException("Publisher with id ${messageMeta.id()} is not registered")
         }
 
-        connectionMeta.pool.resource.publish(messageMeta.id().toByteArray(), payload.asJson().toByteArray())
+        connectionMeta.pool.resource.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
     }
 
     open fun shutdown() {

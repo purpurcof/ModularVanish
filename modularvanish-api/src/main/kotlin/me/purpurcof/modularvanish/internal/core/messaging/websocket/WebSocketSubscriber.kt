@@ -66,7 +66,13 @@ abstract class WebSocketSubscriber<P : Any, R : Any>(
     }
 
     private fun handleMessage(message: String) {
-        val payloadWrapper = message.asPayloadWrapper<P>()
+        val payloadWrapper = try {
+            message.asPayloadWrapper<P>()
+        } catch (e: Exception) {
+            logger.warning("Dropped an invalid WebSocket message: ${e.message}")
+            return
+        }
+        if (payloadWrapper.channel != null && payloadWrapper.channel != messageMeta.id()) return
 
         when (payloadWrapper.behaviour) {
             PayloadBehaviour.FORWARD_PROXY -> {
@@ -114,7 +120,7 @@ abstract class WebSocketSubscriber<P : Any, R : Any>(
     private suspend fun publishWithTimeout(payload: PayloadWrapper<*>) {
         val deferred = CompletableDeferred<Unit>()
         CoroutineUtils.launch(connectionMeta.dispatcher) {
-            client.send(payload.asJson())
+            client.send(payload.asJson(messageMeta.id()))
             deferred.complete(Unit)
         }
         deferred.awaitWithTimeout(TIMEOUT_SECONDS * 1000L) {

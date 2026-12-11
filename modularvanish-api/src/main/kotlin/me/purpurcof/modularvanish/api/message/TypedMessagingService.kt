@@ -30,6 +30,7 @@ import me.purpurcof.modularvanish.api.message.types.RedisMessagingService
 import me.purpurcof.modularvanish.api.message.types.WebSocketMessagingService
 import me.purpurcof.modularvanish.api.utils.Gson
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
+import me.purpurcof.modularvanish.internal.core.messaging.MessageSigner
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper
 
 class TypedMessagingService : MessagingService {
@@ -55,6 +56,7 @@ class TypedMessagingService : MessagingService {
 
     override suspend fun initialize(enabled: Boolean): Deferred<Boolean> {
         this.enabled = enabled
+        MessageSigner.configure(MessageConfig.get().signingSecret)
         if (!enabled) {
             shutdown()
             return CompletableDeferred(true)

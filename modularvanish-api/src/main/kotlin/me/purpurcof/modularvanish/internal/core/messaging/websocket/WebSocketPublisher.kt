@@ -414,10 +414,22 @@ open class WebSocketPublisher<P : Any, R : Any>(
     }
 
     private fun handleMessage(message: String) {
-        val result = message.asPayloadWrapper<R>()
+        val result = try {
+            message.asPayloadWrapper<R>()
+        } catch (e: Exception) {
+            warnRateLimited(endpoint, "Dropped an invalid WebSocket message: ${e.message}")
+            return
+        }
+        if (result.channel != null && result.channel != messageMeta.id()) return
+
         when (result.behaviour) {
             PayloadBehaviour.FORWARD -> {
-                val wrappedPayload = message.asPayloadWrapper<P>()
+                val wrappedPayload = try {
+                    message.asPayloadWrapper<P>()
+                } catch (e: Exception) {
+                    warnRateLimited(endpoint, "Dropped an invalid WebSocket message: ${e.message}")
+                    return
+                }
                 if (wrappedPayload.excludeSource && isSource(wrappedPayload.uniqueId)) return
                 val payloadResult = handle(wrappedPayload.typedPayload(messageMeta.payloadType)) ?: return
 
@@ -429,7 +441,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
                         wrappedPayload.source,
                         wrappedPayload.target,
                         wrappedPayload.excludeSource,
-                    ).asJson(),
+                    ).asJson(messageMeta.id()),
                 )
             }
 
@@ -490,7 +502,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
 
             try {
                 withTimeoutOrNull(500) { endpoint.openSignal?.await() }
-                ws.send(payload.asJson())
+                ws.send(payload.asJson(messageMeta.id()))
             } catch (e: Exception) {
                 result.completeExceptionally(e)
                 payloads.remove(payload.uniqueId)
@@ -519,7 +531,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
 
             try {
                 withTimeoutOrNull(500) { endpoint.openSignal?.await() }
-                ws.send(payload.asJson())
+                ws.send(payload.asJson(messageMeta.id()))
             } catch (e: Exception) {
                 logger.warning("Failed to publish payload (id: ${messageMeta.id()}): ${e.message}")
             }
