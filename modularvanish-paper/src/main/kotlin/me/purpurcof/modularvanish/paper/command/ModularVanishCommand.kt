@@ -24,6 +24,7 @@ import dev.jorel.commandapi.arguments.EntitySelectorArgument.OnePlayer
 import dev.jorel.commandapi.arguments.IntegerArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.executors.CommandArguments
+import kotlinx.coroutines.CancellationException
 import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.VanishAPI
@@ -44,8 +45,6 @@ import me.purpurcof.modularvanish.internal.paper.command.withGeneratedPermission
 import me.purpurcof.modularvanish.internal.paper.command.withUsePermission
 import me.purpurcof.modularvanish.internal.paper.plugin
 import me.purpurcof.modularvanish.internal.paper.pluginDirectory
-import me.purpurcof.modularvanish.internal.paper.runAsync
-import me.purpurcof.modularvanish.internal.paper.runSync
 import me.purpurcof.modularvanish.internal.paper.unregisterListener
 import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils.component
 import me.purpurcof.modularvanish.paper.VanishManager
@@ -227,6 +226,8 @@ class ModularVanishCommand :
                     } else {
                         generateMainPaste(sender, mapOf("settings.yml" to Paste.url(settingsKey)))
                     }
+                } catch (exception: CancellationException) {
+                    throw exception
                 } catch (exception: Exception) {
                     exception.printStackTrace()
                     sender.sendPrefixComponent(language.paste.failedToGenerate)

@@ -19,6 +19,7 @@
  */
 package me.purpurcof.modularvanish.paper
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import me.purpurcof.modularvanish.api.ModularVanishAPI
@@ -32,7 +33,6 @@ import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import me.purpurcof.modularvanish.internal.paper.command.CommandApiLifecycle
 import me.purpurcof.modularvanish.internal.paper.error
 import me.purpurcof.modularvanish.internal.paper.launch
-import me.purpurcof.modularvanish.paper.api.Metrics
 import me.purpurcof.modularvanish.paper.api.PaperVanishEventBridge
 import me.purpurcof.modularvanish.paper.command.ModularVanishCommand
 import me.purpurcof.modularvanish.paper.config.Settings
@@ -70,6 +70,7 @@ class ModularVanishPlugin : JavaPlugin() {
 
         HealthService.provide(ServerUtils::getHealthReport)
 
+        @Suppress("UNUSED_EXPRESSION")
         VanishManager
         PaperVanishEventBridge.register()
 
@@ -78,9 +79,14 @@ class ModularVanishPlugin : JavaPlugin() {
         if (Settings.get().general.proxyMode) {
             launch {
                 delay(10_000)
-                runCatching { VanishAPI.get().getMessagingService().healthCheck().await() }
-                    .onSuccess { reports -> HealthService.logWarnings(reports) }
-                    .onFailure { error -> logger.warning("Health check failed: ${error.message}") }
+                try {
+                    val reports = VanishAPI.get().getMessagingService().healthCheck().await()
+                    HealthService.logWarnings(reports)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    logger.warning("Health check failed: ${error.message}")
+                }
             }
         }
 

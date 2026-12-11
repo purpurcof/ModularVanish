@@ -26,6 +26,7 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.Platform
@@ -37,7 +38,6 @@ import me.purpurcof.modularvanish.internal.velocity.launch
 import me.purpurcof.modularvanish.internal.velocity.registerListener
 import me.purpurcof.modularvanish.proxy.config.Settings
 import me.purpurcof.modularvanish.proxy.config.language
-import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI
 import me.purpurcof.modularvanish.velocity.command.ModularVanishProxyCommandVelocity
 import me.purpurcof.modularvanish.velocity.startup.StartupPurge
 import me.purpurcof.modularvanish.velocity.utils.HealthUtils
@@ -59,7 +59,7 @@ class ModularVanishPlugin @Inject constructor(
     @DataDirectory lateinit var dataDirectory: Path
 
     @Subscribe
-    fun onProxyInitialize(event: ProxyInitializeEvent) {
+    fun onProxyInitialize(@Suppress("UNUSED_PARAMETER") event: ProxyInitializeEvent) {
         VelocityRuntime.init(this, PLUGIN_ID, server, logger, dataDirectory)
         suspendingPluginContainer.initialize(this)
         setInstance(this)
@@ -83,9 +83,14 @@ class ModularVanishPlugin @Inject constructor(
 
         launch {
             delay(10_000)
-            runCatching { VanishAPI.get().getMessagingService().healthCheck().await() }
-                .onSuccess { reports -> HealthService.logWarnings(reports) }
-                .onFailure { error -> logger.warn("Health check failed: ${error.message}") }
+            try {
+                val reports = VanishAPI.get().getMessagingService().healthCheck().await()
+                HealthService.logWarnings(reports)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                logger.warn("Health check failed: ${error.message}")
+            }
         }
 
         registerListener(VanishManager)
@@ -96,7 +101,7 @@ class ModularVanishPlugin @Inject constructor(
     }
 
     @Subscribe
-    fun onProxyShutdown(event: ProxyShutdownEvent) {
+    fun onProxyShutdown(@Suppress("UNUSED_PARAMETER") event: ProxyShutdownEvent) {
         runCatching { VanishManager.unregisterEventBridge() }.onFailure {
             logger.error("Failed to unregister the vanish event bridge", it)
         }
