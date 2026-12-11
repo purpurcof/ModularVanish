@@ -24,7 +24,6 @@ import dev.jorel.commandapi.IStringTooltip
 import dev.jorel.commandapi.StringTooltip
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.Feature
@@ -57,11 +56,9 @@ class FeatureArgumentParser(
         return feature::class.java.declaredFields
             .asSequence()
             .filter { it.isAnnotationPresent(Configurable::class.java) }
-            .mapNotNull { comments[it.name] }
-            .firstOrNull()
+            .firstNotNullOfOrNull { comments[it.name] }
     }
 
-    @OptIn(ExperimentalSerializationApi::class)
     private fun commentsByField(feature: Feature): Map<String, String> {
         return commentsCache.computeIfAbsent(feature::class.java) { featureClass ->
             val serializerClass = runCatching {

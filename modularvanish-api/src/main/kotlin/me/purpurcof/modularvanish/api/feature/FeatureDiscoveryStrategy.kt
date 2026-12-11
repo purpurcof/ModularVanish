@@ -35,7 +35,8 @@ object DefaultFeatureDiscoveryStrategy : FeatureDiscoveryStrategy {
             val reflections = Reflections(packageName)
             val reflectionResults = reflections
                 .getTypesAnnotatedWith(RegisteredFeature::class.java)
-                .mapNotNull { it as? Class<out Feature> }
+                .filter { Feature::class.java.isAssignableFrom(it) }
+                .map { it.asSubclass(Feature::class.java) }
 
             if (reflectionResults.isNotEmpty()) {
                 discovered.addAll(reflectionResults)
@@ -45,7 +46,8 @@ object DefaultFeatureDiscoveryStrategy : FeatureDiscoveryStrategy {
             discovered.addAll(
                 RegisteredFeatureHandler
                     .getClassesInPackage(platform, packageName)
-                    .mapNotNull { it as? Class<out Feature> },
+                    .filter { Feature::class.java.isAssignableFrom(it) }
+                    .map { it.asSubclass(Feature::class.java) },
             )
         }
 

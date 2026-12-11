@@ -73,11 +73,11 @@ object PaperPackets {
         runCatching {
             val gameType = gameTypeValueOf.invoke(null, gameMode.name.uppercase())
             val arguments = entryComponents.map { component ->
-                when {
-                    component.type == gameTypeClass -> gameType
-                    component.type == UUID::class.java -> target.uniqueId
-                    component.type == java.lang.Boolean.TYPE -> false
-                    component.type == java.lang.Integer.TYPE -> 0
+                when (component.type) {
+                    gameTypeClass -> gameType
+                    UUID::class.java -> target.uniqueId
+                    Boolean::class.javaPrimitiveType -> false
+                    Int::class.javaPrimitiveType -> 0
                     else -> null
                 }
             }.toTypedArray()
