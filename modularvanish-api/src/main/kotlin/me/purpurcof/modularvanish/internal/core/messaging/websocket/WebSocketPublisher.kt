@@ -517,7 +517,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
             warnRateLimited(endpoint, "Dropped an invalid WebSocket message: ${e.message}")
             return
         }
-        if (result.channel != null && result.channel != messageMeta.id()) return
+        if (result.channel != messageMeta.id()) return
 
         when (result.behaviour) {
             PayloadBehaviour.FORWARD -> {

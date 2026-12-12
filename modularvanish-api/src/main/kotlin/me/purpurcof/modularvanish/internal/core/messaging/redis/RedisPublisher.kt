@@ -56,7 +56,7 @@ open class RedisPublisher<P : Any, S : Any>(
                 logger.warning("Dropped an invalid Redis message: ${e.message}")
                 return
             }
-            if (result.channel != null && result.channel != channel) return
+            if (result.channel != channel) return
             when (result.behaviour) {
                 PayloadBehaviour.FORWARD -> {
                     val wrappedPayload = message.asPayloadWrapper<P>()

@@ -72,7 +72,7 @@ abstract class WebSocketSubscriber<P : Any, R : Any>(
             logger.warning("Dropped an invalid WebSocket message: ${e.message}")
             return
         }
-        if (payloadWrapper.channel != null && payloadWrapper.channel != messageMeta.id()) return
+        if (payloadWrapper.channel != messageMeta.id()) return
 
         when (payloadWrapper.behaviour) {
             PayloadBehaviour.FORWARD_PROXY -> {
