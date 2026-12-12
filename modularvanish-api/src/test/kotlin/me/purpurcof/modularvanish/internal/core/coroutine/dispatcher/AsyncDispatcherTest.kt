@@ -19,6 +19,7 @@
  */
 package me.purpurcof.modularvanish.internal.core.coroutine.dispatcher
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -42,5 +43,19 @@ class AsyncDispatcherTest {
         assertThrows(RejectedExecutionException::class.java) {
             dispatcher.dispatch(EmptyCoroutineContext) { }
         }
+    }
+
+    @Test
+    fun `finishes queued tasks before closing`() {
+        val dispatcher = AsyncDispatcher("test-dispatcher-drain", 1)
+        val completed = CountDownLatch(1)
+
+        dispatcher.dispatch(EmptyCoroutineContext) {
+            Thread.sleep(100)
+            completed.countDown()
+        }
+        dispatcher.close()
+
+        assertEquals(0L, completed.count, "queued task should finish before close returns")
     }
 }

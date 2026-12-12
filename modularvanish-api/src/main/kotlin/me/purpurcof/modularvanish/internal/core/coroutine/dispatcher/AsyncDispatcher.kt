@@ -24,6 +24,7 @@ import kotlinx.coroutines.Runnable
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.ThreadFactory
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.CoroutineContext
 
@@ -50,6 +51,18 @@ class AsyncDispatcher(
     }
 
     fun close() {
-        threadPool.shutdownNow()
+        // Give queued work (for example quit-time saves) a chance to finish before
+        // interrupting it; shutdownNow() alone can discard the last persistence step.
+        threadPool.shutdown()
+        val finished = runCatching {
+            threadPool.awaitTermination(SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        }.getOrDefault(false)
+        if (!finished) {
+            threadPool.shutdownNow()
+        }
+    }
+
+    private companion object {
+        private const val SHUTDOWN_TIMEOUT_SECONDS = 5L
     }
 }

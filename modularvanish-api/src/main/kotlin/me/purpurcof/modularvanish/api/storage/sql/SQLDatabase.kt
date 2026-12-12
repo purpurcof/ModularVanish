@@ -117,8 +117,10 @@ class SQLDatabase(
     }
 
     override suspend fun disconnect(): Deferred<Boolean> {
-        TransactionManager.closeAndUnregister(database)
+        // Drain queued statements before closing the connection, so their
+        // transactions can still commit.
         dispatcher.close()
+        TransactionManager.closeAndUnregister(database)
         connected = false
         return CompletableDeferred(connected)
     }
