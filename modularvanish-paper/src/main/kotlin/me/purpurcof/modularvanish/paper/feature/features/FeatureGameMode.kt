@@ -33,6 +33,7 @@ import org.bukkit.GameMode
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.player.PlayerGameModeChangeEvent
+import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.event.player.PlayerToggleSneakEvent
 
 @RegisteredFeature
@@ -65,7 +66,7 @@ class FeatureGameMode(
             if (player.gameMode == GameMode.SPECTATOR) {
                 val allowFlight = player.allowFlight
                 val isFlying = player.isFlying
-                player.gameMode = sneakMap[player] ?: fallbackMode
+                player.gameMode = sneakMap.remove(player) ?: fallbackMode
                 player.allowFlight = allowFlight
                 player.isFlying = isFlying
             } else {
@@ -95,6 +96,7 @@ class FeatureGameMode(
     fun onVanish(event: PaperUserVanishEvent) {
         val user = event.user
         val player = user.player() ?: return
+        sneakMap.remove(player)
         if (player.gameMode == GameMode.SPECTATOR) return
         val allowFlight = player.allowFlight
         val isFlying = player.isFlying
@@ -107,11 +109,20 @@ class FeatureGameMode(
     private fun onUnVanish(event: PaperUserUnVanishEvent) {
         val user = event.user
         val player = user.player() ?: return
-        player.gameMode = sneakMap[player] ?: fallbackMode
-        if (player.gameMode == GameMode.SPECTATOR || sneakMap[player] == GameMode.SPECTATOR) return
-        val isFlying = player.isFlying
+        val previousMode = sneakMap.remove(player) ?: return
+        // Only undo the spectator mode this feature applied; a gamemode change
+        // made by the player while vanished must be kept.
+        if (player.gameMode != GameMode.SPECTATOR) return
         val allowFlight = player.allowFlight
+        val isFlying = player.isFlying
+        player.gameMode = previousMode
         player.allowFlight = allowFlight
         player.isFlying = isFlying
+    }
+
+    @EventHandler
+    private fun onQuit(event: PlayerQuitEvent) {
+        sneakMap.remove(event.player)
+        sneakList.remove(event.player)
     }
 }
