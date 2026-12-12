@@ -19,6 +19,7 @@
  */
 package me.purpurcof.modularvanish.internal.core.messaging
 
+import com.google.gson.JsonParser
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper.Companion.asJson
 import me.purpurcof.modularvanish.internal.core.messaging.PayloadWrapper.Companion.asPayloadWrapper
 import org.junit.jupiter.api.AfterEach
@@ -63,5 +64,45 @@ class PayloadWrapperTest {
         assertThrows(SecurityException::class.java) {
             unsigned.asPayloadWrapper<Map<String, String>>()
         }
+    }
+
+    @Test
+    fun `replayed messages are rejected`() {
+        MessageSigner.configure("test-secret")
+        val json = PayloadWrapper(payload = mapOf("name" to "alice")).asJson("modularvanish:test")
+
+        assertEquals("alice", json.asPayloadWrapper<Map<String, String>>().payload["name"])
+        assertThrows(SecurityException::class.java) {
+            json.asPayloadWrapper<Map<String, String>>()
+        }
+    }
+
+    @Test
+    fun `stale messages are rejected`() {
+        MessageSigner.configure("test-secret")
+        val element = JsonParser.parseString(
+            PayloadWrapper(payload = mapOf("name" to "alice")).asJson("modularvanish:test"),
+        ).asJsonObject
+        element.addProperty("timestamp", System.currentTimeMillis() - 10 * 60 * 1000)
+        element.remove("signature")
+        element.addProperty("signature", MessageSigner.sign(MessageSigner.secret, element.toString()))
+
+        assertThrows(SecurityException::class.java) {
+            element.toString().asPayloadWrapper<Map<String, String>>()
+        }
+    }
+
+    @Test
+    fun `legacy signed messages without freshness markers are accepted`() {
+        MessageSigner.configure("test-secret")
+        val element = JsonParser.parseString(
+            PayloadWrapper(payload = mapOf("name" to "bob")).asJson("modularvanish:test"),
+        ).asJsonObject
+        element.remove("timestamp")
+        element.remove("nonce")
+        element.remove("signature")
+        element.addProperty("signature", MessageSigner.sign(MessageSigner.secret, element.toString()))
+
+        assertEquals("bob", element.toString().asPayloadWrapper<Map<String, String>>().payload["name"])
     }
 }
