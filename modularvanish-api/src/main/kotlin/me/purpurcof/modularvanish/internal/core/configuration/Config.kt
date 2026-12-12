@@ -21,11 +21,13 @@ package me.purpurcof.modularvanish.internal.core.configuration
 
 import com.charleskorn.kaml.*
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.modules.EmptySerializersModule
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.overwriteWith
+import me.purpurcof.modularvanish.api.Platform
 import java.io.File
 
 object Config {
@@ -91,7 +93,19 @@ object Config {
             }
 
             result
-        } catch (_: EmptyYamlDocumentException) {
+        } catch (error: SerializationException) {
+            val backup = runCatching {
+                File(file.parentFile ?: File("."), "${file.name}.broken").also { broken ->
+                    file.copyTo(broken, overwrite = true)
+                }
+            }.getOrNull()
+            Platform.get().logger.warning(
+                buildString {
+                    append("Failed to read ${file.path}: ${error.message ?: error::class.simpleName}.")
+                    if (backup != null) append(" A copy was saved to ${backup.path}.")
+                    append(" Falling back to defaults.")
+                },
+            )
             null
         }
     }
