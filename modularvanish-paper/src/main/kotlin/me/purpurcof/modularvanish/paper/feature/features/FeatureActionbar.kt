@@ -53,6 +53,7 @@ class FeatureActionbar(
 
     @EventHandler
     private fun onVanish(event: PaperUserVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!isActive(user)) return
         user.sendActionbar(content)
@@ -60,6 +61,7 @@ class FeatureActionbar(
 
     @EventHandler
     private fun onUnVanish(event: PaperUserUnVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!isActive(user)) return
         user.sendActionbar("")

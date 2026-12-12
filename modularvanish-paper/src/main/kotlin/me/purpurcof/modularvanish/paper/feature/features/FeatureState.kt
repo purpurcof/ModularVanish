@@ -152,12 +152,14 @@ class FeatureState(
 
     @EventHandler
     private fun onVanish(event: PaperUserVanishEvent) {
+        if (event.isCancelled) return
         if (!useBukkitInvisibilityApi) return
         event.user.player()?.isInvisible = true
     }
 
     @EventHandler
     private fun onUnVanish(event: PaperUserUnVanishEvent) {
+        if (event.isCancelled) return
         event.user.player()?.isInvisible = false
     }
 }

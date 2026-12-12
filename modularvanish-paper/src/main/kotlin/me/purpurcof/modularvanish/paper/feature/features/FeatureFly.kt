@@ -45,6 +45,7 @@ class FeatureFly(
 
     @EventHandler
     private fun onVanish(event: PaperUserVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!isActive(user)) return
         if (user.hasPermission(Permissions.FLY)) {
@@ -55,6 +56,7 @@ class FeatureFly(
 
     @EventHandler
     private fun onUnVanish(event: PaperUserUnVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!isActive(user)) return
         if (!user.hasPermission(Permissions.FLY_KEEP_AFTER_REAPPEAR) && disableOnReappear) {

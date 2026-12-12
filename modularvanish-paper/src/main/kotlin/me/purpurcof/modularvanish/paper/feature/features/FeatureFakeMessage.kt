@@ -117,6 +117,7 @@ class FeatureFakeMessage(
 
     @EventHandler
     private fun onVanish(event: PaperUserVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!isActive(user)) return
         if (!event.options.sendMessage) return
@@ -138,6 +139,7 @@ class FeatureFakeMessage(
 
     @EventHandler
     private fun onUnVanish(event: PaperUserUnVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!event.options.sendMessage) return
         if (!isActive(user)) return

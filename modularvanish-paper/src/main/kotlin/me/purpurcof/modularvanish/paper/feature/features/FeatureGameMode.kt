@@ -94,6 +94,7 @@ class FeatureGameMode(
 
     @EventHandler
     fun onVanish(event: PaperUserVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         val player = user.player() ?: return
         sneakMap.remove(player)
@@ -107,6 +108,7 @@ class FeatureGameMode(
 
     @EventHandler
     private fun onUnVanish(event: PaperUserUnVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         val player = user.player() ?: return
         val previousMode = sneakMap.remove(player) ?: return

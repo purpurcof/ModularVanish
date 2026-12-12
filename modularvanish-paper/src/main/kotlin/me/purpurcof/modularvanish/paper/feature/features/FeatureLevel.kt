@@ -71,6 +71,7 @@ class FeatureLevel(
         val user = event.user
         if (!isActive(user)) return
         runSync({
+            if (!user.isVanished) return@runSync
             for (onlinePlayer in onlinePlayers.filter { it.uniqueId != user.uniqueId }) {
                 val viewer = onlinePlayer.getCachedOrCreateVanishUser()
                 if (!viewer.canSee(user)) {
@@ -91,6 +92,7 @@ class FeatureLevel(
         val user = event.user
         if (!isActive(user) || !seeAsSpectator) return
         runSync({
+            if (user.isVanished) return@runSync
             for (onlinePlayer in onlinePlayers.filter { it.uniqueId != user.uniqueId }) {
                 val viewer = onlinePlayer.getCachedOrCreateVanishUser()
                 if (viewer.canSee(user)) {
@@ -110,6 +112,7 @@ class FeatureLevel(
             val viewer = onlinePlayer.getCachedOrCreateVanishUser()
             if (viewer.canSee(user)) {
                 runSync({
+                    if (!user.isVanished) return@runSync
                     PaperPackets.sendGameModeUpdate(onlinePlayer, player, GameMode.SPECTATOR)
                 }, 5)
             } else {
@@ -124,6 +127,7 @@ class FeatureLevel(
         val vanishUser = player.cachedVanishUser()
         if ((vanishUser != null && !isActive(vanishUser)) || !isActive() || !seeAsSpectator) return
         runSync({
+            if (!player.isOnline) return@runSync
             val viewer = player.getCachedOrCreateVanishUser()
             for (user in VanishAPI.get().getCacheService().getVanishUsers().getVanished().filter { it.bukkitAdapt().player() != null && it.uniqueId != player.uniqueId }) {
                 val vanishedPlayer = user.bukkitAdapt().player() ?: continue
@@ -140,6 +144,7 @@ class FeatureLevel(
         val user = player.cachedVanishUser()
         if ((user != null && !isActive(user)) || !isActive()) return
         runSync({
+            if (!player.isOnline) return@runSync
             val viewer = player.getCachedOrCreateVanishUser()
             for (user in VanishAPI.get().getCacheService().getVanishUsers().getVanished().filter { it.bukkitAdapt().player() != null && it.uniqueId != player.uniqueId }) {
                 val vanishedPlayer = user.bukkitAdapt().player() ?: continue

@@ -63,6 +63,7 @@ class FeatureBossBar(
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     private fun onVanish(event: PaperUserVanishEvent) {
+        if (event.isCancelled) return
         if (!isActive(event.user)) return
         event.user.player()?.let(::show)
     }

@@ -47,6 +47,7 @@ class FeaturePreventPush : ListenedFeature() {
 
     @EventHandler
     private fun onVanish(event: PaperUserVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!isActive(user)) return
         val player = user.player() ?: return
@@ -66,6 +67,7 @@ class FeaturePreventPush : ListenedFeature() {
 
     @EventHandler
     private fun onUnVanish(event: PaperUserUnVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!isActive(user)) return
         val player = user.player() ?: return
