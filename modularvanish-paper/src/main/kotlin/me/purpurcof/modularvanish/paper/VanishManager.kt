@@ -26,9 +26,9 @@ import me.purpurcof.modularvanish.internal.paper.nms.PaperPackets
 import me.purpurcof.modularvanish.internal.paper.plugin
 import me.purpurcof.modularvanish.internal.paper.registerListener
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
-import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getOrAddUser
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.user
 import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
 import me.purpurcof.modularvanish.paper.config.Settings
 import me.purpurcof.modularvanish.paper.feature.features.FeatureLevel
@@ -64,9 +64,13 @@ object VanishManager : Listener {
         val player = event.player
 
         launch {
-            val user = player.getCachedOrCreateUser()
+            // Never create a user here: a cache miss must not persist vanish rows
+            // for players who never used the plugin.
+            val user = player.uniqueId.user().await()
+                ?: VanishAPI.get().getCacheService().getUsers().getUser(player.uniqueId)
+                ?: return@launch
             user.isOnline = false
-            user.saveAndSync()
+            user.save()
         }
     }
 
