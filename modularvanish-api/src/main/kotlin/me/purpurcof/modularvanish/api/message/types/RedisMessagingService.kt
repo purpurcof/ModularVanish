@@ -22,6 +22,7 @@ package me.purpurcof.modularvanish.api.message.types
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishAPI
@@ -75,15 +76,13 @@ class RedisMessagingService(
             Platform.get().logger,
         ),
         SyncMessagePublisher<User> {
-        override fun handle(payload: User): Boolean? {
-            launch(VanishAPI.get().getDatabase().dispatcher) {
-                if (VanishAPI.get().getDatabase().hasUser(payload.uniqueId).await()) {
-                    VanishAPI.get().getCacheService().getUsers().put(payload.uniqueId, payload)
-                } else {
-                    VanishAPI.get().getCacheService().getUsers().remove(payload.uniqueId)
-                }
+        override suspend fun handle(payload: User): Boolean? = withContext(VanishAPI.get().getDatabase().dispatcher) {
+            if (VanishAPI.get().getDatabase().hasUser(payload.uniqueId).await()) {
+                VanishAPI.get().getCacheService().getUsers().put(payload.uniqueId, payload)
+            } else {
+                VanishAPI.get().getCacheService().getUsers().remove(payload.uniqueId)
             }
-            return true
+            true
         }
 
         override suspend fun sync(user: User): CompletableDeferred<Boolean> {
@@ -106,15 +105,13 @@ class RedisMessagingService(
             Platform.get().logger,
         ),
         SyncMessagePublisher<VanishUser> {
-        override fun handle(payload: VanishUser): Boolean? {
-            launch(VanishAPI.get().getDatabase().dispatcher) {
-                if (VanishAPI.get().getDatabase().hasVanishUser(payload.uniqueId).await()) {
-                    VanishAPI.get().getCacheService().getVanishUsers().put(payload.uniqueId, payload)
-                } else {
-                    VanishAPI.get().getCacheService().getVanishUsers().remove(payload.uniqueId)
-                }
+        override suspend fun handle(payload: VanishUser): Boolean? = withContext(VanishAPI.get().getDatabase().dispatcher) {
+            if (VanishAPI.get().getDatabase().hasVanishUser(payload.uniqueId).await()) {
+                VanishAPI.get().getCacheService().getVanishUsers().put(payload.uniqueId, payload)
+            } else {
+                VanishAPI.get().getCacheService().getVanishUsers().remove(payload.uniqueId)
             }
-            return true
+            true
         }
 
         override suspend fun sync(vanishUser: VanishUser): CompletableDeferred<Boolean> {
@@ -137,7 +134,7 @@ class RedisMessagingService(
             Platform.get().logger,
         ),
         SyncMessagePublisher<VanishEventPayload> {
-        override fun handle(payload: VanishEventPayload): Boolean? {
+        override suspend fun handle(payload: VanishEventPayload): Boolean? {
             VanishEventBus.fire(payload.toEvent(remote = true))
             return true
         }
@@ -162,7 +159,7 @@ class RedisMessagingService(
             Platform.get().logger,
         ),
         HealthMessagePublisher {
-        override fun handle(payload: HealthPayload): Boolean? {
+        override suspend fun handle(payload: HealthPayload): Boolean? {
             if (payload.report != null) {
                 HealthService.record(payload.report)
                 return null

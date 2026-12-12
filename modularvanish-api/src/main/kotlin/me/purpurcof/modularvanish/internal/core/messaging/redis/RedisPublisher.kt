@@ -61,19 +61,21 @@ open class RedisPublisher<P : Any, S : Any>(
                 PayloadBehaviour.FORWARD -> {
                     val wrappedPayload = message.asPayloadWrapper<P>()
                     if (wrappedPayload.excludeSource && isSource(wrappedPayload.uniqueId)) return
-                    val payloadResult = handle(wrappedPayload.typedPayload(messageMeta.payloadType)) ?: return
-                    connectionMeta.pool.resource.use { redis ->
-                        redis.publish(
-                            channel.toByteArray(),
-                            PayloadWrapper(
-                                wrappedPayload.uniqueId,
-                                payloadResult,
-                                PayloadBehaviour.RESPONSE,
-                                wrappedPayload.source,
-                                wrappedPayload.target,
-                                wrappedPayload.excludeSource,
-                            ).asJson(channel).toByteArray(),
-                        )
+                    CoroutineUtils.launch(connectionMeta.dispatcher) {
+                        val payloadResult = handle(wrappedPayload.typedPayload(messageMeta.payloadType)) ?: return@launch
+                        connectionMeta.pool.resource.use { redis ->
+                            redis.publish(
+                                channel.toByteArray(),
+                                PayloadWrapper(
+                                    wrappedPayload.uniqueId,
+                                    payloadResult,
+                                    PayloadBehaviour.RESPONSE,
+                                    wrappedPayload.source,
+                                    wrappedPayload.target,
+                                    wrappedPayload.excludeSource,
+                                ).asJson(channel).toByteArray(),
+                            )
+                        }
                     }
                 }
 

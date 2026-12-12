@@ -56,7 +56,7 @@ abstract class Publisher<M : ConnectionMeta, P : Any, R : Any>(
         publish(payloadWrapper)
     }
 
-    open fun handle(payload: P): R? = null
+    open suspend fun handle(payload: P): R? = null
 
     fun isSource(uniqueId: UUID): Boolean = HANDLER_LIST.any { publisher -> publisher.payloads.containsKey(uniqueId) }
 

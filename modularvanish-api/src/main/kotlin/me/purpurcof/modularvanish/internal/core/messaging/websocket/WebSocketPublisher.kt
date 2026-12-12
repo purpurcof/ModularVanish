@@ -515,18 +515,22 @@ open class WebSocketPublisher<P : Any, R : Any>(
                     return
                 }
                 if (wrappedPayload.excludeSource && isSource(wrappedPayload.uniqueId)) return
-                val payloadResult = handle(wrappedPayload.typedPayload(messageMeta.payloadType)) ?: return
+                // handle() suspends until the payload has been applied to the cache and
+                // the database, so the RESPONSE is only sent once the receiver is in sync.
+                launch(connectionMeta.dispatcher) {
+                    val payloadResult = handle(wrappedPayload.typedPayload(messageMeta.payloadType)) ?: return@launch
 
-                endpoint.client?.takeIf { it.isOpen }?.send(
-                    PayloadWrapper(
-                        wrappedPayload.uniqueId,
-                        payloadResult,
-                        PayloadBehaviour.RESPONSE,
-                        wrappedPayload.source,
-                        wrappedPayload.target,
-                        wrappedPayload.excludeSource,
-                    ).asJson(messageMeta.id()),
-                )
+                    endpoint.client?.takeIf { it.isOpen }?.send(
+                        PayloadWrapper(
+                            wrappedPayload.uniqueId,
+                            payloadResult,
+                            PayloadBehaviour.RESPONSE,
+                            wrappedPayload.source,
+                            wrappedPayload.target,
+                            wrappedPayload.excludeSource,
+                        ).asJson(messageMeta.id()),
+                    )
+                }
             }
 
             PayloadBehaviour.RESPONSE -> {
