@@ -28,9 +28,6 @@ import net.luckperms.api.context.ContextSet
 import net.luckperms.api.context.ImmutableContextSet
 import net.luckperms.api.event.EventSubscription
 import net.luckperms.api.event.user.UserDataRecalculateEvent
-import net.luckperms.api.node.Node
-import net.luckperms.api.node.types.PermissionNode
-import net.luckperms.api.query.QueryOptions
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import java.util.*
@@ -72,13 +69,8 @@ internal object LuckPermsHook {
 
     fun hasPermission(uniqueId: UUID, permission: String): Boolean {
         val user = LuckPermsProvider.get().userManager.getUser(uniqueId) ?: return false
-        if (user.data().toCollection().any { it.isActiveGrant(permission) }) return true
-        return user.getInheritedGroups(QueryOptions.defaultContextualOptions()).any { group ->
-            group.data().toCollection().any { it.isActiveGrant(permission) }
-        }
+        return user.cachedData.getPermissionData().checkPermission(permission).asBoolean()
     }
-
-    private fun Node.isActiveGrant(permission: String): Boolean = this is PermissionNode && this.permission == permission && value && !hasExpired()
 
     private class VanishedContext : ContextCalculator<Player> {
 

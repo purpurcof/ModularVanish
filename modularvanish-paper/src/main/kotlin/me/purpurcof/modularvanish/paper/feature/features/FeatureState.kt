@@ -104,9 +104,6 @@ class FeatureState(
         if (checkPermissionOnJoin && !user.hasPermission(Permissions.VANISH)) {
             user.sendMessageWithPrefix(language.vanish.noPermissionToKeepVanished, Placeholder.unparsed("permission", Permissions.VANISH.permission()))
             user.appear(vanishJoinOptions)
-            launch {
-                user.delete().await()
-            }
             return
         }
 

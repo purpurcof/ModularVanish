@@ -35,7 +35,6 @@ import net.luckperms.api.context.ContextCalculator
 import net.luckperms.api.context.ContextConsumer
 import net.luckperms.api.context.ContextSet
 import net.luckperms.api.context.ImmutableContextSet
-import net.luckperms.api.node.Node
 import net.luckperms.api.node.types.PermissionNode
 import net.luckperms.api.query.QueryOptions
 import java.util.*
@@ -70,13 +69,8 @@ class FeatureHookLuckPerms(
             return VelocityRuntime.getPlayer(uniqueId)?.hasPermission(permission) == true
         }
         val user = LuckPermsProvider.get().userManager.getUser(uniqueId) ?: return false
-        if (user.data().toCollection().any { it.isActiveGrant(permission) }) return true
-        return user.getInheritedGroups(QueryOptions.nonContextual()).any { group ->
-            group.data().toCollection().any { it.isActiveGrant(permission) }
-        }
+        return user.cachedData.getPermissionData().checkPermission(permission).asBoolean()
     }
-
-    private fun Node.isActiveGrant(permission: String): Boolean = this is PermissionNode && this.permission == permission && value && !hasExpired()
 
     fun getPermissions(uniqueId: UUID): List<String> {
         val user = LuckPermsProvider.get().userManager.getUser(uniqueId) ?: return emptyList()
