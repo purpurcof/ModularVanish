@@ -21,6 +21,7 @@ package me.purpurcof.modularvanish.api.utils
 
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishUser
 import me.purpurcof.modularvanish.api.storage.serializers.gson.UUIDJsonAdapter
 import java.util.UUID
@@ -28,7 +29,7 @@ import java.util.UUID
 object Gson {
     private val gson = GsonBuilder()
         .registerTypeAdapter(UUID::class.java, UUIDJsonAdapter())
-        .registerTypeAdapter(VanishUser::class.java, VanishUser.JsonAdapter())
+        .registerTypeAdapter(User::class.java, User.JsonAdapter())
         .registerTypeAdapter(VanishUser::class.java, VanishUser.JsonAdapter())
         .setPrettyPrinting()
         .create()

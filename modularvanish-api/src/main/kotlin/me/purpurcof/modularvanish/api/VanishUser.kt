@@ -156,9 +156,9 @@ interface VanishUser : User {
     class JsonAdapter :
         JsonSerializer<VanishUser>,
         JsonDeserializer<VanishUser> {
-        override fun serialize(src: VanishUser, typeOfSrc: Type, context: JsonSerializationContext): JsonObject = JsonParser.parseString(Gson().toJson(src)).asJsonObject
+        override fun serialize(src: VanishUser, typeOfSrc: Type, context: JsonSerializationContext): JsonElement = context.serialize(src, Generic::class.java)
 
-        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): VanishUser = Gson().fromJson(json, Generic::class.java)
+        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): VanishUser = context.deserialize(json, Generic::class.java)
     }
 
     object Schema : PlatformTable("vanish_users") {

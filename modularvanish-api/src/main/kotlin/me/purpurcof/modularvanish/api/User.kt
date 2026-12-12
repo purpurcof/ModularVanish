@@ -251,9 +251,9 @@ interface User {
     class JsonAdapter :
         JsonSerializer<User>,
         JsonDeserializer<User> {
-        override fun serialize(src: User, typeOfSrc: Type, context: JsonSerializationContext): JsonObject = JsonParser.parseString(Gson().toJson(src)).asJsonObject
+        override fun serialize(src: User, typeOfSrc: Type, context: JsonSerializationContext): JsonElement = context.serialize(src, Generic::class.java)
 
-        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): User = Gson().fromJson(json, Generic::class.java)
+        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): User = context.deserialize(json, Generic::class.java)
     }
 
     /**
