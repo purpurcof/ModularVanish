@@ -1,0 +1,103 @@
+name: Release build
+
+on:
+  release:
+    types: [ created ]
+  workflow_dispatch:
+    inputs:
+      release-tag:
+        description: Release tag to rebuild, for example v1.0.0
+        required: true
+        type: string
+
+jobs:
+  prepare:
+    runs-on: ubuntu-26.04
+    outputs:
+      name: ${{ steps.details.outputs.name }}
+      version: ${{ steps.details.outputs.version }}
+      release-tag: ${{ steps.release.outputs.release-tag }}
+      release-url: ${{ steps.release.outputs.release-url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release-tag || github.ref }}
+
+      - name: Resolve release metadata
+        id: release
+        uses: actions/github-script@v9
+        env:
+          INPUT_RELEASE_TAG: ${{ inputs.release-tag }}
+        with:
+          script: |
+            if (context.eventName === "release") {
+              const release = context.payload.release;
+              core.setOutput("release-tag", release.tag_name);
+              core.setOutput("release-url", release.html_url || "");
+              return;
+            }
+
+            const tag = process.env.INPUT_RELEASE_TAG;
+            const { data: release } = await github.rest.repos.getReleaseByTag({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag,
+            });
+
+            core.setOutput("release-tag", release.tag_name);
+            core.setOutput("release-url", release.html_url || "");
+
+      - name: Extract project details
+        id: details
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.release-tag }}
+        run: |
+          echo "name=$(grep 'rootProject.name' settings.gradle.kts | awk -F "=" '{print $2}' | tr -d ' \"\n')" >> $GITHUB_OUTPUT
+          echo "version=${RELEASE_TAG}" | sed 's/^version=v/version=/' >> $GITHUB_OUTPUT
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      checks: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.release-tag }}
+
+      - name: Build project
+        uses: ./.github/actions/gradle-build
+        with:
+          gradle-command: ./gradlew --no-daemon test :modularvanish-paper:shadowJar :modularvanish-proxy:modularvanish-proxy-velocity:shadowJar
+
+      - name: Create output directory
+        shell: bash
+        run: mkdir output
+
+      - name: Move jars
+        shell: bash
+        env:
+          PROJECT_NAME: ${{ needs.prepare.outputs.name }}
+          PROJECT_VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mv bin/*-paper.jar "output/${PROJECT_NAME}-Paper-${PROJECT_VERSION}.jar"
+          mv bin/*-proxy-velocity.jar "output/${PROJECT_NAME}-Velocity-${PROJECT_VERSION}.jar"
+
+      - name: Release
+        uses: softprops/action-gh-release@v3
+        if: ${{ github.event_name == 'release' && startsWith(github.ref, 'refs/tags/') }}
+        with:
+          files: |
+            output/${{ needs.prepare.outputs.name }}-Paper-${{ needs.prepare.outputs.version }}.jar
+            output/${{ needs.prepare.outputs.name }}-Velocity-${{ needs.prepare.outputs.version }}.jar
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: Release Artifacts
+          path: output/

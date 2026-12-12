@@ -1,0 +1,98 @@
+/*
+ * This file is derived from Syrent/SayanVanish (https://github.com/Syrent/SayanVanish),
+ * which is licensed under the GNU General Public License v3.0.
+ *
+ * SayanVanish: Copyright (C) SayanVanish contributors.
+ * ModularVanish modifications: Copyright (C) the ModularVanish project.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program.
+ * If not, see <https://www.gnu.org/licenses/>.
+ */
+package me.purpurcof.modularvanish.velocity.api
+
+import com.velocitypowered.api.proxy.Player
+import kotlinx.coroutines.Deferred
+import me.purpurcof.modularvanish.api.Platform
+import me.purpurcof.modularvanish.api.User
+import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.VanishUser
+import java.util.*
+
+class ModularVanishVelocityAPI {
+    companion object {
+        @JvmSynthetic
+        suspend fun UUID.user(): Deferred<User?> = VanishAPI.get().getDatabase().getUser(this)
+
+        @JvmSynthetic
+        fun UUID.cachedUser(): User? = VanishAPI.get().getCacheService().getUsers().getUser(this)
+
+        @JvmSynthetic
+        suspend fun UUID.vanishUser(): Deferred<VanishUser?> = VanishAPI.get().getDatabase().getVanishUser(this)
+
+        @JvmSynthetic
+        fun UUID.cachedVanishUser(): VanishUser? = VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this)
+
+        @JvmSynthetic
+        suspend fun Player.user(): Deferred<User?> = this.uniqueId.user()
+
+        @JvmSynthetic
+        suspend fun Player.getOrCreateUser(): User = VanishAPI.get().getDatabase().getUser(this.uniqueId).await() ?: VelocityVanishUser(
+            this.uniqueId,
+            this.username,
+        )
+
+        @JvmSynthetic
+        suspend fun Player.getOrAddUser(): User {
+            val user = this.getOrCreateUser()
+            VanishAPI.get().getDatabase().saveUser(user).await()
+            return user
+        }
+
+        @JvmSynthetic
+        fun Player.cachedUser(): User? = VanishAPI.get().getCacheService().getUsers().getUser(this.uniqueId)
+
+        @JvmSynthetic
+        fun Player.getCachedOrCreateUser(): User = VanishAPI.get().getCacheService().getUsers().getUser(this.uniqueId) ?: VelocityUser(
+            this.uniqueId,
+            this.username,
+            false,
+            Platform.get().serverId,
+        )
+
+        @JvmSynthetic
+        suspend fun Player.vanishUser(): Deferred<VanishUser?> = this.uniqueId.vanishUser()
+
+        @JvmSynthetic
+        suspend fun Player.getOrCreateVanishUser(): VanishUser = VanishAPI.get().getDatabase().getVanishUser(this.uniqueId).await() ?: VelocityVanishUser(
+            this.uniqueId,
+            this.username,
+        )
+
+        @JvmSynthetic
+        suspend fun Player.getOrAddVanishUser(): VanishUser {
+            val vanishUser = this.getOrCreateVanishUser()
+            if (!VanishAPI.get().getCacheService().getVanishUsers().hasVanishUser(this.uniqueId)) {
+                VanishAPI.get().getDatabase().saveVanishUser(vanishUser).await()
+            }
+            return vanishUser
+        }
+
+        @JvmSynthetic
+        fun Player.cachedVanishUser(): VanishUser? = this.uniqueId.cachedVanishUser()
+
+        @JvmSynthetic
+        fun Player.getCachedOrCreateVanishUser(): VanishUser = VanishAPI.get().getCacheService().getVanishUsers().getVanishUser(this.uniqueId) ?: VelocityVanishUser(
+            this.uniqueId,
+            this.username,
+        )
+    }
+}

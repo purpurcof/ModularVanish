@@ -1,0 +1,25 @@
+{
+  "id": "${slug}",
+  "name": "${name}",
+  "version": "${version}",
+  "description": "${description}",
+  "url": "https://github.com/purpurcof/ModularVanish",
+  "authors": [
+    "purpurcof"
+  ],
+  "dependencies": [
+    {
+      "id": "miniplaceholders",
+      "optional": true
+    },
+    {
+      "id": "velocitab",
+      "optional": true
+    },
+    {
+      "id": "tab",
+      "optional": true
+    }
+  ],
+  "main": "me.purpurcof.modularvanish.velocity.ModularVanishPlugin"
+}
