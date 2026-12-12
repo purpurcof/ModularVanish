@@ -21,7 +21,6 @@ package me.purpurcof.modularvanish.api.storage.sql
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.awaitAll
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.api.VanishOptions
@@ -174,7 +173,10 @@ class SQLDatabase(
             row[username] = user.username
             row[serverId] = user.serverId
             row[isOnline] = user.isOnline
-        }.insertedCount == 1
+        }
+        // MySQL reports zero affected rows when an upsert leaves the row unchanged,
+        // so the statement completing without an exception is the success signal.
+        true
     }
 
     override suspend fun hasVanishUser(uniqueId: UUID): Deferred<Boolean> = async {
@@ -226,12 +228,18 @@ class SQLDatabase(
             row[username] = user.username
             row[serverId] = user.serverId
             row[isOnline] = user.isOnline
-        }.insertedCount == 1
+        }
+        true
     }
 
-    override suspend fun purgeAllTables(): Deferred<Boolean> {
-        tables.map { table -> async { table.deleteAll() } }.awaitAll()
-        return CompletableDeferred(true)
+    override suspend fun purgeAllTables(): Deferred<Boolean> = async {
+        // Child tables must go first: VanishUser references User without an
+        // ON DELETE action, so deleting User first breaks on databases
+        // that enforce foreign keys.
+        VanishOptions.Schema.deleteAll()
+        VanishUser.Schema.deleteAll()
+        User.Schema.deleteAll()
+        true
     }
 
     override suspend fun purgeUsers(): Deferred<Boolean> = async {
