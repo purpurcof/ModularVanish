@@ -69,6 +69,9 @@ object VanishManager {
 
     @Subscribe
     private fun onPostLogin(event: ServerPostConnectEvent) {
+        // ServerPostConnectEvent also fires when a player switches backends.
+        // Only the initial proxy login should persist state and fire join events.
+        if (event.previousServer != null) return
         val player = event.player ?: return
         launch {
             val user = player.getOrCreateVanishUser().velocityAdapt()
