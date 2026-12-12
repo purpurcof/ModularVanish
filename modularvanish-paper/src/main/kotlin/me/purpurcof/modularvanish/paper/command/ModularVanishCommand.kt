@@ -25,6 +25,7 @@ import dev.jorel.commandapi.arguments.IntegerArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.executors.CommandArguments
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.encodeToString
 import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.VanishAPI
@@ -37,6 +38,7 @@ import me.purpurcof.modularvanish.api.message.MessageConfig
 import me.purpurcof.modularvanish.api.storage.StorageConfig
 import me.purpurcof.modularvanish.api.utils.Paste
 import me.purpurcof.modularvanish.api.utils.PasteRedactor
+import me.purpurcof.modularvanish.internal.core.configuration.Config
 import me.purpurcof.modularvanish.internal.core.utils.MilliCounter
 import me.purpurcof.modularvanish.internal.paper.async
 import me.purpurcof.modularvanish.internal.paper.command.PaperCommand
@@ -316,8 +318,12 @@ class ModularVanishCommand :
             }
             Features.clearFeatures()
             Features.resetAllUserFeatureStates()
+            val previousStorage = Config.yaml.encodeToString(StorageConfig.get())
             Settings.reload()
             StorageConfig.reload()
+            if (previousStorage != Config.yaml.encodeToString(StorageConfig.get())) {
+                plugin.logger.warning("storage.yml has changed; restart the server for storage changes to take effect.")
+            }
             MessageConfig.reload()
             ModularVanishAPI.reloadMessaging(Settings.get().general.proxyMode)
             language = LanguageConfig.fromConfig() ?: LanguageConfig.defaultConfig()

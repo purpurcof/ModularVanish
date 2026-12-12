@@ -108,10 +108,9 @@ class TypedMessagingService : MessagingService {
             return CompletableDeferred(true)
         }
 
-        if (this.enabled && messageTypes.isNotEmpty()) {
-            return CompletableDeferred(true)
-        }
-
+        // Always recreate the transport: the configuration (URI, secret, auto-host,
+        // Redis credentials) may have changed and initialize() would otherwise
+        // return early because the previous publishers are still registered.
         shutdown().await()
         return initialize(true)
     }
