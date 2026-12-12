@@ -43,6 +43,7 @@ class Paste(
             connection.setRequestProperty("Content-Type", "text/$language")
             connection.doOutput = true
             connection.connectTimeout = 10000
+            connection.readTimeout = 15000
 
             connection.outputStream.use { os ->
                 val input: ByteArray = content.joinToString("\n").byteInputStream(StandardCharsets.UTF_8).readAllBytes()

@@ -36,6 +36,7 @@ import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.api.message.MessageConfig
 import me.purpurcof.modularvanish.api.storage.StorageConfig
 import me.purpurcof.modularvanish.api.utils.Paste
+import me.purpurcof.modularvanish.api.utils.PasteRedactor
 import me.purpurcof.modularvanish.internal.core.utils.MilliCounter
 import me.purpurcof.modularvanish.internal.paper.async
 import me.purpurcof.modularvanish.internal.paper.command.PaperCommand
@@ -196,19 +197,13 @@ class ModularVanishCommand :
             sender.sendPrefixComponent(language.paste.generating)
             async {
                 try {
-                    val blockedWords = listOf("host", "port", "database", "username", "password")
-                    val databaseKey = Paste(
-                        "yaml",
-                        StorageConfig.file.readLines().filter { line ->
-                            blockedWords.none { blockedWord -> line.contains(blockedWord) }
-                        },
-                    ).post().await()
-                    val settingsKey = Paste("yaml", Settings.settingsFile.readLines()).post().await()
+                    val databaseKey = Paste("yaml", PasteRedactor.yaml(StorageConfig.file.readLines())).post().await()
+                    val settingsKey = Paste("yaml", PasteRedactor.yaml(Settings.settingsFile.readLines())).post().await()
                     val latestLogFile = File(File(pluginDirectory.parentFile.parentFile, "logs"), "latest.log")
                     if (latestLogFile.exists()) {
-                        val logKey = Paste("log", latestLogFile.readLines()).post().await()
+                        val logKey = Paste("log", PasteRedactor.log(latestLogFile.readLines())).post().await()
                         val featurePastes = Features.features().associate { feature ->
-                            feature.id to File(Feature.directory(feature.category), "${feature.id}.yml").readLines()
+                            feature.id to PasteRedactor.yaml(File(Feature.directory(feature.category), "${feature.id}.yml").readLines())
                         }
                         val featureKey = Paste(
                             "yaml",
@@ -224,7 +219,13 @@ class ModularVanishCommand :
                             ),
                         )
                     } else {
-                        generateMainPaste(sender, mapOf("settings.yml" to Paste.url(settingsKey)))
+                        generateMainPaste(
+                            sender,
+                            mapOf(
+                                "storage.yml" to Paste.url(databaseKey),
+                                "settings.yml" to Paste.url(settingsKey),
+                            ),
+                        )
                     }
                 } catch (exception: CancellationException) {
                     throw exception
