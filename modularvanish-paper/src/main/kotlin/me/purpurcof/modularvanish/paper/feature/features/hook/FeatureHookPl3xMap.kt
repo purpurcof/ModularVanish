@@ -22,14 +22,17 @@ package me.purpurcof.modularvanish.paper.feature.features.hook
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.internal.paper.registerListener
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.HookFeature
 import net.pl3x.map.core.Pl3xMap
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import org.bukkit.event.player.PlayerJoinEvent
 
 @RegisteredFeature
 @Serializable
@@ -42,20 +45,23 @@ class FeatureHookPl3xMap : HookFeature() {
 
     override fun enable() {
         if (hasPlugin()) {
-            Pl3xMapHookImpl(this)
+            registerImpl(Pl3xMapHookImpl(this))
+            (impl as? Pl3xMapHookImpl)?.hideAll()
         }
         super.enable()
+    }
+
+    override fun disable(reload: Boolean) {
+        (impl as? Pl3xMapHookImpl)?.showAll()
+        super.disable(reload)
     }
 }
 
 private class Pl3xMapHookImpl(val feature: FeatureHookPl3xMap) : Listener {
 
-    init {
-        registerListener(this)
-    }
-
     @EventHandler
     private fun onVanish(event: PaperUserVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!feature.isActive(user)) return
         Pl3xMap.api().playerRegistry.get(user.uniqueId)?.setHidden(true, false)
@@ -63,8 +69,29 @@ private class Pl3xMapHookImpl(val feature: FeatureHookPl3xMap) : Listener {
 
     @EventHandler
     private fun onUnVanish(event: PaperUserUnVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!feature.isActive(user)) return
         Pl3xMap.api().playerRegistry.get(user.uniqueId)?.setHidden(false, false)
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    private fun onJoin(event: PlayerJoinEvent) {
+        val user = event.player.cachedVanishUser() ?: return
+        if (!user.isVanished || !feature.isActive(user)) return
+        Pl3xMap.api().playerRegistry.get(user.uniqueId)?.setHidden(true, false)
+    }
+
+    fun hideAll() {
+        for (user in VanishAPI.get().getCacheService().getVanishUsers().getOnlineVanished()) {
+            if (!feature.isActive(user)) continue
+            Pl3xMap.api().playerRegistry.get(user.uniqueId)?.setHidden(true, false)
+        }
+    }
+
+    fun showAll() {
+        for (user in VanishAPI.get().getCacheService().getVanishUsers().getOnlineVanished()) {
+            Pl3xMap.api().playerRegistry.get(user.uniqueId)?.setHidden(false, false)
+        }
     }
 }

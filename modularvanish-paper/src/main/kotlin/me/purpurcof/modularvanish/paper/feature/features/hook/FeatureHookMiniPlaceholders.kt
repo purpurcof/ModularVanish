@@ -44,16 +44,20 @@ class FeatureHookMiniPlaceholders : HookFeature() {
     override var enabled: Boolean = true
     override val plugin: String = "MiniPlaceholders"
 
+    @Transient private var expansion: MiniPlaceholdersHookImpl? = null
+
     override fun enable() {
         if (hasPlugin()) {
-            MiniPlaceholdersHookImpl(this).register()
+            val expansion = expansion ?: MiniPlaceholdersHookImpl(this).also { this.expansion = it }
+            expansion.register()
         }
         super.enable()
     }
 
     override fun disable(reload: Boolean) {
         if (hasPlugin()) {
-            MiniPlaceholdersHookImpl(this).unregister()
+            expansion?.unregister()
+            expansion = null
         }
         super.disable(reload)
     }

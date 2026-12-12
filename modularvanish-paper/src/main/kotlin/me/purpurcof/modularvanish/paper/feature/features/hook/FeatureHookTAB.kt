@@ -39,16 +39,19 @@ class FeatureHookTAB : HookFeature() {
     override var enabled: Boolean = true
     override val plugin: String = "TAB"
 
+    @Transient private var integration: VanishIntegrationTAB? = null
+
     override fun enable() {
-        if (hasPlugin()) {
-            VanishIntegrationTAB().register()
+        if (hasPlugin() && integration == null) {
+            integration = VanishIntegrationTAB().also { it.register() }
         }
         super.enable()
     }
 
     override fun disable(reload: Boolean) {
         if (hasPlugin()) {
-            VanishIntegrationTAB().unregister()
+            integration?.unregister()
+            integration = null
         }
         super.disable(reload)
     }

@@ -34,9 +34,13 @@ class FeatureHookAdvancedServerList : HookFeature() {
     override var enabled: Boolean = true
     override val plugin: String = "AdvancedServerList"
 
+    @Transient private var provider: AdvancedServerListImpl? = null
+
     override fun enable() {
-        if (hasPlugin()) {
-            AdvancedServerListImpl().register()
+        if (hasPlugin() && provider == null) {
+            // The API has no removal method, so the provider is created once and
+            // must not be added again on every reload.
+            provider = AdvancedServerListImpl().also { it.register() }
         }
         super.enable()
     }

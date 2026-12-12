@@ -26,7 +26,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.internal.paper.registerListener
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.HookFeature
@@ -53,7 +52,7 @@ class FeatureHookDiscordSRV(
 
     override fun enable() {
         if (hasPlugin()) {
-            DiscordSRVImpl(this)
+            registerImpl(DiscordSRVImpl(this))
         }
         super.enable()
     }
@@ -61,12 +60,9 @@ class FeatureHookDiscordSRV(
 
 private class DiscordSRVImpl(val feature: FeatureHookDiscordSRV) : Listener {
 
-    init {
-        registerListener(this)
-    }
-
     @EventHandler
     private fun onUnVanish(event: PaperUserUnVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!feature.isActive(user)) return
         if (!feature.sendJoinMessageOnUnvanish) return
@@ -77,6 +73,7 @@ private class DiscordSRVImpl(val feature: FeatureHookDiscordSRV) : Listener {
 
     @EventHandler
     private fun onVanish(event: PaperUserVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!feature.isActive(user)) return
         if (!feature.sendQuitMessageOnVanish) return

@@ -25,6 +25,7 @@ import kotlinx.coroutines.runBlocking
 import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.feature.Features
 import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.api.storage.DatabaseType
 import me.purpurcof.modularvanish.api.storage.StorageConfig
@@ -111,6 +112,12 @@ class ModularVanishPlugin : JavaPlugin() {
 
     override fun onDisable() {
         runBlocking {
+            runCatching {
+                Features.features().forEach { feature -> feature.disable(true) }
+                Features.clearFeatures()
+            }.onFailure {
+                logger.log(Level.SEVERE, "Failed to disable ModularVanish features cleanly", it)
+            }
             runCatching { PaperVanishEventBridge.unregister() }.onFailure {
                 logger.log(Level.SEVERE, "Failed to unregister the vanish event bridge", it)
             }

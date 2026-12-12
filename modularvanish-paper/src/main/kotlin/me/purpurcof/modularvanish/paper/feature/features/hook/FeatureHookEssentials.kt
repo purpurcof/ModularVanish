@@ -25,7 +25,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.internal.paper.registerListener
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.feature.HookFeature
 import net.ess3.api.events.AfkStatusChangeEvent
@@ -50,7 +49,7 @@ class FeatureHookEssentials(
 
     override fun enable() {
         if (hasPlugin()) {
-            EssentialsHookImpl(this)
+            registerImpl(EssentialsHookImpl(this))
         }
         super.enable()
     }
@@ -59,10 +58,6 @@ class FeatureHookEssentials(
 private class EssentialsHookImpl(val feature: FeatureHookEssentials) : Listener {
 
     val lastAfkValue = mutableMapOf<UUID, Boolean>()
-
-    init {
-        registerListener(this)
-    }
 
     @EventHandler
     private fun preventAfkStatusChange(event: AfkStatusChangeEvent) {

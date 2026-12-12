@@ -25,7 +25,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.internal.paper.registerListener
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
 import me.purpurcof.modularvanish.paper.feature.HookFeature
@@ -50,17 +49,13 @@ class FeatureHookCitizens(
 
     override fun enable() {
         if (hasPlugin()) {
-            CitizensHookImpl(this)
+            registerImpl(CitizensHookImpl(this))
         }
         super.enable()
     }
 }
 
 private class CitizensHookImpl(val feature: FeatureHookCitizens) : Listener {
-
-    init {
-        registerListener(this)
-    }
 
     @EventHandler
     private fun onNPCSpeech(event: NPCSpeechEvent) {

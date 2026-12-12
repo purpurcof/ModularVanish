@@ -20,6 +20,7 @@
 package me.purpurcof.modularvanish.paper.feature
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Feature
 import me.purpurcof.modularvanish.internal.paper.registerListener
 import me.purpurcof.modularvanish.internal.paper.unregisterListener
@@ -30,14 +31,39 @@ abstract class ListenedFeature :
     Feature(),
     Listener {
 
+    @Transient
+    private var registered: Boolean = false
+
+    @Transient
+    protected var impl: Listener? = null
+
     override fun enable() {
         if (!condition) return
-        registerListener(this)
+        if (!registered) {
+            registerListener(this)
+            registered = true
+        }
         super.enable()
     }
 
+    /**
+     * Registers an optional helper listener once and keeps track of it, so a
+     * disable/enable cycle or reload does not leave duplicate handlers behind.
+     */
+    protected fun registerImpl(listener: Listener) {
+        if (impl === listener) return
+        impl?.let { unregisterListener(it) }
+        impl = listener
+        registerListener(listener)
+    }
+
     override fun disable(reload: Boolean) {
-        unregisterListener(this)
+        if (registered) {
+            unregisterListener(this)
+            registered = false
+        }
+        impl?.let { unregisterListener(it) }
+        impl = null
         super.disable(reload)
     }
 }

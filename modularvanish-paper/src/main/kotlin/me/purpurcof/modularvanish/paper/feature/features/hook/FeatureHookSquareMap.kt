@@ -22,13 +22,16 @@ package me.purpurcof.modularvanish.paper.feature.features.hook
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
-import me.purpurcof.modularvanish.internal.paper.registerListener
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.HookFeature
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import org.bukkit.event.player.PlayerJoinEvent
 import xyz.jpenilla.squaremap.api.SquaremapProvider
 
 @RegisteredFeature
@@ -42,20 +45,23 @@ class FeatureHookSquareMap : HookFeature() {
 
     override fun enable() {
         if (hasPlugin()) {
-            SquaremapHookImpl(this)
+            registerImpl(SquaremapHookImpl(this))
+            (impl as? SquaremapHookImpl)?.hideAll()
         }
         super.enable()
+    }
+
+    override fun disable(reload: Boolean) {
+        (impl as? SquaremapHookImpl)?.showAll()
+        super.disable(reload)
     }
 }
 
 private class SquaremapHookImpl(val feature: FeatureHookSquareMap) : Listener {
 
-    init {
-        registerListener(this)
-    }
-
     @EventHandler
     private fun onVanish(event: PaperUserVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!feature.isActive(user)) return
         user.player()?.uniqueId?.let { SquaremapProvider.get().playerManager().hide(it, true) }
@@ -63,8 +69,29 @@ private class SquaremapHookImpl(val feature: FeatureHookSquareMap) : Listener {
 
     @EventHandler
     private fun onUnVanish(event: PaperUserUnVanishEvent) {
+        if (event.isCancelled) return
         val user = event.user
         if (!feature.isActive(user)) return
         user.player()?.uniqueId?.let { SquaremapProvider.get().playerManager().show(it, true) }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    private fun onJoin(event: PlayerJoinEvent) {
+        val user = event.player.cachedVanishUser() ?: return
+        if (!user.isVanished || !feature.isActive(user)) return
+        SquaremapProvider.get().playerManager().hide(event.player.uniqueId, true)
+    }
+
+    fun hideAll() {
+        for (user in VanishAPI.get().getCacheService().getVanishUsers().getOnlineVanished()) {
+            if (!feature.isActive(user)) continue
+            SquaremapProvider.get().playerManager().hide(user.uniqueId, true)
+        }
+    }
+
+    fun showAll() {
+        for (user in VanishAPI.get().getCacheService().getVanishUsers().getOnlineVanished()) {
+            SquaremapProvider.get().playerManager().show(user.uniqueId, true)
+        }
     }
 }

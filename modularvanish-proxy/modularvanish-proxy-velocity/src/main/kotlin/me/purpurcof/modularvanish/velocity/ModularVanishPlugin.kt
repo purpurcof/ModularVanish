@@ -31,6 +31,7 @@ import kotlinx.coroutines.delay
 import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.VanishAPI
+import me.purpurcof.modularvanish.api.feature.Features
 import me.purpurcof.modularvanish.api.health.HealthService
 import me.purpurcof.modularvanish.internal.velocity.VelocityRuntime
 import me.purpurcof.modularvanish.internal.velocity.command.CommandApiLifecycle
@@ -104,6 +105,12 @@ class ModularVanishPlugin @Inject constructor(
 
     @Subscribe
     fun onProxyShutdown(@Suppress("UNUSED_PARAMETER") event: ProxyShutdownEvent) {
+        runCatching {
+            Features.features().forEach { feature -> feature.disable(true) }
+            Features.clearFeatures()
+        }.onFailure {
+            logger.error("Failed to disable ModularVanish features cleanly", it)
+        }
         runCatching { VanishManager.unregisterEventBridge() }.onFailure {
             logger.error("Failed to unregister the vanish event bridge", it)
         }
