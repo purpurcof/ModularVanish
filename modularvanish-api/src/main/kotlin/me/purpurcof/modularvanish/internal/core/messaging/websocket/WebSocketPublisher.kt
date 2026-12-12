@@ -105,6 +105,10 @@ open class WebSocketPublisher<P : Any, R : Any>(
             val reconnectScheduled = AtomicBoolean(false)
             val owners = AtomicInteger(1)
             val publishers: MutableSet<WebSocketPublisher<*, *>> = ConcurrentHashMap.newKeySet()
+
+            @Volatile var usingFallback = false
+
+            @Volatile var nextFallbackRetryAt = 0L
         }
 
         // One shared client per URI/options inside this JVM.
@@ -403,6 +407,25 @@ open class WebSocketPublisher<P : Any, R : Any>(
         return false
     }
 
+    // Probe a remote endpoint without disturbing the currently open connection.
+    private fun canConnect(uri: URI, secret: String?): Boolean {
+        val probe = object : WebSocketClient(uri, Draft_6455(), authHeaders(secret), 0) {
+            override fun onOpen(handshakedata: ServerHandshake?) {}
+            override fun onMessage(message: String?) {}
+            override fun onClose(code: Int, reason: String?, remote: Boolean) {}
+            override fun onError(ex: Exception) {}
+        }
+        return try {
+            probe.connectBlocking(1000, TimeUnit.MILLISECONDS)
+        } catch (_: Exception) {
+            false
+        } finally {
+            runCatching {
+                if (probe.isOpen || probe.isClosing) probe.closeBlocking() else probe.close()
+            }
+        }
+    }
+
     // Connect to existing server first; if unavailable, optionally auto-host on port.
     private fun connectOrStartServerBlocking(endpoint: SharedEndpoint): Boolean {
         if (endpoint.shuttingDown) return false
@@ -414,6 +437,18 @@ open class WebSocketPublisher<P : Any, R : Any>(
             if (endpoint.shuttingDown) return false
             endpoint.client?.let {
                 if (it.isOpen) {
+                    // The node may be connected to its own fallback server because
+                    // the configured host was down. Keep checking the real target
+                    // and switch back as soon as it is reachable again.
+                    if (endpoint.usingFallback && now >= endpoint.nextFallbackRetryAt) {
+                        endpoint.nextFallbackRetryAt = now + RETRY_COOLDOWN_MS
+                        if (canConnect(targetUri, endpoint.key.secret) && connectWithRetry(endpoint, targetUri, maxAttempts = 2)) {
+                            endpoint.usingFallback = false
+                            endpoint.nextFallbackRetryAt = 0
+                            releaseServerLease(endpoint)
+                            endpoint.logger.info("Reconnected to the configured WebSocket server ${targetUri.host}:${targetUri.port}; stopped the local fallback.")
+                        }
+                    }
                     endpoint.nextRetryAt = 0
                     return true
                 }
@@ -453,6 +488,10 @@ open class WebSocketPublisher<P : Any, R : Any>(
             } catch (_: InterruptedException) {}
             val localFallback = URI("${targetUri.scheme}://127.0.0.1:${targetUri.port}${targetUri.rawPath ?: ""}")
             val connected = connectWithRetry(endpoint, localFallback)
+            if (connected) {
+                endpoint.usingFallback = true
+                endpoint.nextFallbackRetryAt = System.currentTimeMillis() + RETRY_COOLDOWN_MS
+            }
             endpoint.nextRetryAt = if (connected) 0 else System.currentTimeMillis() + RETRY_COOLDOWN_MS
             return connected
         }
