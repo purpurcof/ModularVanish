@@ -131,7 +131,12 @@ open class WebSocketPublisher<P : Any, R : Any>(
     }
 
     init {
-        connectOrStartServerBlocking(endpoint)
+        // Connecting can take several seconds (retries, embedded server startup).
+        // Never block the thread that enables the plugin: publish() connects on
+        // the messaging dispatcher when the first payload is sent.
+        launch(connectionMeta.dispatcher) {
+            connectOrStartServerBlocking(endpoint)
+        }
     }
 
     private fun acquireEndpoint(): SharedEndpoint {
