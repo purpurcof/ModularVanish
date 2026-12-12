@@ -149,13 +149,15 @@ interface User {
     }.asCompletableFuture()
 
     suspend fun delete(): Deferred<Boolean> = async(VanishAPI.get().getDatabase().dispatcher) {
+        // Read the vanish row before removeUser clears every table, otherwise the
+        // cache cleanup and the vanish sync below can never run.
+        val vanishedUser = VanishAPI.get().getDatabase().getVanishUser(uniqueId).await()
+
         VanishAPI.get().getDatabase().removeUser(uniqueId).await()
         VanishAPI.get().getMessagingService().syncUser(this@User).await()
         VanishAPI.get().getCacheService().getUsers().remove(uniqueId)
 
-        val vanishedUser = VanishAPI.get().getDatabase().getVanishUser(uniqueId).await()
         if (vanishedUser != null) {
-            VanishAPI.get().getDatabase().removeVanishUser(uniqueId).await()
             VanishAPI.get().getMessagingService().syncVanishUser(vanishedUser).await()
             VanishAPI.get().getCacheService().getVanishUsers().remove(uniqueId)
         }
