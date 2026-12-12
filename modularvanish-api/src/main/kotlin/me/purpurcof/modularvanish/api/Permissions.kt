@@ -21,7 +21,7 @@ package me.purpurcof.modularvanish.api
 
 enum class Permissions(val value: String, val default: PermissionDefaults = PermissionDefaults.FALSE) {
     VANISH("vanish.use", PermissionDefaults.ADMIN),
-    VANISH_OTHERS("commands.vanish.others"),
+    VANISH_OTHERS("vanish.others"),
     VANISH_ON_JOIN("action.vanish.onjoin"),
     FEATURE_PLAYER_TOGGLE("commands.feature.toggleplayer.other"),
     INVULNERABLE("action.vanish.invulnerable"),
