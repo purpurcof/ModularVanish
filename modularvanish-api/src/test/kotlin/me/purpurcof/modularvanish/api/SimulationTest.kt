@@ -257,6 +257,34 @@ class SimulationTest {
         assert(cached?.isVanished == true) { "Cached vanish user should be marked as vanished" }
     }
 
+    @Test
+    @Order(16)
+    fun `markUsersOffline() keeps persisted vanish state`() = runBlocking(testDispatcher) {
+        val db = VanishAPI.get().getDatabase()
+        val serverId = testUser1.serverId
+        db.saveUser(testUser1.copy(isOnline = true)).await()
+        db.saveVanishUser(
+            VanishUser.Generic(
+                uniqueId = testUser1.uniqueId,
+                username = testUser1.username,
+                serverId = serverId,
+                isVanished = true,
+                isOnline = true,
+                vanishLevel = 5,
+            ),
+        ).await()
+
+        val result = db.markUsersOffline(serverId).await()
+        val loadedUser = db.getUser(testUser1.uniqueId).await()
+        val loadedVanishUser = db.getVanishUser(testUser1.uniqueId).await()
+
+        assert(result) { "markUsersOffline should return true" }
+        assert(loadedUser?.isOnline == false) { "User should be marked offline" }
+        assert(loadedVanishUser != null) { "Vanish user should survive markUsersOffline" }
+        assert(loadedVanishUser?.isVanished == true) { "Vanish state should be preserved" }
+        assert(loadedVanishUser?.vanishLevel == 5) { "Vanish level should be preserved" }
+    }
+
     /*@Test
     @Order(14)
     fun `syncUser() updates the cache`() = runBlocking(testDispatcher) {

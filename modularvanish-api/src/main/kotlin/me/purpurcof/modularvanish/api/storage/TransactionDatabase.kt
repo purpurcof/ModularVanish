@@ -177,6 +177,8 @@ class TransactionDatabase : Database {
         complete(true)
     }
 
+    override suspend fun markUsersOffline(serverId: String): Deferred<Boolean> = database(TransactionTypes.USER).markUsersOffline(serverId)
+
     fun database(method: DatabaseType): Database = databaseTypes[method] ?: let {
         val (fallbackMethod, fallbackDatabase) = databaseTypes.entries.first()
         Platform.get().logger.warning("Tried to get a database of type $method, but it was not initialized. falling back to $fallbackMethod database method.")

@@ -175,7 +175,7 @@ object ModularVanishAPI : LifecycleVanishAPI {
                 user.isOnline = false
                 user.saveAndSync().awaitAll()
             }
-            database.purgeUsers(Platform.get().serverId).await()
+            database.markUsersOffline(Platform.get().serverId).await()
             initialized = true
         }
     }

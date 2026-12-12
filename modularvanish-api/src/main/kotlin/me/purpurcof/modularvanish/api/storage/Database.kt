@@ -124,4 +124,24 @@ interface Database {
     suspend fun purgeUsers(serverId: String): Deferred<Boolean>
 
     fun purgeUsersFuture(serverId: String): CompletableFuture<Boolean> = async(dispatcher) { purgeUsers(serverId).await() }.asCompletableFuture()
+
+    /**
+     * Marks every user registered to [serverId] as offline without deleting any
+     * persisted user or vanish data.
+     *
+     * Platforms call this during startup to clear stale online flags left by a
+     * previous session. Implementations should override it with a bulk update
+     * when possible.
+     */
+    suspend fun markUsersOffline(serverId: String): Deferred<Boolean> = async(dispatcher) {
+        getUsers().await()
+            .filter { user -> user.serverId == serverId && user.isOnline }
+            .forEach { user ->
+                user.isOnline = false
+                saveUser(user).await()
+            }
+        true
+    }
+
+    fun markUsersOfflineFuture(serverId: String): CompletableFuture<Boolean> = async(dispatcher) { markUsersOffline(serverId).await() }.asCompletableFuture()
 }

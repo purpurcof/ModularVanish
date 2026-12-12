@@ -42,6 +42,7 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 import org.jetbrains.exposed.v1.jdbc.upsert
 import java.util.*
 
@@ -252,6 +253,13 @@ class SQLDatabase(
                     User.Schema.deleteWhere { User.Schema.uniqueId inList chunk }
             deleted || chunkDeleted > 0
         }
+    }
+
+    override suspend fun markUsersOffline(serverId: String): Deferred<Boolean> = async {
+        User.Schema.update({ User.Schema.serverId eq serverId }) { row ->
+            row[User.Schema.isOnline] = false
+        }
+        true
     }
 
     private fun vanishUserFromResult(result: ResultRow): VanishUser = VanishUser.Generic(

@@ -190,6 +190,27 @@ class RedisDatabase(
         }
     }
 
+    override suspend fun markUsersOffline(serverId: String): Deferred<Boolean> = async {
+        redis.resource.use { resource ->
+            val offlineUsers = resource.hgetAll("users")
+                .filterValues { payload -> parseServerId(payload) == serverId }
+                .mapValues { (_, payload) ->
+                    val user = Gson.get().fromJson(JsonParser.parseString(payload), User::class.java)
+                    Gson.get().toJson(
+                        User.Generic(
+                            uniqueId = user.uniqueId,
+                            username = user.username,
+                            isOnline = false,
+                            serverId = serverId,
+                        ),
+                    )
+                }
+
+            if (offlineUsers.isNotEmpty()) resource.hset("users", offlineUsers)
+        }
+        true
+    }
+
     fun <T> async(
         block: suspend CoroutineScope.() -> T,
     ): Deferred<T> {

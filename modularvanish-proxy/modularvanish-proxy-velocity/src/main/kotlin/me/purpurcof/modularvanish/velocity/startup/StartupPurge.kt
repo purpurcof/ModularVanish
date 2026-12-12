@@ -31,9 +31,9 @@ object StartupPurge {
     suspend fun run(server: ProxyServer) {
         if (Settings.get().general.purgeOnlineHistoryOnStartup) {
             server.allServers.forEach { onlineServer ->
-                VanishAPI.get().getDatabase().purgeUsers(onlineServer.serverInfo.name).await()
+                VanishAPI.get().getDatabase().markUsersOffline(onlineServer.serverInfo.name).await()
             }
-            VanishAPI.get().getDatabase().purgeUsers(Settings.get().general.serverId).await()
+            VanishAPI.get().getDatabase().markUsersOffline(Settings.get().general.serverId).await()
         }
 
         if (Settings.get().general.purgeUsersOnStartup) {
