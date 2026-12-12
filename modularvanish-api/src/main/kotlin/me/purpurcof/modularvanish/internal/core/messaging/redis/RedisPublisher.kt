@@ -62,17 +62,19 @@ open class RedisPublisher<P : Any, S : Any>(
                     val wrappedPayload = message.asPayloadWrapper<P>()
                     if (wrappedPayload.excludeSource && isSource(wrappedPayload.uniqueId)) return
                     val payloadResult = handle(wrappedPayload.typedPayload(messageMeta.payloadType)) ?: return
-                    connectionMeta.pool.resource.publish(
-                        channel.toByteArray(),
-                        PayloadWrapper(
-                            wrappedPayload.uniqueId,
-                            payloadResult,
-                            PayloadBehaviour.RESPONSE,
-                            wrappedPayload.source,
-                            wrappedPayload.target,
-                            wrappedPayload.excludeSource,
-                        ).asJson(channel).toByteArray(),
-                    )
+                    connectionMeta.pool.resource.use { redis ->
+                        redis.publish(
+                            channel.toByteArray(),
+                            PayloadWrapper(
+                                wrappedPayload.uniqueId,
+                                payloadResult,
+                                PayloadBehaviour.RESPONSE,
+                                wrappedPayload.source,
+                                wrappedPayload.target,
+                                wrappedPayload.excludeSource,
+                            ).asJson(channel).toByteArray(),
+                        )
+                    }
                 }
 
                 PayloadBehaviour.RESPONSE -> {
@@ -127,7 +129,9 @@ open class RedisPublisher<P : Any, S : Any>(
         }
 
         CoroutineUtils.launch(connectionMeta.dispatcher) {
-            connectionMeta.pool.resource.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
+            connectionMeta.pool.resource.use { redis ->
+                redis.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
+            }
         }
 
         return result
@@ -138,7 +142,9 @@ open class RedisPublisher<P : Any, S : Any>(
             throw IllegalStateException("Publisher with id ${messageMeta.id()} is not registered")
         }
 
-        connectionMeta.pool.resource.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
+        connectionMeta.pool.resource.use { redis ->
+            redis.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
+        }
     }
 
     open fun shutdown() {
