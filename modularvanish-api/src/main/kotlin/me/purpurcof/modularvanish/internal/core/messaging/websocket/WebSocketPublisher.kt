@@ -38,6 +38,7 @@ import org.java_websocket.client.WebSocketClient
 import org.java_websocket.drafts.Draft
 import org.java_websocket.drafts.Draft_6455
 import org.java_websocket.exceptions.InvalidHandshakeException
+import org.java_websocket.extensions.DefaultExtension
 import org.java_websocket.handshake.ClientHandshake
 import org.java_websocket.handshake.ServerHandshake
 import org.java_websocket.handshake.ServerHandshakeBuilder
@@ -66,6 +67,15 @@ open class WebSocketPublisher<P : Any, R : Any>(
     companion object {
         private const val LOG_WINDOW_MS = 3000L
         private const val RETRY_COOLDOWN_MS = 5000L
+
+        /**
+         * Upper bound for a single WebSocket frame. Java-WebSocket defaults to
+         * [Int.MAX_VALUE], which lets a misbehaving peer allocate up to 2 GiB.
+         * Payloads are small JSON documents, so 4 MiB is already generous.
+         */
+        private const val MAX_FRAME_BYTES = 4 * 1024 * 1024
+
+        private fun newDraft(): Draft_6455 = Draft_6455(listOf(DefaultExtension()), MAX_FRAME_BYTES)
 
         private data class EndpointKey(
             val uri: URI,
@@ -232,7 +242,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
     private fun buildClient(endpoint: SharedEndpoint, uri: URI): WebSocketClient {
         val signal = CompletableDeferred<Unit>().also { endpoint.openSignal = it }
         val headers = authHeaders(endpoint.key.secret)
-        return object : WebSocketClient(uri, Draft_6455(), headers, 0) {
+        return object : WebSocketClient(uri, newDraft(), headers, 0) {
             override fun onOpen(handshakedata: ServerHandshake?) {
                 if (!signal.isCompleted) signal.complete(Unit)
                 this.connectionLostTimeout = 10
@@ -297,7 +307,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
                 return
             }
 
-            val srv = object : WebSocketServer(InetSocketAddress(bindHost, port)) {
+            val srv = object : WebSocketServer(InetSocketAddress(bindHost, port), listOf(newDraft())) {
                 override fun onWebsocketHandshakeReceivedAsServer(
                     conn: WebSocket,
                     draft: Draft,
@@ -313,9 +323,12 @@ open class WebSocketPublisher<P : Any, R : Any>(
                 override fun onOpen(conn: WebSocket, handshake: ClientHandshake?) {}
                 override fun onClose(conn: WebSocket, code: Int, reason: String?, remote: Boolean) {}
                 override fun onMessage(conn: WebSocket, message: String?) {
-                    if (message != null) {
-                        broadcast(message)
+                    if (message == null) return
+                    if (message.toByteArray().size > MAX_FRAME_BYTES) {
+                        warnRateLimited(endpoint, "Dropped an oversized WebSocket message from ${conn.remoteSocketAddress}")
+                        return
                     }
+                    broadcast(message)
                 }
                 override fun onError(conn: WebSocket?, ex: Exception) {
                     if (endpoint.shuttingDown) return
@@ -409,7 +422,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
 
     // Probe a remote endpoint without disturbing the currently open connection.
     private fun canConnect(uri: URI, secret: String?): Boolean {
-        val probe = object : WebSocketClient(uri, Draft_6455(), authHeaders(secret), 0) {
+        val probe = object : WebSocketClient(uri, newDraft(), authHeaders(secret), 0) {
             override fun onOpen(handshakedata: ServerHandshake?) {}
             override fun onMessage(message: String?) {}
             override fun onClose(code: Int, reason: String?, remote: Boolean) {}
