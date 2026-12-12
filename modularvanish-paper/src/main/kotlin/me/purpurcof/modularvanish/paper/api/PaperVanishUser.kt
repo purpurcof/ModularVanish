@@ -65,7 +65,7 @@ open class PaperVanishUser(
             if (levelFeature.levelMethod != FeatureLevel.LevelMethod.PERMISSION) return field
             val player = player() ?: return field
             return player.effectivePermissions
-                .filter { it.permission.startsWith("modularvanish.level.") }
+                .filter { it.value && it.permission.startsWith("modularvanish.level.") }
                 .maxOfOrNull { it.permission.substringAfter("modularvanish.level.").toIntOrNull() ?: field }
                 ?: if (hasPermission(Permissions.VANISH)) {
                     1
