@@ -19,6 +19,7 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features.hook
 
+import me.purpurcof.modularvanish.api.feature.Feature
 import me.purpurcof.modularvanish.paper.VanishManager
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import net.luckperms.api.LuckPermsProvider
@@ -69,7 +70,12 @@ internal object LuckPermsHook {
 
     fun hasPermission(uniqueId: UUID, permission: String): Boolean {
         val user = LuckPermsProvider.get().userManager.getUser(uniqueId) ?: return false
-        return user.cachedData.getPermissionData().checkPermission(permission).asBoolean()
+        val result = user.cachedData.getPermissionData().queryPermission(permission)
+        return acceptsLuckPermsResult(
+            permission,
+            granted = result.result().asBoolean(),
+            hasMatchingNode = result.node() != null,
+        )
     }
 
     private class VanishedContext : ContextCalculator<Player> {
@@ -85,4 +91,9 @@ internal object LuckPermsHook {
             return builder.build()
         }
     }
+}
+
+internal fun acceptsLuckPermsResult(permission: String, granted: Boolean, hasMatchingNode: Boolean): Boolean {
+    // An operator fallback has no permission node. Feature opt-outs require a configured grant.
+    return granted && (hasMatchingNode || !permission.startsWith(Feature.PER_USER_DISABLE_PREFIX))
 }
