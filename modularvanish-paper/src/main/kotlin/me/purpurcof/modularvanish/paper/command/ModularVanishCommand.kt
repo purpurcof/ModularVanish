@@ -46,7 +46,6 @@ import me.purpurcof.modularvanish.internal.paper.command.PaperCommand
 import me.purpurcof.modularvanish.internal.paper.command.commandNodePermission
 import me.purpurcof.modularvanish.internal.paper.command.dsl
 import me.purpurcof.modularvanish.internal.paper.command.withGeneratedPermission
-import me.purpurcof.modularvanish.internal.paper.command.withUsePermission
 import me.purpurcof.modularvanish.internal.paper.plugin
 import me.purpurcof.modularvanish.internal.paper.pluginDirectory
 import me.purpurcof.modularvanish.internal.paper.unregisterListener
@@ -113,7 +112,6 @@ class ModularVanishCommand :
 
     override fun build(command: CommandAPICommand) {
         command.dsl {
-            withUsePermission()
             executesSuspend { sender, _ ->
                 handleRootCommand(sender, null, null)
             }
@@ -134,14 +132,12 @@ class ModularVanishCommand :
     }
 
     private fun createRootStateCommand(state: String): CommandAPICommand = commandNode(state) {
-        withUsePermission()
         executesSuspend { sender, _ ->
             handleRootCommand(sender, null, state)
         }
     }
 
     private fun createPlayerCommand(): CommandAPICommand = commandNode("player") {
-        withUsePermission()
         arguments(offlinePlayerArgumentParser.argument("player"))
         optionalArguments(stateArgumentParser.argument("state"))
         executesSuspend { sender, args ->

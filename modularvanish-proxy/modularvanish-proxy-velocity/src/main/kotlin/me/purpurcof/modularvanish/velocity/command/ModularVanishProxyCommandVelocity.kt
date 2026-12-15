@@ -42,15 +42,12 @@ import java.time.Instant
 
 class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command.name, *Settings.get().command.aliases.toTypedArray()) {
 
-    private val rootPermission = "${plugin.container.description.name.get().lowercase()}.commands.use"
-
     init {
         register()
     }
 
     override fun build(command: CommandAPICommand) {
         command
-            .withPermission(rootPermission)
             .executesSuspending { sender, _ ->
                 handleVanish(sender, null, null)
             }
@@ -67,7 +64,6 @@ class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command
     }
 
     private fun stateCommand(state: String): CommandAPICommand = CommandAPICommand(state)
-        .withPermission(rootPermission)
         .executesSuspending { sender, _ ->
             handleVanish(sender, null, state)
         }

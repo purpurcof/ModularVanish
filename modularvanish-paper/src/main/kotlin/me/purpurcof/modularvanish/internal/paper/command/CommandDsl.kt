@@ -69,18 +69,12 @@ fun command(name: String, vararg aliases: String, build: CommandDsl.() -> Unit):
     .withAliases(*aliases)
     .dsl(build)
 
-fun commandsUsePermission(): String = "${plugin.name.lowercase()}.commands.use"
-
 fun commandNodePermission(commandRoot: String, vararg nodes: String): String {
     val path = buildList {
         add(commandRoot.lowercase())
         nodes.forEach { add(it.lowercase()) }
     }
     return "${plugin.name.lowercase()}.commands.${path.joinToString(".")}"
-}
-
-fun CommandDsl.withUsePermission() {
-    permission(commandsUsePermission())
 }
 
 fun CommandDsl.withGeneratedPermission(commandRoot: String, vararg nodes: String) {
