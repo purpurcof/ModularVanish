@@ -25,7 +25,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.internal.paper.runSync
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
@@ -54,8 +53,6 @@ class FeatureSilentContainer : ListenedFeature() {
 
     @Transient override val id = "silent_container"
     override var enabled: Boolean = true
-
-    @Transient override var condition: Boolean = ServerVersion.supports(13)
 
     @Transient private val containerPlayersData = mutableMapOf<UUID, ContainerPlayerData>()
 

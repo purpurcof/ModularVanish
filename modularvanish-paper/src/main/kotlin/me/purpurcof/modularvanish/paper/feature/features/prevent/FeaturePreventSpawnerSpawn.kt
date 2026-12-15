@@ -27,7 +27,6 @@ import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
 import me.purpurcof.modularvanish.internal.paper.PaperRuntime
 import me.purpurcof.modularvanish.internal.paper.onlinePlayers
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.GameMode
@@ -42,9 +41,6 @@ class FeaturePreventSpawnerSpawn : ListenedFeature() {
     override var enabled: Boolean = true
 
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
-
-    @Transient
-    override var condition: Boolean = PaperRuntime.isPaper && ServerVersion.supports(16)
 
     /**
      * @note This feature will be too performance intense if i want to check feature is active or not on a per-player basis

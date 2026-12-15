@@ -46,7 +46,6 @@ import me.purpurcof.modularvanish.paper.feature.features.hook.FeatureHookPl3xMap
 import me.purpurcof.modularvanish.paper.feature.features.hook.FeatureHookPlaceholderAPI
 import me.purpurcof.modularvanish.paper.feature.features.hook.FeatureHookSquareMap
 import me.purpurcof.modularvanish.paper.feature.features.hook.FeatureHookTAB
-import me.purpurcof.modularvanish.paper.feature.features.prevent.FeatureLegacyPreventPickup
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventAdvancementAnnounce
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventBlockBreak
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventBlockGrief
@@ -102,7 +101,6 @@ object PaperFeatures {
         register(FeaturePreventFoodLevelChange::class.java)
         register(FeaturePreventInteract::class.java)
         register(FeaturePreventPickup::class.java)
-        register(FeatureLegacyPreventPickup::class.java)
         register(FeaturePreventPush::class.java)
         register(FeaturePreventRaidTrigger::class.java)
         register(FeaturePreventSculk::class.java)

@@ -26,8 +26,6 @@ import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.internal.paper.PaperRuntime
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.event.EventHandler
@@ -47,9 +45,6 @@ class FeaturePreventAdvancementAnnounce(
     override var enabled: Boolean = true
 
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
-
-    @Transient
-    override var condition: Boolean = PaperRuntime.isPaper && ServerVersion.supports(13)
 
     @EventHandler
     private fun onAdvancementDone(event: PlayerAdvancementDoneEvent) {

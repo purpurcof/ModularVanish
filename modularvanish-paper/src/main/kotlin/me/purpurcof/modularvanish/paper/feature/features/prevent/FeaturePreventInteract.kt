@@ -27,7 +27,6 @@ import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.block.Container
@@ -57,9 +56,7 @@ class FeaturePreventInteract(
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     private fun cancelInteract(event: PlayerInteractEvent) {
-        if (ServerVersion.supports(13)) {
-            if (event.clickedBlock?.state is Container) return
-        }
+        if (event.clickedBlock?.state is Container) return
         val user = event.player.cachedVanishUser() ?: return
         if (!isActive(user)) return
         if (user.isVanished) {

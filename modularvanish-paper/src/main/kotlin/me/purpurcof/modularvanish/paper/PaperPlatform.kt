@@ -42,7 +42,6 @@ import me.purpurcof.modularvanish.paper.feature.features.FeatureRideEntity
 import me.purpurcof.modularvanish.paper.feature.features.FeatureSilentContainer
 import me.purpurcof.modularvanish.paper.feature.features.FeatureState
 import me.purpurcof.modularvanish.paper.feature.features.hook.*
-import me.purpurcof.modularvanish.paper.feature.features.prevent.FeatureLegacyPreventPickup
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventAdvancementAnnounce
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventBlockBreak
 import me.purpurcof.modularvanish.paper.feature.features.prevent.FeaturePreventBlockGrief
@@ -98,7 +97,6 @@ class PaperPlatform :
                 subclass(FeaturePreventFoodLevelChange::class)
                 subclass(FeaturePreventInteract::class)
                 subclass(FeaturePreventPickup::class)
-                subclass(FeatureLegacyPreventPickup::class)
                 subclass(FeaturePreventPush::class)
                 subclass(FeaturePreventRaidTrigger::class)
                 subclass(FeaturePreventSculk::class)

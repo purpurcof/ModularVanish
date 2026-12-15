@@ -25,7 +25,6 @@ import kotlinx.serialization.Transient
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.entity.Player
@@ -53,9 +52,6 @@ class FeaturePreventSculk(
         "CALIBRATED_SCULK_SENSOR",
         "SCULK_SHRIEKER",
     )
-
-    @Transient
-    override var condition: Boolean = ServerVersion.supports(19)
 
     @EventHandler(priority = EventPriority.HIGH)
     private fun cancelSculkSensor(event: BlockReceiveGameEvent) {

@@ -29,7 +29,6 @@ import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.internal.paper.*
 import me.purpurcof.modularvanish.internal.paper.nms.PaperPackets
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
@@ -49,9 +48,9 @@ class FeatureLevel(
     @YamlComment(
         "This feature is a CRITICAL feature! do NOT disable this feature if you don't know what you're doing.",
         "",
-        "If true, players will see vanished players as spectators. (ONLY WORKS ON MINECRAFT 1.9 AND ABOVE)",
+        "If true, players will see vanished players as spectators.",
     )
-    @Configurable val seeAsSpectator: Boolean = ServerVersion.supports(9),
+    @Configurable val seeAsSpectator: Boolean = true,
     @YamlComment(
         "The method to use to determine the vanish level of a player.",
         "",
@@ -77,7 +76,7 @@ class FeatureLevel(
             for (onlinePlayer in onlinePlayers.filter { it.uniqueId != user.uniqueId }) {
                 val viewer = onlinePlayer.getCachedOrCreateVanishUser()
                 if (!viewer.canSee(user)) {
-                    onEntity(onlinePlayer) { hidePlayer(onlinePlayer, player) }
+                    onEntity(onlinePlayer) { onlinePlayer.hidePlayer(plugin, player) }
                 } else {
                     if (seeAsSpectator) {
                         PaperPackets.sendGameModeUpdate(onlinePlayer, player, GameMode.SPECTATOR)
@@ -120,7 +119,7 @@ class FeatureLevel(
                     PaperPackets.sendGameModeUpdate(onlinePlayer, player, GameMode.SPECTATOR)
                 }, 5)
             } else {
-                onEntity(onlinePlayer) { hidePlayer(onlinePlayer, player) }
+                onEntity(onlinePlayer) { onlinePlayer.hidePlayer(plugin, player) }
             }
         }
     }
@@ -156,19 +155,11 @@ class FeatureLevel(
                 for (user in VanishAPI.get().getCacheService().getVanishUsers().getVanished().filter { it.bukkitAdapt().player() != null && it.uniqueId != player.uniqueId }) {
                     val vanishedPlayer = user.bukkitAdapt().player() ?: continue
                     if (!viewer.canSee(user)) {
-                        hidePlayer(player, vanishedPlayer)
+                        player.hidePlayer(plugin, vanishedPlayer)
                     }
                 }
             }
         }, 1)
-    }
-
-    private fun hidePlayer(player: Player, target: Player) {
-        if (ServerVersion.supports(9)) {
-            player.hidePlayer(plugin, target)
-        } else {
-            player.hidePlayer(target)
-        }
     }
 
     @Serializable

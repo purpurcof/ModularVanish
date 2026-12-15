@@ -31,7 +31,6 @@ import me.purpurcof.modularvanish.internal.paper.onEntity
 import me.purpurcof.modularvanish.internal.paper.onlinePlayers
 import me.purpurcof.modularvanish.internal.paper.plugin
 import me.purpurcof.modularvanish.internal.paper.server
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
@@ -88,9 +87,7 @@ open class PaperVanishUser(
 
         player()?.let { player ->
             onEntity(player) {
-                if (ServerVersion.supports(9)) {
-                    player.isCollidable = false
-                }
+                player.isCollidable = false
                 player.isSleepingIgnored = true
                 player.setMetadata("vanished", FixedMetadataValue(plugin, true))
             }
@@ -113,9 +110,7 @@ open class PaperVanishUser(
 
         player()?.let { player ->
             onEntity(player) {
-                if (ServerVersion.supports(9)) {
-                    player.isCollidable = true
-                }
+                player.isCollidable = true
                 player.isSleepingIgnored = false
                 player.removeMetadata("vanished", plugin)
             }
@@ -167,7 +162,7 @@ open class PaperVanishUser(
             for (onlinePlayer in onlinePlayers.filter { it.uniqueId != uniqueId }) {
                 val viewer = onlinePlayer.getCachedOrCreateVanishUser()
                 if (!viewer.canSee(this)) {
-                    onEntity(onlinePlayer) { hidePlayer(onlinePlayer, player) }
+                    onEntity(onlinePlayer) { onlinePlayer.hidePlayer(plugin, player) }
                 }
             }
         }
@@ -182,7 +177,7 @@ open class PaperVanishUser(
         val player = player() ?: return
         val viewer = target.getCachedOrCreateVanishUser()
         if (!viewer.canSee(this)) {
-            onEntity(target) { hidePlayer(target, player) }
+            onEntity(target) { target.hidePlayer(plugin, player) }
         }
     }
 
@@ -199,23 +194,7 @@ open class PaperVanishUser(
 
     fun showUser(target: Player) {
         player()?.let { player ->
-            onEntity(target) { showPlayer(target, player) }
-        }
-    }
-
-    private fun showPlayer(player: Player, target: Player) {
-        if (ServerVersion.supports(9)) {
-            player.showPlayer(plugin, target)
-        } else {
-            player.showPlayer(target)
-        }
-    }
-
-    private fun hidePlayer(player: Player, target: Player) {
-        if (ServerVersion.supports(9)) {
-            player.hidePlayer(plugin, target)
-        } else {
-            player.hidePlayer(target)
+            onEntity(target) { target.showPlayer(plugin, player) }
         }
     }
 

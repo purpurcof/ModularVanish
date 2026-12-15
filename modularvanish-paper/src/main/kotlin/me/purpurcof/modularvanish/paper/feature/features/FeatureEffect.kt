@@ -35,7 +35,6 @@ import me.purpurcof.modularvanish.internal.core.configuration.Config
 import me.purpurcof.modularvanish.internal.paper.onEntity
 import me.purpurcof.modularvanish.internal.paper.onlinePlayers
 import me.purpurcof.modularvanish.internal.paper.utils.PotionEffectNames
-import me.purpurcof.modularvanish.internal.paper.utils.ServerVersion
 import me.purpurcof.modularvanish.internal.paper.warn
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
@@ -65,7 +64,7 @@ data class FeatureEffect(
     )
     @Contextual val effects: List<PotionEffectData> = listOf(
         PotionEffectData(
-            usePacket = ServerVersion.supports(9),
+            usePacket = true,
             keepAfterAppear = false,
             type = PotionEffectType.NIGHT_VISION.name,
             duration = Int.MAX_VALUE,
@@ -168,7 +167,7 @@ class PotionEffectData(
         }
         return PotionEffect(
             effectType,
-            if (ServerVersion.supports(19) && duration == Int.MAX_VALUE) -1 else duration,
+            if (duration == Int.MAX_VALUE) -1 else duration,
             amplifier,
             ambient,
             particles,

@@ -23,7 +23,6 @@ import me.purpurcof.modularvanish.api.Permissions
 import me.purpurcof.modularvanish.api.User
 import me.purpurcof.modularvanish.internal.paper.extension.sendComponent
 import me.purpurcof.modularvanish.internal.paper.extension.sendComponentActionbar
-import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils
 import me.purpurcof.modularvanish.internal.paper.utils.AdventureUtils.component
 import me.purpurcof.modularvanish.paper.utils.PermissionUtils.asBukkitPermissionDefault
 import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendPrefixComponent
@@ -44,7 +43,7 @@ class PaperUser(
 
     fun player() = Bukkit.getPlayer(uniqueId)
 
-    fun audience(): Audience? = player()?.let { AdventureUtils.senderAudience(it) }
+    fun audience(): Audience? = player()
 
     override fun hasPermission(permission: String): Boolean = player()?.hasPermission(Permission(permission, PermissionDefault.FALSE)) == true
 

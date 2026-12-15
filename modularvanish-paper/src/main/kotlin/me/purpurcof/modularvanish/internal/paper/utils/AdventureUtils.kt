@@ -20,7 +20,6 @@
 package me.purpurcof.modularvanish.internal.paper.utils
 
 import me.purpurcof.modularvanish.internal.paper.hook.PlaceholderAPIHook
-import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.inventory.Book
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
@@ -46,46 +45,28 @@ object AdventureUtils {
     @JvmStatic
     var legacyAmpersandSerializer = LegacyComponentSerializer.legacyAmpersand()
 
-    fun senderAudience(sender: CommandSender): Audience = sender
-
     fun setTagResolver(vararg tagResolver: TagResolver) {
         miniMessage = MiniMessage.builder().tags(TagResolver.resolver(TagResolver.standard(), *tagResolver)).build()
     }
 
     @JvmStatic
     fun sendComponent(sender: CommandSender, message: String, vararg placeholder: TagResolver) {
-        if (!ServerVersion.isAtLeast(21, 6)) {
-            senderAudience(sender).sendMessage(PlaceholderAPIHook.injectPlaceholders(sender as? Player, message).component(*placeholder))
-        } else {
-            sender.sendMessage(PlaceholderAPIHook.injectPlaceholders(sender as? Player, message).component(*placeholder))
-        }
+        sender.sendMessage(PlaceholderAPIHook.injectPlaceholders(sender as? Player, message).component(*placeholder))
     }
 
     @JvmStatic
     fun sendComponent(sender: CommandSender, message: Component) {
-        if (!ServerVersion.isAtLeast(21, 6)) {
-            senderAudience(sender).sendMessage(message)
-        } else {
-            sender.sendMessage(message)
-        }
+        sender.sendMessage(message)
     }
 
     @JvmStatic
     fun sendComponentActionbar(player: Player, content: String, vararg placeholder: TagResolver) {
-        if (!ServerVersion.isAtLeast(21, 6)) {
-            senderAudience(player).sendActionBar(PlaceholderAPIHook.injectPlaceholders(player, content).component(*placeholder))
-        } else {
-            player.sendActionBar(PlaceholderAPIHook.injectPlaceholders(player, content).component(*placeholder))
-        }
+        player.sendActionBar(PlaceholderAPIHook.injectPlaceholders(player, content).component(*placeholder))
     }
 
     @JvmStatic
     fun sendComponentActionbar(sender: CommandSender, content: Component) {
-        if (!ServerVersion.isAtLeast(21, 6)) {
-            senderAudience(sender).sendActionBar(content)
-        } else {
-            sender.sendActionBar(content)
-        }
+        sender.sendActionBar(content)
     }
 
     @JvmStatic
@@ -95,23 +76,13 @@ object AdventureUtils {
         author: Component,
         vararg pages: Component,
     ) {
-        if (!ServerVersion.isAtLeast(21, 6)) {
-            senderAudience(sender).openBook(
-                Book.book(
-                    title,
-                    author,
-                    *pages,
-                ),
-            )
-        } else {
-            sender.openBook(
-                Book.book(
-                    title,
-                    author,
-                    *pages,
-                ),
-            )
-        }
+        sender.openBook(
+            Book.book(
+                title,
+                author,
+                *pages,
+            ),
+        )
     }
 
     @JvmStatic

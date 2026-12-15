@@ -58,13 +58,6 @@ object PaperRuntime {
         false
     }
 
-    val isPaper: Boolean = try {
-        Class.forName("com.destroystokyo.paper.ParticleBuilder")
-        true
-    } catch (e: Exception) {
-        false
-    }
-
     @JvmStatic
     var debug = false
 
