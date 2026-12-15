@@ -520,26 +520,20 @@ open class WebSocketPublisher<P : Any, R : Any>(
 
         when (result.behaviour) {
             PayloadBehaviour.FORWARD -> {
-                val wrappedPayload = try {
-                    message.asPayloadWrapper<P>()
-                } catch (e: Exception) {
-                    warnRateLimited(endpoint, "Dropped an invalid WebSocket message: ${e.message}")
-                    return
-                }
-                if (wrappedPayload.excludeSource && isSource(wrappedPayload.uniqueId)) return
+                if (result.excludeSource && isSource(result.uniqueId)) return
                 // handle() suspends until the payload has been applied to the cache and
                 // the database, so the RESPONSE is only sent once the receiver is in sync.
                 launch(connectionMeta.dispatcher) {
-                    val payloadResult = handle(wrappedPayload.typedPayload(messageMeta.payloadType)) ?: return@launch
+                    val payloadResult = handle(result.typedPayload(messageMeta.payloadType)) ?: return@launch
 
                     endpoint.client?.takeIf { it.isOpen }?.send(
                         PayloadWrapper(
-                            wrappedPayload.uniqueId,
+                            result.uniqueId,
                             payloadResult,
                             PayloadBehaviour.RESPONSE,
-                            wrappedPayload.source,
-                            wrappedPayload.target,
-                            wrappedPayload.excludeSource,
+                            result.source,
+                            result.target,
+                            result.excludeSource,
                         ).asJson(messageMeta.id()),
                     )
                 }

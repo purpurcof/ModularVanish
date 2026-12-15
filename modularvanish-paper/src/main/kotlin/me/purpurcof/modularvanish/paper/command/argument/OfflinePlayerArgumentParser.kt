@@ -21,9 +21,12 @@ package me.purpurcof.modularvanish.paper.command.argument
 
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
+import me.purpurcof.modularvanish.api.VanishAPI
 import me.purpurcof.modularvanish.internal.paper.command.suggest
+import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
+import org.bukkit.entity.Player
 import java.util.UUID
 
 class OfflinePlayerArgumentParser(
@@ -39,10 +42,15 @@ class OfflinePlayerArgumentParser(
         }
     }.suggest { suggestion ->
         val input = suggestion.currentArg().lowercase()
+        val viewer = (suggestion.sender() as? Player)?.cachedVanishUser()
         Bukkit.getOfflinePlayers()
             .asSequence()
+            .filter { player -> player.name?.startsWith(input, ignoreCase = true) == true }
+            .filter { player ->
+                val target = player.cachedVanishUser() ?: return@filter true
+                VanishAPI.get().canSee(viewer, target)
+            }
             .mapNotNull { it.name }
-            .filter { it.startsWith(input, ignoreCase = true) }
             .take(30)
             .toList()
     }

@@ -143,8 +143,12 @@ class SQLDatabase(
         SQLConfig.SQLMethod.MYSQL ->
             "jdbc:mysql://${config.sql.host}:${config.sql.port}/${config.sql.database}" +
                 "?autoReconnect=true&sslMode=${mysqlSslMode()}" +
-                "&allowPublicKeyRetrieval=${config.sql.poolProperties.allowPublicKeyRetrieval}"
+                "&allowPublicKeyRetrieval=${allowPublicKeyRetrieval()}"
     }
+
+    // Over a plaintext channel, public key retrieval lets an on-path attacker replace
+    // the server RSA key and recover the database password during caching_sha2 auth.
+    private fun allowPublicKeyRetrieval(): Boolean = config.sql.poolProperties.useSSL && config.sql.poolProperties.allowPublicKeyRetrieval
 
     private fun mysqlSslMode(): String = when {
         !config.sql.poolProperties.useSSL -> "DISABLED"

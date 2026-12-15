@@ -22,6 +22,7 @@ package me.purpurcof.modularvanish.api.storage.sql
 import kotlinx.serialization.decodeFromString
 import me.purpurcof.modularvanish.internal.core.configuration.Config
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 
 class SQLConfigTest {
@@ -39,6 +40,12 @@ class SQLConfigTest {
     @Test
     fun `uses sqlite when the method is missing`() {
         assertEquals(SQLConfig.SQLMethod.SQLITE, yaml.decodeFromString<SQLConfig>("host: 127.0.0.1").method)
+    }
+
+    @Test
+    fun `disables public key retrieval by default`() {
+        val config = yaml.decodeFromString<SQLConfig>("method: MYSQL")
+        assertFalse(config.poolProperties.allowPublicKeyRetrieval)
     }
 
     @Test

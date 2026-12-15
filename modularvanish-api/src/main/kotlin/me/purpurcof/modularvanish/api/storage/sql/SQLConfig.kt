@@ -57,8 +57,8 @@ class SQLConfig(
         @Setting("use-ssl") val useSSL: Boolean = false,
         @YamlComment("Whether to verify the server certificate")
         val verifyServerCertificate: Boolean = false,
-        @YamlComment("Whether to allow public key retrieval")
-        val allowPublicKeyRetrieval: Boolean = true,
+        @YamlComment("Whether to allow public key retrieval; ignored unless SSL is enabled")
+        val allowPublicKeyRetrieval: Boolean = false,
         val maxLifetime: Long = 1800000,
     )
 
