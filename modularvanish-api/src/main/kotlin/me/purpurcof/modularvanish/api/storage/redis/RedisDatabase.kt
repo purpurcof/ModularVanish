@@ -137,7 +137,10 @@ class RedisDatabase(
     }
 
     override suspend fun removeUser(uniqueId: UUID): Deferred<Boolean> = async {
-        redis.hdel("users", uniqueId.toString()) != 0L
+        // Same contract as SQLDatabase: removing a user also removes its vanish data.
+        val removedVanishData = redis.hdel("vanish_users", uniqueId.toString()) != 0L
+        val removedUser = redis.hdel("users", uniqueId.toString()) != 0L
+        removedUser || removedVanishData
     }
 
     override suspend fun updateVanishUser(user: VanishUser): Deferred<Boolean> = saveVanishUser(user)

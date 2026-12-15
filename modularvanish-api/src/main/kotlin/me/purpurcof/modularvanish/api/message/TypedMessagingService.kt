@@ -76,6 +76,14 @@ class TypedMessagingService : MessagingService {
         }
 
         val messagingType = MessageConfig.get().type
+        if (messagingType == MessagingTypes.REDIS && MessageConfig.get().signingSecret.isEmpty()) {
+            // Without a secret, anything that can publish to the Redis channels can forge vanish
+            // state. The WebSocket transport already warns about an unauthenticated remote bind.
+            Platform.get().logger.warning(
+                "No signing-secret is set in message.yml: messages sent over Redis are not authenticated. " +
+                    "Set the same secret on every server.",
+            )
+        }
         messageTypes[messagingType] = try {
             when (messagingType) {
                 MessagingTypes.REDIS -> RedisMessagingService(MessageConfig.get().redis, dispatcher).also { redisMessaging ->

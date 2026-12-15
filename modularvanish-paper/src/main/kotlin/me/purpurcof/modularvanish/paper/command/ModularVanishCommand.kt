@@ -35,7 +35,6 @@ import me.purpurcof.modularvanish.api.feature.Feature
 import me.purpurcof.modularvanish.api.feature.Features
 import me.purpurcof.modularvanish.api.feature.RegisteredFeatureHandler
 import me.purpurcof.modularvanish.api.health.HealthService
-import me.purpurcof.modularvanish.api.message.MessageConfig
 import me.purpurcof.modularvanish.api.storage.StorageConfig
 import me.purpurcof.modularvanish.api.utils.Paste
 import me.purpurcof.modularvanish.api.utils.PasteRedactor
@@ -263,28 +262,43 @@ class ModularVanishCommand :
     private fun createReloadCommand(): CommandAPICommand = commandNode("reload") {
         withGeneratedPermission(commandRoot, "reload")
         executes { sender, _ ->
-            Features.features().forEach { feature ->
-                feature.disable(true)
-                if (feature is Listener) {
-                    unregisterListener(feature)
+            try {
+                // Everything that can fail runs first, while the current features are still active, so a
+                // bad config cannot leave vanished players without their protections.
+                val previousStorage = Config.yaml.encodeToString(StorageConfig.get())
+                Settings.reload()
+                // The Paper platform captures server-id in its constructor, so a reload
+                // would otherwise keep writing records for the old server.
+                Platform.get().serverId = Settings.get().general.serverId
+                StorageConfig.reload()
+                if (previousStorage != Config.yaml.encodeToString(StorageConfig.get())) {
+                    plugin.logger.warning("storage.yml has changed; restart the server for storage changes to take effect.")
                 }
+                language = LanguageConfig.fromConfig() ?: LanguageConfig.defaultConfig()
+
+                // Swap the features with nothing slow in between. process() runs even if the teardown
+                // throws, so the server is never left without its features.
+                try {
+                    Features.features().forEach { feature ->
+                        feature.disable(true)
+                        if (feature is Listener) {
+                            unregisterListener(feature)
+                        }
+                    }
+                } finally {
+                    Features.clearFeatures()
+                    Features.resetAllUserFeatureStates()
+                    RegisteredFeatureHandler.process()
+                }
+
+                // Reconnecting can block for seconds, so it runs after the features are back.
+                // reloadMessaging() reloads message.yml itself.
+                ModularVanishAPI.reloadMessaging(Settings.get().general.proxyMode)
+                sender.sendPrefixComponent(language.general.reloaded)
+            } catch (error: Exception) {
+                plugin.logger.log(Level.SEVERE, "Failed to reload ModularVanish", error)
+                sender.sendPrefixComponent("<red>Reload failed. Check the console for details.")
             }
-            Features.clearFeatures()
-            Features.resetAllUserFeatureStates()
-            val previousStorage = Config.yaml.encodeToString(StorageConfig.get())
-            Settings.reload()
-            // The Paper platform captures server-id in its constructor, so a reload
-            // would otherwise keep writing records for the old server.
-            Platform.get().serverId = Settings.get().general.serverId
-            StorageConfig.reload()
-            if (previousStorage != Config.yaml.encodeToString(StorageConfig.get())) {
-                plugin.logger.warning("storage.yml has changed; restart the server for storage changes to take effect.")
-            }
-            MessageConfig.reload()
-            ModularVanishAPI.reloadMessaging(Settings.get().general.proxyMode)
-            language = LanguageConfig.fromConfig() ?: LanguageConfig.defaultConfig()
-            RegisteredFeatureHandler.process()
-            sender.sendPrefixComponent(language.general.reloaded)
         }
     }
 

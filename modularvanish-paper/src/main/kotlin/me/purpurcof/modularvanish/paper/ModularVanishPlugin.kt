@@ -87,6 +87,8 @@ class ModularVanishPlugin : JavaPlugin() {
         // Database, DDL and messaging setup can take seconds or time out entirely when
         // a remote host is unreachable. Keep it off the enable thread.
         initialization = ModularVanishAPI.initializeAsync(proxyMode)
+        // Logins wait for initialization so nobody joins against an empty cache.
+        Bukkit.getPluginManager().registerEvents(InitializationGate(initialization!!), this)
         initialization!!.whenComplete { _, error ->
             if (error != null) {
                 logger.log(Level.SEVERE, "Failed to initialize ModularVanish", error)

@@ -21,7 +21,9 @@ package me.purpurcof.modularvanish.velocity
 
 import com.github.shynixn.mccoroutine.velocity.SuspendingPluginContainer
 import com.google.inject.Inject
+import com.velocitypowered.api.event.EventTask
 import com.velocitypowered.api.event.Subscribe
+import com.velocitypowered.api.event.connection.LoginEvent
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
 import com.velocitypowered.api.plugin.annotation.DataDirectory
@@ -50,6 +52,7 @@ import org.slf4j.Logger
 import java.io.File
 import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 
 class ModularVanishPlugin @Inject constructor(
     val suspendingPluginContainer: SuspendingPluginContainer,
@@ -127,6 +130,19 @@ class ModularVanishPlugin @Inject constructor(
         }
     }
 
+    /**
+     * Holds logins until the asynchronous initialization has finished, so nobody logs in against an
+     * empty cache. The wait is bounded and never rejects a login.
+     */
+    @Subscribe(priority = Short.MAX_VALUE)
+    fun onLogin(@Suppress("UNUSED_PARAMETER") event: LoginEvent): EventTask? {
+        val pending = initialization?.takeUnless { it.isDone } ?: return null
+        // copy() so the timeout only ends this wait and never completes the initialization itself.
+        return EventTask.resumeWhenComplete(
+            pending.copy().orTimeout(INIT_WAIT_SECONDS, TimeUnit.SECONDS).handle { _, _ -> null },
+        )
+    }
+
     @Subscribe
     fun onProxyShutdown(@Suppress("UNUSED_PARAMETER") event: ProxyShutdownEvent) {
         runCatching { fastStatsContext.shutdown() }.onFailure {
@@ -166,6 +182,7 @@ class ModularVanishPlugin @Inject constructor(
 
     companion object {
         const val PLUGIN_ID = "modularvanish"
+        private const val INIT_WAIT_SECONDS = 10L
 
         private val PLUGIN_JAR_NAME = Regex("""^modularvanish(?:-[\w.-]+)?\.jar$""", RegexOption.IGNORE_CASE)
 

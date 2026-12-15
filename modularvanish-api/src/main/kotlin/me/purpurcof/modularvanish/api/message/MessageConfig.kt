@@ -51,7 +51,7 @@ class MessageConfig(
         private const val FILE_NAME = "message.yml"
 
         @Volatile
-        private var config: MessageConfig = fromConfig() ?: defaultConfig()
+        private var config: MessageConfig = load(previous = null)
 
         @JvmStatic
         fun get(): MessageConfig = config
@@ -64,7 +64,27 @@ class MessageConfig(
 
         @JvmStatic
         fun reload() {
-            config = fromConfig() ?: defaultConfig()
+            config = load(previous = config)
+        }
+
+        /**
+         * [fromConfig] returns null both when message.yml is missing and when it exists but cannot be
+         * parsed. Only a missing file may be replaced by freshly written defaults. Defaults carry an
+         * empty [signingSecret], so falling back to them after a typo would silently switch message
+         * authentication off, and writing them would overwrite the file the user needs to fix.
+         */
+        private fun load(previous: MessageConfig?): MessageConfig {
+            fromConfig()?.let { return it }
+            if (!File(Platform.get().rootDirectory, FILE_NAME).exists()) return defaultConfig()
+            Platform.get().logger.severe(
+                if (previous != null) {
+                    "$FILE_NAME could not be read; keeping the previous messaging configuration. Fix the file and reload."
+                } else {
+                    "$FILE_NAME could not be read; using built-in defaults WITHOUT message signing and without " +
+                        "overwriting the file. Fix the file and reload."
+                },
+            )
+            return previous ?: MessageConfig()
         }
 
         @JvmStatic

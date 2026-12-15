@@ -20,9 +20,13 @@
 package me.purpurcof.modularvanish.api.message
 
 import kotlinx.serialization.decodeFromString
+import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.internal.core.configuration.Config
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
 
 class MessageConfigTest {
 
@@ -50,5 +54,47 @@ class MessageConfigTest {
         )
 
         assertEquals(listOf(MessagingCategoryTypes.HEALTH_CHECK), config.categoryTypes)
+    }
+
+    @Test
+    fun `reload keeps the previous config and the file when message yml cannot be read`(@TempDir directory: Path) {
+        val original = MessageConfig.get()
+        val platform = Platform.get()
+        val previousRoot = platform.rootDirectory
+        try {
+            platform.rootDirectory = directory.toFile()
+            val file = directory.resolve("message.yml").toFile()
+            file.writeText("signing-secret: hunter2")
+            MessageConfig.reload()
+            assertEquals("hunter2", MessageConfig.get().signingSecret)
+
+            val broken = "signing-secret: hunter2\ntype: NOT_A_TRANSPORT"
+            file.writeText(broken)
+            MessageConfig.reload()
+
+            // Falling back to defaults here would silently disable message signing.
+            assertEquals("hunter2", MessageConfig.get().signingSecret)
+            assertEquals(broken, file.readText())
+        } finally {
+            platform.rootDirectory = previousRoot
+            MessageConfig.set(original)
+        }
+    }
+
+    @Test
+    fun `reload writes defaults when message yml does not exist`(@TempDir directory: Path) {
+        val original = MessageConfig.get()
+        val platform = Platform.get()
+        val previousRoot = platform.rootDirectory
+        try {
+            platform.rootDirectory = directory.toFile()
+            MessageConfig.reload()
+
+            assertTrue(directory.resolve("message.yml").toFile().exists())
+            assertEquals("", MessageConfig.get().signingSecret)
+        } finally {
+            platform.rootDirectory = previousRoot
+            MessageConfig.set(original)
+        }
     }
 }
