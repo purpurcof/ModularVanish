@@ -20,7 +20,6 @@
 package me.purpurcof.modularvanish.paper.feature.features.prevent
 
 import com.charleskorn.kaml.YamlComment
-import com.cryptomorin.xseries.XMaterial
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -29,6 +28,7 @@ import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
+import org.bukkit.Material
 import org.bukkit.block.Container
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -73,7 +73,7 @@ class FeaturePreventInteract(
         if (!tripwire) return
         val block = event.clickedBlock ?: return
         if (event.action != Action.PHYSICAL) return
-        if (block.type != XMaterial.TRIPWIRE.get()!! && block.type != XMaterial.STRING.get()!!) return
+        if (block.type != Material.TRIPWIRE && block.type != Material.STRING) return
         val player = event.player
         val user = player.cachedVanishUser() ?: return
         if (!isActive(user)) return

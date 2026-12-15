@@ -59,7 +59,6 @@ class ModularVanishProxyCommandVelocity : VelocityCommand(Settings.get().command
 
         command.withSubcommand(stateCommand("on"))
         command.withSubcommand(stateCommand("off"))
-        // command.withSubcommand(createForceUpdateCommand())
         command.withSubcommand(createHealthCommand())
     }
 

@@ -33,8 +33,8 @@ import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.api.event.PaperUserVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import me.purpurcof.modularvanish.paper.utils.PlayerUtils.sendRawComponent
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.player.PlayerJoinEvent
@@ -64,8 +64,6 @@ class FeatureFakeMessage(
         "- <player> - the vanished player's name",
     )
     @Configurable val fakeQuitMessage: String = "<yellow><player> left the game",
-    @YamlComment("Whether to use the legacy formatter for the fake messages (NOT RECOMMENDED)")
-    @Configurable val useLegacyFormatter: Boolean = false,
     @YamlComment("Whether to disable the join message if the player is vanished")
     @Configurable val disableJoinMessageIfVanished: Boolean = true,
     @YamlComment("Whether to disable the quit message if the player is vanished")
@@ -81,7 +79,7 @@ class FeatureFakeMessage(
         if (!isActive(user)) return
         if (!user.isVanished && !user.hasPermission(Permissions.VANISH_ON_JOIN)) return
         if (disableJoinMessageIfVanished) {
-            event.joinMessage = null
+            event.joinMessage(null as Component?)
         }
     }
 
@@ -91,7 +89,7 @@ class FeatureFakeMessage(
         if (!isActive(user)) return
         if (!user.isVanished) return
         if (disableQuitMessageIfVanished) {
-            event.quitMessage = null
+            event.quitMessage(null as Component?)
         }
     }
 
@@ -101,7 +99,7 @@ class FeatureFakeMessage(
         if (!isActive(user)) return
         if (!user.isVanished && !user.hasPermission(Permissions.VANISH_ON_JOIN)) return
         if (disableJoinMessageIfVanished) {
-            event.joinMessage = null
+            event.joinMessage(null as Component?)
         }
     }
 
@@ -111,7 +109,7 @@ class FeatureFakeMessage(
         if (!isActive(user)) return
         if (!user.isVanished) return
         if (disableQuitMessageIfVanished) {
-            event.quitMessage = null
+            event.quitMessage(null as Component?)
         }
     }
 
@@ -123,16 +121,7 @@ class FeatureFakeMessage(
         if (!event.options.sendMessage) return
         if (sendFakeQuitMessage && !event.options.isOnJoin && !event.options.isOnQuit) {
             for (player in onlinePlayers) {
-                if (useLegacyFormatter) {
-                    player.sendMessage(
-                        LegacyComponentSerializer.legacyAmpersand().deserialize(
-                            PlaceholderAPIHook.injectPlaceholders(user.offlinePlayer(), fakeQuitMessage)
-                                .replace("<player>", user.username),
-                        ),
-                    )
-                } else {
-                    player.sendRawComponent(PlaceholderAPIHook.injectPlaceholders(user.offlinePlayer(), fakeQuitMessage), Placeholder.unparsed("player", user.username))
-                }
+                player.sendRawComponent(PlaceholderAPIHook.injectPlaceholders(user.offlinePlayer(), fakeQuitMessage), Placeholder.unparsed("player", user.username))
             }
         }
     }
@@ -145,16 +134,7 @@ class FeatureFakeMessage(
         if (!isActive(user)) return
         if (sendFakeJoinMessage && !event.options.isOnJoin && !event.options.isOnQuit) {
             for (player in onlinePlayers) {
-                if (useLegacyFormatter) {
-                    player.sendMessage(
-                        LegacyComponentSerializer.legacyAmpersand().deserialize(
-                            PlaceholderAPIHook.injectPlaceholders(user.offlinePlayer(), fakeJoinMessage)
-                                .replace("<player>", user.username),
-                        ),
-                    )
-                } else {
-                    player.sendRawComponent(PlaceholderAPIHook.injectPlaceholders(user.offlinePlayer(), fakeJoinMessage), Placeholder.unparsed("player", user.username))
-                }
+                player.sendRawComponent(PlaceholderAPIHook.injectPlaceholders(user.offlinePlayer(), fakeJoinMessage), Placeholder.unparsed("player", user.username))
             }
         }
     }

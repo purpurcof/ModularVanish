@@ -21,10 +21,10 @@ package me.purpurcof.modularvanish.internal.core.messaging.redis
 
 import kotlinx.coroutines.CoroutineDispatcher
 import me.purpurcof.modularvanish.internal.core.messaging.ConnectionMeta
-import redis.clients.jedis.JedisPool
+import redis.clients.jedis.RedisClient
 
 data class RedisConnectionMeta(
-    val pool: JedisPool,
+    val client: RedisClient,
     val dispatcher: CoroutineDispatcher,
     override val timeoutMillis: Long = 5000L,
 ) : ConnectionMeta

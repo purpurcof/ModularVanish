@@ -25,8 +25,6 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
-import org.bukkit.ChatColor
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 
@@ -41,9 +39,6 @@ object AdventureUtils {
 
     @JvmStatic
     var miniMessage = MiniMessage.miniMessage()
-
-    @JvmStatic
-    var legacyAmpersandSerializer = LegacyComponentSerializer.legacyAmpersand()
 
     fun setTagResolver(vararg tagResolver: TagResolver) {
         miniMessage = MiniMessage.builder().tags(TagResolver.resolver(TagResolver.standard(), *tagResolver)).build()
@@ -97,12 +92,6 @@ object AdventureUtils {
     fun String.component(vararg placeholder: TagResolver): Component = toComponent(this, *placeholder)
 
     fun String.component(player: Player?, vararg placeholder: TagResolver): Component = toComponent(player, this, *placeholder)
-
-    fun Component.legacyString(): String = legacyAmpersandSerializer.serialize(this)
-
-    fun String.legacyColored(): String = ChatColor.translateAlternateColorCodes('&', this)
-
-    fun Component.legacyColored(): String = this.legacyString().legacyColored()
 
     data class Options(
         val removeStartingItalic: Boolean = true,

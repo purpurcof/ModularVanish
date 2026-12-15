@@ -41,11 +41,14 @@ import me.purpurcof.modularvanish.paper.feature.features.hook.FeatureHookLuckPer
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import org.bukkit.Bukkit
+import org.bukkit.NamespacedKey
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
-import org.bukkit.metadata.FixedMetadataValue
 import org.bukkit.permissions.PermissionDefault
+import org.bukkit.persistence.PersistentDataType
 import java.util.*
+
+private fun vanishedKey(): NamespacedKey = NamespacedKey(plugin, "vanished")
 
 open class PaperVanishUser(
     override val uniqueId: UUID,
@@ -89,7 +92,7 @@ open class PaperVanishUser(
             onEntity(player) {
                 player.isCollidable = false
                 player.isSleepingIgnored = true
-                player.setMetadata("vanished", FixedMetadataValue(plugin, true))
+                player.persistentDataContainer.set(vanishedKey(), PersistentDataType.BOOLEAN, true)
             }
         }
 
@@ -112,7 +115,7 @@ open class PaperVanishUser(
             onEntity(player) {
                 player.isCollidable = true
                 player.isSleepingIgnored = false
-                player.removeMetadata("vanished", plugin)
+                player.persistentDataContainer.remove(vanishedKey())
             }
         }
 

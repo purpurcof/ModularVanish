@@ -19,7 +19,6 @@
  */
 package me.purpurcof.modularvanish.paper.feature.features
 
-import com.cryptomorin.xseries.XMaterial
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -29,6 +28,7 @@ import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cach
 import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.GameMode
+import org.bukkit.Material
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
 import org.bukkit.block.Chest
@@ -56,16 +56,6 @@ class FeatureSilentContainer : ListenedFeature() {
 
     @Transient private val containerPlayersData = mutableMapOf<UUID, ContainerPlayerData>()
 
-    /*override fun enable() {
-        // https://github.com/purpurcof/ModularVanish/issues/356
-        if (hasPlugin("Multiverse-Inventories")) {
-            warn("`silent_container` feature is not compatible with Multiverse-Inventories. Disabling the feature.")
-            return
-        }
-
-        super.enable()
-    }*/
-
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private fun onPlayerInteract(event: PlayerInteractEvent) {
         val player = event.player
@@ -76,7 +66,7 @@ class FeatureSilentContainer : ListenedFeature() {
         if (!user.isVanished) return
         if (player.gameMode == GameMode.SPECTATOR) return
 
-        if (clickedBlock.type == XMaterial.ENDER_CHEST.get()!!) {
+        if (clickedBlock.type == Material.ENDER_CHEST) {
             event.isCancelled = true
             player.openInventory(player.enderChest)
             return

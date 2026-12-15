@@ -34,6 +34,7 @@ import me.purpurcof.modularvanish.internal.paper.onlinePlayers
 import me.purpurcof.modularvanish.internal.paper.plugin
 import me.purpurcof.modularvanish.internal.paper.server
 import me.purpurcof.modularvanish.paper.config.Settings
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.plugin.Plugin
 import java.lang.management.ManagementFactory
 import java.time.Instant
@@ -57,7 +58,7 @@ object ServerUtils {
         return HealthReport(
             serverId = Platform.get().serverId,
             platform = server.name,
-            pluginVersion = plugin.description.version,
+            pluginVersion = plugin.pluginMeta.version,
             serverVersion = server.version,
             onlinePlayers = onlinePlayers.size,
             vanishedPlayers = vanished,
@@ -102,7 +103,7 @@ object ServerUtils {
                 this.addProperty("name", server.name)
                 this.addProperty("version", server.version)
                 this.addProperty("bukkit-version", server.bukkitVersion)
-                this.addProperty("motd", server.motd)
+                this.addProperty("motd", PlainTextComponentSerializer.plainText().serialize(server.motd()))
                 this.addProperty("online-mode", server.onlineMode)
                 this.addProperty("port", server.port)
                 this.addProperty("players", onlinePlayers.joinToString(", ") { it.name })
@@ -140,16 +141,15 @@ object ServerUtils {
     }
 
     fun serializePlugin(plugin: Plugin): JsonObject {
-        val description = plugin.description
+        val meta = plugin.pluginMeta
         return JsonObject().apply {
             this.add(
-                description.name,
+                meta.name,
                 JsonObject().apply {
-                    this.addProperty("version", description.version)
-                    this.addProperty("api-version", description.apiVersion)
-                    this.addProperty("libraries", description.libraries.joinToString(", "))
-                    this.addProperty("depend", description.depend.joinToString(", "))
-                    this.addProperty("soft-depend", description.softDepend.joinToString(", "))
+                    this.addProperty("version", meta.version)
+                    this.addProperty("api-version", meta.apiVersion)
+                    this.addProperty("depend", meta.pluginDependencies.joinToString(", "))
+                    this.addProperty("soft-depend", meta.pluginSoftDependencies.joinToString(", "))
                 },
             )
         }

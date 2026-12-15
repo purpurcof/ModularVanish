@@ -339,7 +339,6 @@ open class WebSocketPublisher<P : Any, R : Any>(
                     endpoint.logger.info("WS server started on $address")
                 }
             }.apply {
-                @Suppress("DEPRECATION")
                 this.isReuseAddr = true
             }
 

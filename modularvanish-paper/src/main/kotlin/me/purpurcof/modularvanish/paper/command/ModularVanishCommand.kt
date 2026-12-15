@@ -119,7 +119,6 @@ class ModularVanishCommand :
             subcommand(createRootStateCommand("on"))
             subcommand(createRootStateCommand("off"))
             subcommand(createPlayerCommand())
-            // subcommand(createForceUpdateCommand())
             subcommand(createPasteCommand())
             subcommand(createHealthCommand())
             subcommand(createReloadCommand())

@@ -72,21 +72,5 @@ class AdventureUtilsTest {
         assertEquals("Hello Daniel!", plainText(component))
     }
 
-    @Test
-    fun `serializes components back to ampersand codes`() {
-        with(AdventureUtils) {
-            assertEquals("plain", Component.text("plain").legacyString())
-            assertEquals("&cred", Component.text("red", NamedTextColor.RED).legacyString())
-            assertEquals("§cred", Component.text("red", NamedTextColor.RED).legacyColored())
-        }
-    }
-
-    @Test
-    fun `translates legacy color codes`() {
-        with(AdventureUtils) {
-            assertEquals("§aGreen §lBold", "&aGreen &lBold".legacyColored())
-        }
-    }
-
     private fun plainText(component: Component): String = PlainTextComponentSerializer.plainText().serialize(component)
 }

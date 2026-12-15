@@ -63,19 +63,17 @@ open class RedisPublisher<P : Any, S : Any>(
                     if (wrappedPayload.excludeSource && isSource(wrappedPayload.uniqueId)) return
                     CoroutineUtils.launch(connectionMeta.dispatcher) {
                         val payloadResult = handle(wrappedPayload.typedPayload(messageMeta.payloadType)) ?: return@launch
-                        connectionMeta.pool.resource.use { redis ->
-                            redis.publish(
-                                channel.toByteArray(),
-                                PayloadWrapper(
-                                    wrappedPayload.uniqueId,
-                                    payloadResult,
-                                    PayloadBehaviour.RESPONSE,
-                                    wrappedPayload.source,
-                                    wrappedPayload.target,
-                                    wrappedPayload.excludeSource,
-                                ).asJson(channel).toByteArray(),
-                            )
-                        }
+                        connectionMeta.client.publish(
+                            channel.toByteArray(),
+                            PayloadWrapper(
+                                wrappedPayload.uniqueId,
+                                payloadResult,
+                                PayloadBehaviour.RESPONSE,
+                                wrappedPayload.source,
+                                wrappedPayload.target,
+                                wrappedPayload.excludeSource,
+                            ).asJson(channel).toByteArray(),
+                        )
                     }
                 }
 
@@ -99,9 +97,7 @@ open class RedisPublisher<P : Any, S : Any>(
         Thread({
             while (running) {
                 try {
-                    connectionMeta.pool.resource.use { jedis ->
-                        jedis.subscribe(pubSub, messageMeta.id())
-                    }
+                    connectionMeta.client.subscribe(pubSub, messageMeta.id())
                 } catch (e: JedisConnectionException) {
                     if (!running) break
                     logger.severe("Redis connection lost for channel ${messageMeta.id()}: ${e.message}. Retrying in ${connectionMeta.timeoutMillis} milliseconds...")
@@ -131,9 +127,7 @@ open class RedisPublisher<P : Any, S : Any>(
         }
 
         CoroutineUtils.launch(connectionMeta.dispatcher) {
-            connectionMeta.pool.resource.use { redis ->
-                redis.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
-            }
+            connectionMeta.client.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
         }
 
         return result
@@ -144,9 +138,7 @@ open class RedisPublisher<P : Any, S : Any>(
             throw IllegalStateException("Publisher with id ${messageMeta.id()} is not registered")
         }
 
-        connectionMeta.pool.resource.use { redis ->
-            redis.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
-        }
+        connectionMeta.client.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
     }
 
     open fun shutdown() {

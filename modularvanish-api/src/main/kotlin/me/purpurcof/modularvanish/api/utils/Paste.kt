@@ -26,7 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import java.nio.charset.StandardCharsets
 
 class Paste(
@@ -35,7 +35,7 @@ class Paste(
 ) {
 
     suspend fun post(): Deferred<String> = withContext(Dispatchers.IO) {
-        val url = URL(POST_URL)
+        val url = URI.create(POST_URL).toURL()
         val connection = url.openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "POST"

@@ -29,8 +29,7 @@ import me.purpurcof.modularvanish.api.storage.DatabaseType
 import me.purpurcof.modularvanish.api.storage.StorageConfig
 import me.purpurcof.modularvanish.api.utils.Gson
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
-import redis.clients.jedis.Jedis
-import redis.clients.jedis.JedisPool
+import redis.clients.jedis.RedisClient
 import java.util.*
 
 class RedisDatabase(
@@ -51,7 +50,7 @@ class RedisDatabase(
 
     override val dispatcher = connection.dispatcher
 
-    lateinit var redis: JedisPool
+    lateinit var redis: RedisClient
 
     override suspend fun initialize(): Deferred<Boolean> {
         connection.initialize().await()
@@ -69,93 +68,73 @@ class RedisDatabase(
     }
 
     override suspend fun getVanishUser(uniqueId: UUID): Deferred<VanishUser?> = async {
-        redis.resource.use { connection ->
-            connection.hget("vanish_users", uniqueId.toString())
-                ?.let { json ->
-                    Gson.get().fromJson(JsonParser.parseString(json), VanishUser::class.java)
-                }
-                ?.adapt()
-        }
+        redis.hget("vanish_users", uniqueId.toString())
+            ?.let { json ->
+                Gson.get().fromJson(JsonParser.parseString(json), VanishUser::class.java)
+            }
+            ?.adapt()
     }
 
     override suspend fun getVanishUsers(): Deferred<List<VanishUser>> = async {
-        redis.resource.use { connection ->
-            connection.hgetAll("vanish_users")
-                .map { entry ->
-                    Gson.get().fromJson(JsonParser.parseString(entry.value), VanishUser::class.java).adapt()
-                }
-        }
+        redis.hgetAll("vanish_users")
+            .map { entry ->
+                Gson.get().fromJson(JsonParser.parseString(entry.value), VanishUser::class.java).adapt()
+            }
     }
 
     override suspend fun getUser(uniqueId: UUID): Deferred<User?> = async {
-        redis.resource.use { connection ->
-            connection
-                .hget("users", uniqueId.toString())
-                ?.let { json ->
-                    Gson.get().fromJson(JsonParser.parseString(json), User::class.java)
-                }
-        }
+        redis
+            .hget("users", uniqueId.toString())
+            ?.let { json ->
+                Gson.get().fromJson(JsonParser.parseString(json), User::class.java)
+            }
     }
 
     override suspend fun getUsers(): Deferred<List<User>> = async {
-        redis.resource.use { connection ->
-            connection
-                .hgetAll("users")
-                .map { entry -> Gson.get().fromJson(JsonParser.parseString(entry.value), User::class.java) }
-        }
+        redis
+            .hgetAll("users")
+            .map { entry -> Gson.get().fromJson(JsonParser.parseString(entry.value), User::class.java) }
     }
 
     override suspend fun saveVanishUser(user: VanishUser): Deferred<Boolean> = async {
-        redis.resource.use {
-            val resolvedServerId = resolveServerId(it, user.uniqueId, runCatching { user.serverId }.getOrNull())
-            val payload = VanishUser.Generic(
-                uniqueId = user.uniqueId,
-                username = user.username,
-                serverId = resolvedServerId,
-                isVanished = user.isVanished,
-                isOnline = user.isOnline,
-                vanishLevel = user.vanishLevel,
-                currentOptions = user.currentOptions,
-            )
-            it.hset("vanish_users", user.uniqueId.toString(), Gson.get().toJson(payload)) != 0L
-        }
+        val resolvedServerId = resolveServerId(redis, user.uniqueId, runCatching { user.serverId }.getOrNull())
+        val payload = VanishUser.Generic(
+            uniqueId = user.uniqueId,
+            username = user.username,
+            serverId = resolvedServerId,
+            isVanished = user.isVanished,
+            isOnline = user.isOnline,
+            vanishLevel = user.vanishLevel,
+            currentOptions = user.currentOptions,
+        )
+        redis.hset("vanish_users", user.uniqueId.toString(), Gson.get().toJson(payload)) != 0L
     }
 
     override suspend fun hasVanishUser(uniqueId: UUID): Deferred<Boolean> = async {
-        redis.resource.use {
-            it.hexists("vanish_users", uniqueId.toString())
-        }
+        redis.hexists("vanish_users", uniqueId.toString())
     }
 
     override suspend fun saveUser(user: User): Deferred<Boolean> = async {
-        redis.resource.use {
-            val resolvedServerId = resolveServerId(it, user.uniqueId, runCatching { user.serverId }.getOrNull())
-            val payload = User.Generic(
-                uniqueId = user.uniqueId,
-                username = user.username,
-                isOnline = user.isOnline,
-                serverId = resolvedServerId,
-            )
-            it.hset("users", user.uniqueId.toString(), Gson.get().toJson(payload)) != 0L
-        }
+        val resolvedServerId = resolveServerId(redis, user.uniqueId, runCatching { user.serverId }.getOrNull())
+        val payload = User.Generic(
+            uniqueId = user.uniqueId,
+            username = user.username,
+            isOnline = user.isOnline,
+            serverId = resolvedServerId,
+        )
+        redis.hset("users", user.uniqueId.toString(), Gson.get().toJson(payload)) != 0L
     }
 
     override suspend fun hasUser(uniqueId: UUID): Deferred<Boolean> = async {
-        redis.resource.use {
-            it.hexists("users", uniqueId.toString())
-        }
+        redis.hexists("users", uniqueId.toString())
     }
 
     override suspend fun removeVanishUser(uniqueId: UUID): Deferred<Boolean> = async {
-        redis.resource.use {
-            it.hdel("vanish_users", uniqueId.toString()) != 0L
-        }
+        redis.hdel("vanish_users", uniqueId.toString()) != 0L
     }
 
     override suspend fun removeUser(uniqueId: UUID): Deferred<Boolean> = async {
-        redis.resource.use {
-            it.hdel("users", uniqueId.toString()) != 0L
-        }
+        redis.hdel("users", uniqueId.toString()) != 0L
     }
 
     override suspend fun updateVanishUser(user: VanishUser): Deferred<Boolean> = saveVanishUser(user)
@@ -163,54 +142,50 @@ class RedisDatabase(
     override suspend fun updateUser(user: User): Deferred<Boolean> = saveUser(user)
 
     override suspend fun purgeAllTables(): Deferred<Boolean> = async {
-        redis.resource.use { it.del("vanish_users") }
-        redis.resource.use { it.del("users") }
+        redis.del("vanish_users")
+        redis.del("users")
         true
     }
 
     override suspend fun purgeUsers(): Deferred<Boolean> = async {
-        redis.resource.use { it.del("users") }
+        redis.del("users")
         true
     }
 
     override suspend fun purgeUsers(serverId: String): Deferred<Boolean> = async {
-        redis.resource.use { resource ->
-            val uniqueIds = resource.hgetAll("users")
-                .filterValues { payload -> parseServerId(payload) == serverId }
-                .keys
-                .toList()
+        val uniqueIds = redis.hgetAll("users")
+            .filterValues { payload -> parseServerId(payload) == serverId }
+            .keys
+            .toList()
 
-            if (uniqueIds.isEmpty()) return@use true
+        if (uniqueIds.isEmpty()) return@async true
 
-            var removed = false
-            uniqueIds.chunked(PURGE_CHUNK_SIZE).forEach { chunk ->
-                val fields = chunk.toTypedArray()
-                removed = resource.hdel("users", *fields) > 0L || removed
-                removed = resource.hdel("vanish_users", *fields) > 0L || removed
-            }
-
-            removed
+        var removed = false
+        uniqueIds.chunked(PURGE_CHUNK_SIZE).forEach { chunk ->
+            val fields = chunk.toTypedArray()
+            removed = redis.hdel("users", *fields) > 0L || removed
+            removed = redis.hdel("vanish_users", *fields) > 0L || removed
         }
+
+        removed
     }
 
     override suspend fun markUsersOffline(serverId: String): Deferred<Boolean> = async {
-        redis.resource.use { resource ->
-            val offlineUsers = resource.hgetAll("users")
-                .filterValues { payload -> parseServerId(payload) == serverId }
-                .mapValues { (_, payload) ->
-                    val user = Gson.get().fromJson(JsonParser.parseString(payload), User::class.java)
-                    Gson.get().toJson(
-                        User.Generic(
-                            uniqueId = user.uniqueId,
-                            username = user.username,
-                            isOnline = false,
-                            serverId = serverId,
-                        ),
-                    )
-                }
+        val offlineUsers = redis.hgetAll("users")
+            .filterValues { payload -> parseServerId(payload) == serverId }
+            .mapValues { (_, payload) ->
+                val user = Gson.get().fromJson(JsonParser.parseString(payload), User::class.java)
+                Gson.get().toJson(
+                    User.Generic(
+                        uniqueId = user.uniqueId,
+                        username = user.username,
+                        isOnline = false,
+                        serverId = serverId,
+                    ),
+                )
+            }
 
-            if (offlineUsers.isNotEmpty()) resource.hset("users", offlineUsers)
-        }
+        if (offlineUsers.isNotEmpty()) redis.hset("users", offlineUsers)
         true
     }
 
@@ -225,12 +200,12 @@ class RedisDatabase(
         return session.async(dispatcher, CoroutineStart.DEFAULT, block)
     }
 
-    private fun resolveServerId(resource: Jedis, uniqueId: UUID, serverId: String?): String = serverId
+    private fun resolveServerId(resource: RedisClient, uniqueId: UUID, serverId: String?): String = serverId
         ?: readServerId(resource, "users", uniqueId)
         ?: readServerId(resource, "vanish_users", uniqueId)
         ?: Platform.get().serverId
 
-    private fun readServerId(resource: Jedis, key: String, uniqueId: UUID): String? = resource.hget(key, uniqueId.toString())
+    private fun readServerId(resource: RedisClient, key: String, uniqueId: UUID): String? = resource.hget(key, uniqueId.toString())
         ?.let(::parseServerId)
 
     private fun parseServerId(payload: String): String? = runCatching {

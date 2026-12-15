@@ -4,7 +4,6 @@ import xyz.jpenilla.runpaper.task.RunServer
 
 plugins {
     id("xyz.jpenilla.run-paper") version "3.1.0"
-//    id("io.papermc.paperweight.userdev") version "1.7.2"
     id("de.eldoria.plugin-yml.paper") version "0.9.0"
 }
 
@@ -25,14 +24,11 @@ dependencies {
     compileOnly(libs.dynmap.api)
     compileOnly(libs.miniplaceholders.api)
 
-//    compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
-//    paperweight.paperDevBundle("1.21.1-R0.1-SNAPSHOT")
     implementation(project(":modularvanish-api"))
     implementation(libs.kaml)
     implementation(libs.gson)
     implementation(libs.kotlinx.coroutines)
     implementation(libs.kotlin.reflect)
-    implementation(libs.xseries)
     implementation(libs.commandapi.paper.shade) {
         // CommandAPI 12.1.0's shade POM references these optional modules at 12.1.0, but they are only published at 12.0.0.
         exclude(group = "dev.jorel", module = "commandapi-paper-vh")
@@ -73,22 +69,10 @@ tasks.withType(xyz.jpenilla.runtask.task.AbstractRun::class) {
         // Any installed JDK of the required version is fine for local smoke runs.
         languageVersion = JavaLanguageVersion.of(runJavaVersion)
     }
-    jvmArgs(/*"-XX:+AllowEnhancedClassRedefinition", */"-Dnet.kyori.adventure.text.warnWhenLegacyFormattingDetected=false")
+    jvmArgs("-Dnet.kyori.adventure.text.warnWhenLegacyFormattingDetected=false")
 }
 
 tasks {
-    jar {
-        manifest {
-            attributes["paperweight-mappings-namespace"] = "mojang"
-        }
-    }
-
-    shadowJar {
-        manifest {
-            attributes["paperweight-mappings-namespace"] = "mojang"
-        }
-    }
-
     java {
         if (gradle.startParameter.taskNames.isNotEmpty() && (gradle.startParameter.taskNames.contains("runServer") || gradle.startParameter.taskNames.contains("runFolia"))) {
             toolchain.languageVersion = JavaLanguageVersion.of(runJavaVersion)
@@ -109,7 +93,6 @@ tasks {
             modrinth("essentialsx", "2.22.0")
             modrinth("luckperms", "v5.5.17-bukkit")
             modrinth("tab-bridge", "6.2.1")
-//            url("https://github.com/NEZNAMY/TAB/releases/download/5.4.0/TAB.v5.4.0.jar")
         }
         jvmArgs("-Dnet.kyori.adventure.text.warnWhenLegacyFormattingDetected=false")
     }
@@ -122,8 +105,6 @@ tasks {
     runPaper {
         folia.registerTask()
     }
-
-//    paperweight.reobfArtifactConfiguration = io.papermc.paperweight.userdev.ReobfArtifactConfiguration.MOJANG_PRODUCTION
 }
 
 paper {

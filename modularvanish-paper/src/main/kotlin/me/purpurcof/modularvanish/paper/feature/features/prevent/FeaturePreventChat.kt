@@ -20,6 +20,7 @@
 package me.purpurcof.modularvanish.paper.feature.features.prevent
 
 import com.charleskorn.kaml.YamlComment
+import io.papermc.paper.event.player.AsyncChatEvent
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -31,12 +32,13 @@ import me.purpurcof.modularvanish.internal.paper.plugin
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.config.language
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.Bukkit
 import org.bukkit.event.Event
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.event.player.AsyncPlayerChatEvent
 
 @RegisteredFeature
 @Serializable
@@ -55,18 +57,18 @@ class FeaturePreventChat(
 
     override fun enable() {
         Bukkit.getPluginManager().registerEvent(
-            AsyncPlayerChatEvent::class.java,
+            AsyncChatEvent::class.java,
             this,
             priority,
             { listener: Listener, event: Event ->
-                if (event !is AsyncPlayerChatEvent) return@registerEvent
+                if (event !is AsyncChatEvent) return@registerEvent
                 if (event.isCancelled) return@registerEvent
                 val user = event.player.cachedVanishUser() ?: return@registerEvent
                 if (!isActive(user)) return@registerEvent
                 if (!user.isVanished) return@registerEvent
-                val message = event.message
+                val message = PlainTextComponentSerializer.plainText().serialize(event.message())
                 if (message.startsWith(bypassChar)) {
-                    event.message = message.removePrefix(bypassChar)
+                    event.message(Component.text(message.removePrefix(bypassChar)))
                 } else {
                     user.sendMessage(language.vanish.cantChatWhileVanished, Placeholder.unparsed("char", bypassChar))
                     event.isCancelled = true

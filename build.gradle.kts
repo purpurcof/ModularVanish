@@ -254,7 +254,6 @@ subprojects {
             relocate("okio", "me.purpurcof.modularvanish.libs.okio")
             relocate("net.thauvin", "me.purpurcof.modularvanish.libs.urlencoder")
             relocate("org.java_websocket", "me.purpurcof.modularvanish.libs.websocket")
-            relocate("com.cryptomorin.xseries", "me.purpurcof.modularvanish.libs.xseries")
             relocate("org.checkerframework", "me.purpurcof.modularvanish.libs.checkerframework")
             relocate("com.github.shynixn.mccoroutine", "me.purpurcof.modularvanish.libs.mccoroutine")
             relocate("dev.faststats", "me.purpurcof.modularvanish.libs.faststats")

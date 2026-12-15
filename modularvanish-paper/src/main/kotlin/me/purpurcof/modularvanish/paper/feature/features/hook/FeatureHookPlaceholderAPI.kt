@@ -87,11 +87,11 @@ class FeatureHookPlaceholderAPI(
 
 private class HookPlaceholderAPI : PlaceholderExpansion() {
 
-    override fun getIdentifier(): String = PaperRuntime.plugin().description.name.lowercase()
+    override fun getIdentifier(): String = PaperRuntime.plugin().pluginMeta.name.lowercase()
 
-    override fun getAuthor(): String = PaperRuntime.plugin().description.authors.joinToString(", ")
+    override fun getAuthor(): String = PaperRuntime.plugin().pluginMeta.authors.joinToString(", ")
 
-    override fun getVersion(): String = PaperRuntime.plugin().description.version
+    override fun getVersion(): String = PaperRuntime.plugin().pluginMeta.version
 
     override fun persist(): Boolean = true
 

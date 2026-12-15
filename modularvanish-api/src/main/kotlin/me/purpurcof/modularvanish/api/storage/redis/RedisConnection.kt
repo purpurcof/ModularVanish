@@ -23,8 +23,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
 import redis.clients.jedis.DefaultJedisClientConfig
-import redis.clients.jedis.HostAndPort
-import redis.clients.jedis.JedisPool
+import redis.clients.jedis.RedisClient
+import redis.clients.jedis.SslOptions
 
 class RedisConnection(
     val config: RedisConfig,
@@ -32,7 +32,7 @@ class RedisConnection(
 ) {
     var connected = false
 
-    lateinit var redis: JedisPool
+    lateinit var redis: RedisClient
 
     fun initialize(): Deferred<Boolean> {
         if (::redis.isInitialized) {
@@ -40,21 +40,22 @@ class RedisConnection(
         }
         redis = when (config.type) {
             RedisConfig.RedisType.STANDALONE -> {
-                val address = HostAndPort(config.standalone.host, config.standalone.port)
-                JedisPool(
-                    address,
-                    DefaultJedisClientConfig.builder().apply {
-                        if (config.standalone.user.isNotEmpty()) {
-                            user(config.standalone.user)
-                        }
-                        if (config.standalone.password.isNotEmpty()) {
-                            password(config.standalone.password)
-                        }
-                        if (config.standalone.ssl) {
-                            ssl(config.standalone.ssl)
-                        }
-                    }.build(),
-                )
+                RedisClient.builder().apply {
+                    hostAndPort(config.standalone.host, config.standalone.port)
+                    clientConfig(
+                        DefaultJedisClientConfig.builder().apply {
+                            if (config.standalone.user.isNotEmpty()) {
+                                user(config.standalone.user)
+                            }
+                            if (config.standalone.password.isNotEmpty()) {
+                                password(config.standalone.password)
+                            }
+                            if (config.standalone.ssl) {
+                                sslOptions(SslOptions.defaults())
+                            }
+                        }.build(),
+                    )
+                }.build()
             }
         }
         connected = true
