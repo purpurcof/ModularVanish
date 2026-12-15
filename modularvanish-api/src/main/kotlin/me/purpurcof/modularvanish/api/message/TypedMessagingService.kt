@@ -86,11 +86,7 @@ class TypedMessagingService : MessagingService {
         }
         messageTypes[messagingType] = try {
             when (messagingType) {
-                MessagingTypes.REDIS -> RedisMessagingService(MessageConfig.get().redis, dispatcher).also { redisMessaging ->
-                    redisMessaging.connection.connect().await()
-                    redisMessaging.connection.initialize().await()
-                }
-
+                MessagingTypes.REDIS -> RedisMessagingService(MessageConfig.get().redis, dispatcher)
                 MessagingTypes.WEBSOCKET -> WebSocketMessagingService(MessageConfig.get().webSocketConfig, dispatcher)
             }
         } catch (e: Exception) {

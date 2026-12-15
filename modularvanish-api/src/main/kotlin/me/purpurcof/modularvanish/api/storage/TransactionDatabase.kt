@@ -26,6 +26,7 @@ import me.purpurcof.modularvanish.api.VanishUser
 import me.purpurcof.modularvanish.api.storage.redis.RedisDatabase
 import me.purpurcof.modularvanish.api.storage.sql.SQLDatabase
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
+import me.purpurcof.modularvanish.internal.core.utils.CoroutineUtils
 import java.util.*
 
 class TransactionDatabase : Database {
@@ -152,12 +153,5 @@ class TransactionDatabase : Database {
 
     fun <T> async(
         block: suspend CoroutineScope.() -> T,
-    ): Deferred<T> {
-        val session = CoroutineScope(dispatcher)
-        if (!session.isActive) {
-            return CompletableDeferred<T>().apply { cancel() }
-        }
-
-        return session.async(dispatcher, CoroutineStart.DEFAULT, block)
-    }
+    ): Deferred<T> = CoroutineUtils.async(dispatcher, block = block)
 }

@@ -36,8 +36,10 @@ import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
 import org.bukkit.plugin.java.JavaPlugin
 import java.lang.Runnable
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.logging.Logger
 import kotlin.coroutines.CoroutineContext
@@ -200,7 +202,11 @@ object PaperRuntime {
     }
 
     @JvmStatic
-    fun runEAsync(runnable: Runnable): Future<*> = asyncExecutor.submit(runnable)
+    fun runEAsync(runnable: Runnable): Future<*> = try {
+        asyncExecutor.submit(runnable)
+    } catch (error: RejectedExecutionException) {
+        CompletableFuture.failedFuture<Any?>(error)
+    }
 
     @JvmStatic
     fun registerListener(listener: Listener) {
@@ -239,6 +245,14 @@ object PaperRuntime {
     fun shutdown() {
         unregisterAllListeners()
         asyncExecutor.shutdown()
+        try {
+            if (!asyncExecutor.awaitTermination(5, TimeUnit.SECONDS)) {
+                asyncExecutor.shutdownNow()
+            }
+        } catch (_: InterruptedException) {
+            asyncExecutor.shutdownNow()
+            Thread.currentThread().interrupt()
+        }
     }
 }
 

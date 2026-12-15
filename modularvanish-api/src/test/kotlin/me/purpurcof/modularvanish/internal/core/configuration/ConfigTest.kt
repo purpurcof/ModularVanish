@@ -20,6 +20,9 @@
 package me.purpurcof.modularvanish.internal.core.configuration
 
 import kotlinx.serialization.Serializable
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -32,6 +35,17 @@ class ConfigTest {
     private data class Sample(
         val flag: Boolean = true,
         val name: String = "default",
+    )
+
+    @Serializable
+    private data class Nested(
+        val enabled: Boolean = true,
+    )
+
+    @Serializable
+    private data class SampleWithNested(
+        val name: String = "default",
+        val nested: Nested = Nested(),
     )
 
     @Test
@@ -50,5 +64,28 @@ class ConfigTest {
         Config.fromFile<Sample>(file)
 
         assertTrue(directory.resolve("settings.yml.broken").toFile().exists())
+    }
+
+    @Test
+    fun `ignores unknown top-level and nested keys but keeps known values`(@TempDir directory: Path) {
+        val file = directory.resolve("settings.yml").toFile()
+        file.writeText(
+            """
+            name: custom
+            unknown-key: value
+            nested:
+              enabled: false
+              surprise: 1
+            """.trimIndent(),
+        )
+
+        val loaded = Config.fromFile<SampleWithNested>(file)
+
+        assertNotNull(loaded)
+        assertEquals("custom", loaded!!.name)
+        assertFalse(loaded.nested.enabled)
+        val rewritten = file.readText()
+        assertFalse(rewritten.contains("unknown-key"))
+        assertFalse(rewritten.contains("surprise"))
     }
 }

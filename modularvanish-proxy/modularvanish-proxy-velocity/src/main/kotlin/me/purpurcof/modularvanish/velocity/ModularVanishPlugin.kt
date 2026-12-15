@@ -53,6 +53,7 @@ import java.io.File
 import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 class ModularVanishPlugin @Inject constructor(
     val suspendingPluginContainer: SuspendingPluginContainer,
@@ -78,6 +79,8 @@ class ModularVanishPlugin @Inject constructor(
     @Volatile
     private var initialization: CompletableFuture<Boolean>? = null
 
+    private val teardownStarted = AtomicBoolean(false)
+
     @Subscribe
     fun onProxyInitialize(@Suppress("UNUSED_PARAMETER") event: ProxyInitializeEvent) {
         fastStatsContext.ready()
@@ -87,7 +90,10 @@ class ModularVanishPlugin @Inject constructor(
         Platform.get().rootDirectory = dataDirectory.toFile()
         VelocityFeatures.register()
 
-        if (!Platform.setAndRegister(VelocityPlatform())) return
+        if (!Platform.setAndRegister(VelocityPlatform())) {
+            teardown(unregisterListeners = true)
+            return
+        }
 
         CommandApiLifecycle.load(server, this)
         CommandApiLifecycle.enable()
@@ -100,11 +106,6 @@ class ModularVanishPlugin @Inject constructor(
         // Database, DDL and messaging setup can take seconds or time out entirely when
         // a remote host is unreachable. Keep it off the proxy thread.
         initialization = ModularVanishAPI.initializeAsync(true)
-        initialization!!.whenComplete { _, error ->
-            if (error != null) {
-                logger.error("Failed to initialize ModularVanish", error)
-            }
-        }
 
         HealthService.provide(HealthUtils::getHealthReport)
 
@@ -125,8 +126,26 @@ class ModularVanishPlugin @Inject constructor(
         registerListener(VanishManager)
 
         launch {
-            initialization?.let { future -> runCatching { future.join() } }
-            StartupPurge.run(server)
+            val initialized = initialization?.let { future -> runCatching { future.join() }.getOrDefault(false) } ?: false
+            if (initialized) StartupPurge.run(server)
+        }
+
+        // Register last so a failure that completes immediately cannot tear down
+        // listeners and commands before the rest of the enable hook has registered them.
+        initialization!!.whenComplete { _, error ->
+            if (error != null) {
+                logger.error("Failed to initialize ModularVanish", error)
+                requestTeardown(unregisterListeners = true)
+            }
+        }
+    }
+
+    private fun requestTeardown(unregisterListeners: Boolean) {
+        runCatching {
+            VelocityRuntime.run(Runnable { teardown(unregisterListeners) })
+        }.onFailure {
+            logger.error("Failed to schedule ModularVanish teardown; running it now", it)
+            teardown(unregisterListeners)
         }
     }
 
@@ -145,12 +164,24 @@ class ModularVanishPlugin @Inject constructor(
 
     @Subscribe
     fun onProxyShutdown(@Suppress("UNUSED_PARAMETER") event: ProxyShutdownEvent) {
+        teardown(unregisterListeners = false)
+    }
+
+    private fun teardown(unregisterListeners: Boolean) {
+        if (!teardownStarted.compareAndSet(false, true)) return
+        if (unregisterListeners) {
+            runCatching { server.eventManager.unregisterListeners(this) }.onFailure {
+                logger.error("Failed to unregister ModularVanish listeners", it)
+            }
+        }
         runCatching { fastStatsContext.shutdown() }.onFailure {
             logger.error("Failed to shut down FastStats", it)
         }
         // Detaching restores the proxy's uncaught exception handler, so a disabled
         // plugin stops tracking and does not leak its class loader after a reload.
-        errorTracker.detachErrorContext()
+        runCatching { errorTracker.detachErrorContext() }.onFailure {
+            logger.error("Failed to detach the error tracker", it)
+        }
         // A slow initialization may still be running when the proxy shuts down.
         initialization?.let { future ->
             runCatching { future.join() }.onFailure {
@@ -170,6 +201,9 @@ class ModularVanishPlugin @Inject constructor(
             logger.error("Failed to shut down ModularVanish API cleanly", it)
         }
         CommandApiLifecycle.disable()
+        runCatching { VelocityRuntime.shutdown() }.onFailure {
+            logger.error("Failed to shut down the Velocity runtime executor", it)
+        }
     }
 
     fun pluginFile(): File? {

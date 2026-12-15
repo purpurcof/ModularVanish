@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Runnable
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadFactory
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -47,7 +48,11 @@ class AsyncDispatcher(
     )
 
     override fun dispatch(context: CoroutineContext, block: Runnable) {
-        threadPool.submit(block)
+        try {
+            threadPool.execute(block)
+        } catch (_: RejectedExecutionException) {
+            // The dispatcher was closed while this task was being scheduled; drop it.
+        }
     }
 
     fun close() {

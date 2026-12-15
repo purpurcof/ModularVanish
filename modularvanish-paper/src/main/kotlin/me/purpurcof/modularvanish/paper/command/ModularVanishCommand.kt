@@ -25,6 +25,7 @@ import dev.jorel.commandapi.arguments.IntegerArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.executors.CommandArguments
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.awaitAll
 import kotlinx.serialization.encodeToString
 import me.purpurcof.modularvanish.api.ModularVanishAPI
 import me.purpurcof.modularvanish.api.Permissions
@@ -163,7 +164,13 @@ class ModularVanishCommand :
 
                     val latestLogFile = File(File(pluginDirectory.parentFile.parentFile, "logs"), "latest.log")
                     if (latestLogFile.exists()) {
-                        val logKey = Paste("log", PasteRedactor.log(latestLogFile.readLines())).post().await()
+                        val cache = VanishAPI.get().getCacheService()
+                        val playerNames = buildSet {
+                            addAll(cache.getUsers().values.map { it.username })
+                            addAll(cache.getVanishUsers().values.map { it.username })
+                            addAll(org.bukkit.Bukkit.getOnlinePlayers().map { it.name })
+                        }
+                        val logKey = Paste("log", PasteRedactor.log(latestLogFile, playerNames)).post().await()
                         pastes["latest.log"] = Paste.url(logKey)
                     }
 
@@ -322,7 +329,24 @@ class ModularVanishCommand :
 
                     val user = target.getOrAddVanishUser()
                     user.vanishLevel = level
-                    user.saveAndSync()
+                    val saved = runCatching {
+                        user.saveAndSync().awaitAll().all { it }
+                    }.getOrElse { error ->
+                        plugin.logger.log(Level.SEVERE, "Failed to save vanish level for ${user.username}", error)
+                        sender.sendPrefixComponent(
+                            language.vanish.levelSetFailed,
+                            Placeholder.unparsed("player", user.username),
+                        )
+                        return@executesSuspend
+                    }
+                    if (!saved) {
+                        plugin.logger.severe("Failed to save vanish level for ${user.username}: storage reported a failure")
+                        sender.sendPrefixComponent(
+                            language.vanish.levelSetFailed,
+                            Placeholder.unparsed("player", user.username),
+                        )
+                        return@executesSuspend
+                    }
                     target.player?.let { VanishManager.refreshVisibility(it) }
 
                     if (Features.getFeature<FeatureLevel>().levelMethod == FeatureLevel.LevelMethod.PERMISSION) {

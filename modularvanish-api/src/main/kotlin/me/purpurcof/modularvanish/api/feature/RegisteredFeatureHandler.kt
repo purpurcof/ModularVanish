@@ -26,6 +26,7 @@ import java.security.CodeSource
 import java.util.*
 import java.util.jar.JarEntry
 import java.util.jar.JarFile
+import java.util.logging.Level
 
 object RegisteredFeatureHandler {
     @Volatile
@@ -74,22 +75,49 @@ object RegisteredFeatureHandler {
         annotatedClasses.addAll(manualFeatureClasses)
 
         Platform.get().logger.info("Found ${annotatedClasses.size} features.")
+        var criticalFailure: Exception? = null
         for (annotatedClass in annotatedClasses) {
-            createNewInstance(annotatedClass)
+            val failure = createNewInstance(annotatedClass)
+            if (failure != null && criticalFailure == null) {
+                criticalFailure = failure
+            }
         }
         Platform.get().logger.info("Enabled ${Features.features().count { it.isActive() }} features.")
+        criticalFailure?.let { failure ->
+            throw IllegalStateException("A critical feature failed to enable; refusing to start.", failure)
+        }
     }
 
-    private fun createNewInstance(clazz: Class<out Feature>) {
-        try {
-            if (Features.features().map { it.javaClass }.contains(clazz)) return
+    /**
+     * Returns the failure when a critical feature could not be enabled, otherwise `null`.
+     * Non-critical failures are logged and skipped so the rest of the plugin can start.
+     */
+    private fun createNewInstance(clazz: Class<out Feature>): Exception? {
+        if (Features.features().any { it.javaClass == clazz }) return null
+        var created: Feature? = null
+        return try {
             val instance = instantiationStrategy.create(clazz)
+            created = instance
             instance.save()
-            Features.addFeature(instance)
+            if (!Features.addFeature(instance)) {
+                runCatching { instance.disable(true) }
+                Platform.get().logger.warning(
+                    "Feature '${instance.id}' (${clazz.name}) was not added because another feature with the same id is already registered.",
+                )
+            }
+            null
         } catch (e: NoClassDefFoundError) {
+            created?.let { instance -> runCatching { instance.disable(true) } }
             Platform.get().logger.warning("Couldn't enable feature ${clazz.simpleName} on your server software/version.")
+            null
         } catch (e: Exception) {
-            e.printStackTrace()
+            val creation = e as? FeatureCreationException
+            val critical = created?.critical == true || creation?.critical == true
+            val id = created?.id ?: creation?.featureId
+            created?.let { instance -> runCatching { instance.disable(true) } }
+            val label = if (id != null) "feature '$id' (${clazz.name})" else "feature ${clazz.name}"
+            Platform.get().logger.log(Level.SEVERE, "Failed to enable $label", e)
+            if (critical) e else null
         }
     }
 
@@ -130,7 +158,7 @@ object RegisteredFeatureHandler {
         try {
             jarFile.close()
         } catch (e: IOException) {
-            e.printStackTrace()
+            Platform.get().logger.log(Level.WARNING, "Failed to close the plugin jar after feature discovery", e)
         }
 
         return classes

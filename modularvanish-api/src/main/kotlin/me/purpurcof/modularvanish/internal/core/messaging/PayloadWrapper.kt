@@ -176,8 +176,12 @@ data class PayloadWrapper<P>(
                 if (existing > now) throw SecurityException("Replayed message nonce")
                 if (seenNonces.replace(nonce, existing, expiry)) break
             }
-            if (seenNonces.size > NONCE_CACHE_LIMIT) {
+            if (seenNonces.size > NONCE_CACHE_LIMIT || (seenNonces.size and 0xFF) == 0) {
                 seenNonces.entries.removeIf { (_, expiresAt) -> expiresAt <= now }
+                while (seenNonces.size > NONCE_CACHE_LIMIT) {
+                    val oldest = seenNonces.entries.minByOrNull { it.value } ?: break
+                    seenNonces.remove(oldest.key, oldest.value)
+                }
             }
         }
 

@@ -86,7 +86,10 @@ object Config {
         if (!file.exists()) return null
         return try {
             val serializerYaml = Yaml(serializers.overwriteWith(serializersModule), yaml.configuration)
-            val result = serializerYaml.decodeFromString<T>(file.readText())
+            val content = file.readText()
+            val result = serializerYaml.decodeFromString<T>(content)
+
+            warnUnknownKeys<T>(file, serializerYaml, content)
 
             if (updateWithDefaults) {
                 save(file, result, serializerYaml)
@@ -108,5 +111,23 @@ object Config {
             )
             null
         }
+    }
+
+    @PublishedApi
+    internal inline fun <reified T> warnUnknownKeys(
+        file: File,
+        yaml: Yaml,
+        content: String,
+    ) {
+        val strict = Yaml(yaml.serializersModule, yaml.configuration.copy(strictMode = true))
+        val error = runCatching { strict.decodeFromString<T>(content) }.exceptionOrNull() as? UnknownPropertyException
+            ?: return
+        val path = error.path.toHumanReadableString()
+        val location = if (path.isEmpty()) "" else " at $path"
+        Platform.get().logger.warning(
+            "Unknown key '${error.propertyName}'$location in ${file.path}. " +
+                "Valid keys: ${error.validPropertyNames.joinToString(", ")}. " +
+                "The unknown key will be dropped if the file is rewritten.",
+        )
     }
 }

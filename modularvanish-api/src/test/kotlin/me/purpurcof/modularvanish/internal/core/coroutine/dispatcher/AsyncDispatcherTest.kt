@@ -19,19 +19,23 @@
  */
 package me.purpurcof.modularvanish.internal.core.coroutine.dispatcher
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
+import me.purpurcof.modularvanish.internal.core.utils.async
+import me.purpurcof.modularvanish.internal.core.utils.launch
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.concurrent.CountDownLatch
-import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.EmptyCoroutineContext
 
 class AsyncDispatcherTest {
 
     @Test
-    fun `runs tasks and rejects new ones after close`() {
+    fun `runs tasks and drops new ones after close`() {
         val dispatcher = AsyncDispatcher("test-dispatcher", 1)
         val latch = CountDownLatch(1)
 
@@ -40,9 +44,30 @@ class AsyncDispatcherTest {
 
         dispatcher.close()
 
-        assertThrows(RejectedExecutionException::class.java) {
-            dispatcher.dispatch(EmptyCoroutineContext) { }
+        val ran = AtomicBoolean(false)
+        dispatcher.dispatch(EmptyCoroutineContext) { ran.set(true) }
+        assertFalse(ran.get(), "task submitted after close must not run")
+    }
+
+    @Test
+    fun `launch and async return cancelled handles after close`() {
+        val dispatcher = AsyncDispatcher("test-dispatcher-closed-launch", 1)
+        dispatcher.close()
+
+        val ran = AtomicBoolean(false)
+        val job = launch(dispatcher) { ran.set(true) }
+        val deferred = async(dispatcher) {
+            ran.set(true)
+            true
         }
+
+        assertTrue(job.isCancelled, "launch should return a cancelled job")
+        assertTrue(deferred.isCancelled, "async should return a cancelled deferred")
+        runBlocking {
+            val result = runCatching { deferred.await() }
+            assertTrue(result.exceptionOrNull() is CancellationException)
+        }
+        assertFalse(ran.get(), "body must not run on a closed dispatcher")
     }
 
     @Test

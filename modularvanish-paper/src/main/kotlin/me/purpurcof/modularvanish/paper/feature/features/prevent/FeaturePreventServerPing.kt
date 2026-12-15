@@ -29,6 +29,7 @@ import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
 import me.purpurcof.modularvanish.paper.api.PaperVanishUser.Companion.bukkitAdapt
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.event.EventHandler
+import java.util.UUID
 
 @RegisteredFeature
 @Serializable
@@ -43,9 +44,18 @@ class FeaturePreventServerPing : ListenedFeature() {
     @EventHandler
     private fun onPing(event: PaperServerListPingEvent) {
         if (!isActive()) return
-        val vanishedPlayers = VanishAPI.get().getCacheService().getVanishUsers().getVanished().filter { it.bukkitAdapt().player() != null }
-        event.numPlayers -= vanishedPlayers.count()
-        val vanishedIds = vanishedPlayers.mapTo(HashSet()) { it.uniqueId }
-        event.listedPlayers.removeIf { profile -> profile.id in vanishedIds }
+        val removeListed = event.listedPlayers.isNotEmpty()
+        val vanishedIds = if (removeListed) HashSet<UUID>() else null
+        var vanishedOnline = 0
+        for (user in VanishAPI.get().getCacheService().getVanishUsers().values) {
+            if (!user.isVanished) continue
+            if (user.bukkitAdapt().player() == null) continue
+            vanishedOnline++
+            if (vanishedIds != null) vanishedIds.add(user.uniqueId)
+        }
+        event.numPlayers -= vanishedOnline
+        if (vanishedIds != null) {
+            event.listedPlayers.removeIf { profile -> profile.id in vanishedIds }
+        }
     }
 }

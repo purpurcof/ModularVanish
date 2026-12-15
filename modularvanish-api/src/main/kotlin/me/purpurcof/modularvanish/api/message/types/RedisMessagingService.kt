@@ -68,9 +68,7 @@ class RedisMessagingService(
     override suspend fun shutdown(): Deferred<Boolean> {
         super.shutdown().await()
 
-        if (connection.connected) {
-            connection.disconnect().await()
-        }
+        connection.disconnect().await()
 
         return CompletableDeferred(true)
     }

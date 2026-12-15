@@ -33,8 +33,10 @@ import kotlinx.coroutines.withContext
 import org.slf4j.Logger
 import java.nio.file.Path
 import java.util.UUID
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.CoroutineContext
 
@@ -140,7 +142,11 @@ object VelocityRuntime {
     }
 
     @JvmStatic
-    fun runEAsync(runnable: Runnable): Future<*> = asyncExecutor.submit(runnable)
+    fun runEAsync(runnable: Runnable): Future<*> = try {
+        asyncExecutor.submit(runnable)
+    } catch (error: RejectedExecutionException) {
+        CompletableFuture.failedFuture<Any?>(error)
+    }
 
     @JvmStatic
     fun registerListener(listener: Any) {
@@ -170,6 +176,14 @@ object VelocityRuntime {
     @JvmStatic
     fun shutdown() {
         asyncExecutor.shutdown()
+        try {
+            if (!asyncExecutor.awaitTermination(5, TimeUnit.SECONDS)) {
+                asyncExecutor.shutdownNow()
+            }
+        } catch (_: InterruptedException) {
+            asyncExecutor.shutdownNow()
+            Thread.currentThread().interrupt()
+        }
     }
 
     @JvmStatic

@@ -30,17 +30,41 @@ class RedisConnection(
     val config: RedisConfig,
     val dispatcher: AsyncDispatcher,
 ) {
+    @Volatile
     var connected = false
 
+    @Volatile
     private var closed = false
 
-    lateinit var redis: RedisClient
+    @Volatile
+    private var client: RedisClient? = null
 
+    val redis: RedisClient
+        get() = client ?: throw IllegalStateException("Redis connection has not been initialized")
+
+    /**
+     * Creates the client and verifies that the server is reachable. A failed ping
+     * closes the client, resets the connection state and throws so the caller can run
+     * its failure cleanup instead of continuing with a connection that was never established.
+     */
+    @Synchronized
     fun initialize(): Deferred<Boolean> {
-        if (::redis.isInitialized) {
-            return CompletableDeferred(connected)
+        val existing = client
+        if (existing != null && !closed) {
+            if (connected) return CompletableDeferred(true)
+            val failure = runCatching { existing.ping() }.exceptionOrNull()
+            if (failure == null) {
+                connected = true
+                return CompletableDeferred(true)
+            }
+            closeClient(existing)
+            throw IllegalStateException(
+                "Could not connect to Redis at ${config.standalone.host}:${config.standalone.port}",
+                failure,
+            )
         }
-        redis = when (config.type) {
+
+        val created = when (config.type) {
             RedisConfig.RedisType.STANDALONE -> {
                 RedisClient.builder().apply {
                     hostAndPort(config.standalone.host, config.standalone.port)
@@ -60,20 +84,47 @@ class RedisConnection(
                 }.build()
             }
         }
+        try {
+            created.ping()
+        } catch (error: Exception) {
+            runCatching { created.close() }
+            connected = false
+            throw IllegalStateException(
+                "Could not connect to Redis at ${config.standalone.host}:${config.standalone.port}",
+                error,
+            )
+        }
+        client = created
         closed = false
         connected = true
         return CompletableDeferred(true)
     }
 
-    fun connect(): Deferred<Boolean> = CompletableDeferred(true)
-
-    fun disconnect(): Deferred<Boolean> {
-        connected = false
-        if (!::redis.isInitialized || closed) {
+    @Synchronized
+    fun connect(): Deferred<Boolean> {
+        val existing = client
+        if (existing == null || closed) return initialize()
+        val failure = runCatching { existing.ping() }.exceptionOrNull()
+        if (failure == null) {
+            connected = true
             return CompletableDeferred(true)
         }
-        closed = true
-        redis.close()
+        closeClient(existing)
+        return CompletableDeferred(false)
+    }
+
+    @Synchronized
+    fun disconnect(): Deferred<Boolean> {
+        connected = false
+        val existing = client ?: return CompletableDeferred(true)
+        closeClient(existing)
         return CompletableDeferred(true)
+    }
+
+    private fun closeClient(existing: RedisClient) {
+        connected = false
+        client = null
+        closed = true
+        runCatching { existing.close() }
     }
 }

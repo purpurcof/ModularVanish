@@ -107,6 +107,7 @@ object VanishManager {
             // only the online users cache entry is removed.
             val cache = VanishAPI.get().getCacheService()
             cache.getUsers().remove(player.uniqueId)
+            knownStates.remove(player.uniqueId)
         }
     }
 }

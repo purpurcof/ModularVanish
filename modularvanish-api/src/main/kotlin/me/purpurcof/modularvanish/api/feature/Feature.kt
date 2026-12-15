@@ -28,6 +28,12 @@ import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
 import me.purpurcof.modularvanish.internal.core.configuration.Config
 import java.io.File
 
+class FeatureCreationException(
+    val featureId: String?,
+    val critical: Boolean,
+    cause: Throwable,
+) : Exception("Failed to create feature '${featureId ?: "unknown"}': ${cause.message ?: cause::class.simpleName}", cause)
+
 @Serializable
 abstract class Feature {
     abstract val id: String
@@ -110,7 +116,11 @@ abstract class Feature {
 
         fun createFromConfig(type: Class<out Feature>): Feature {
             val freshInstance = type.getDeclaredConstructor().newInstance()
-            return createFromInstance(freshInstance)
+            return try {
+                createFromInstance(freshInstance)
+            } catch (error: Exception) {
+                throw FeatureCreationException(freshInstance.id, freshInstance.critical, error)
+            }
         }
 
         inline fun <reified T : Feature> createFromInstance(feature: T): T {

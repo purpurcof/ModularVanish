@@ -19,6 +19,8 @@
  */
 package me.purpurcof.modularvanish.api.utils
 
+import java.io.File
+
 /**
  * Masks credentials before configuration and log content is uploaded to a
  * public paste service.
@@ -69,6 +71,22 @@ object PasteRedactor {
 
     private val IPV4_PATTERN = Regex("""\b(?:\d{1,3}\.){3}\d{1,3}\b""")
 
+    private val IPV6_PATTERN = Regex(
+        """(?i)(?<![0-9a-f:])(?:""" +
+            """::(?:ffff(?::0{1,4})?:)?(?:\d{1,3}\.){3}\d{1,3}|""" +
+            """(?:[0-9a-f]{1,4}:){1,4}:(?:\d{1,3}\.){3}\d{1,3}|""" +
+            """(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|""" +
+            """(?:[0-9a-f]{1,4}:){1,7}:|""" +
+            """(?:[0-9a-f]{1,4}:){1,6}:[0-9a-f]{1,4}|""" +
+            """(?:[0-9a-f]{1,4}:){1,5}(?::[0-9a-f]{1,4}){1,2}|""" +
+            """(?:[0-9a-f]{1,4}:){1,4}(?::[0-9a-f]{1,4}){1,3}|""" +
+            """(?:[0-9a-f]{1,4}:){1,3}(?::[0-9a-f]{1,4}){1,4}|""" +
+            """(?:[0-9a-f]{1,4}:){1,2}(?::[0-9a-f]{1,4}){1,5}|""" +
+            """[0-9a-f]{1,4}:(?::[0-9a-f]{1,4}){1,6}|""" +
+            """::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6})?""" +
+            """)(?![0-9a-f:])""",
+    )
+
     fun yaml(lines: List<String>): List<String> {
         val result = ArrayList<String>(lines.size)
         var blockIndent = -1
@@ -118,12 +136,48 @@ object PasteRedactor {
         return result
     }
 
-    fun log(lines: List<String>): List<String> = lines.takeLast(MAX_LOG_LINES).map { line ->
-        redactInline(line)
-            .replace(BEARER_TOKEN) { "${it.groupValues[1]}$MASK" }
-            .replace(LOG_SECRET) { "${it.groupValues[1]}${it.groupValues[2]}$MASK" }
-            .replace(UUID_PATTERN, "<uuid>")
-            .replace(IPV4_PATTERN, "<ip>")
+    /**
+     * Reads [file] while keeping only the lines that [log] can actually redact, so a
+     * large log file does not have to be loaded into memory in full.
+     */
+    fun log(file: File, playerNames: Collection<String> = emptyList()): List<String> {
+        val tail = ArrayDeque<String>(MAX_LOG_LINES)
+        file.bufferedReader().useLines { lines ->
+            lines.forEach { line ->
+                if (tail.size == MAX_LOG_LINES) tail.removeFirst()
+                tail.addLast(line)
+            }
+        }
+        return log(tail.toList(), playerNames)
+    }
+
+    fun log(lines: List<String>, playerNames: Collection<String> = emptyList()): List<String> {
+        val names = playerNames
+            .asSequence()
+            .map(String::trim)
+            .filter { it.length >= 3 }
+            .distinctBy(String::lowercase)
+            .sortedByDescending(String::length)
+            .toList()
+        val namePattern = names.takeIf { it.isNotEmpty() }?.let { candidates ->
+            Regex(
+                "(?i)(?<![A-Za-z0-9_])(?:" +
+                    candidates.joinToString("|") { Regex.escape(it) } +
+                    ")(?![A-Za-z0-9_])",
+            )
+        }
+        return lines.takeLast(MAX_LOG_LINES).map { line ->
+            var redacted = redactInline(line)
+                .replace(BEARER_TOKEN) { "${it.groupValues[1]}$MASK" }
+                .replace(LOG_SECRET) { "${it.groupValues[1]}${it.groupValues[2]}$MASK" }
+                .replace(UUID_PATTERN, "<uuid>")
+                .replace(IPV6_PATTERN, "<ip>")
+                .replace(IPV4_PATTERN, "<ip>")
+            if (namePattern != null) {
+                redacted = redacted.replace(namePattern, "<player>")
+            }
+            redacted
+        }
     }
 
     private fun redactInline(line: String): String = line

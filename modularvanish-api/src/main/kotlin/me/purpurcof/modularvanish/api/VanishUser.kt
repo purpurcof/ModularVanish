@@ -175,7 +175,7 @@ interface VanishUser : User {
         override var serverId: String = Platform.get().serverId,
         override var isVanished: Boolean = false,
         override var isOnline: Boolean = false,
-        override var vanishLevel: Int = 1,
+        override var vanishLevel: Int = 0,
         override var currentOptions: VanishOptions = VanishOptions.defaultOptions(),
     ) : VanishUser
 

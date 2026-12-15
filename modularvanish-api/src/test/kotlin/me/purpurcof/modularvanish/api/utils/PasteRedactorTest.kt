@@ -111,6 +111,40 @@ class PasteRedactorTest {
     }
 
     @Test
+    fun `masks ipv6 addresses and known player names`() {
+        val input = listOf(
+            "[12:00:00] Alice connected from 2001:db8:85a3::8a2e:370:7334",
+            "[12:00:01] Bob connected from ::1 and fe80::1ff:fe23:4567:890a",
+            "[12:00:02] Alice was vanished by Bob",
+            "[12:00:03] AliceSmith should stay intact when only Alice is known",
+        )
+
+        val output = PasteRedactor.log(input, listOf("Alice", "Bob"))
+
+        assertEquals("[12:00:00] <player> connected from <ip>", output[0])
+        assertEquals("[12:00:01] <player> connected from <ip> and <ip>", output[1])
+        assertEquals("[12:00:02] <player> was vanished by <player>", output[2])
+        assertEquals("[12:00:03] AliceSmith should stay intact when only <player> is known", output[3])
+    }
+
+    @Test
+    fun `reads only the log tail from a file`(@org.junit.jupiter.api.io.TempDir directory: java.nio.file.Path) {
+        val file = directory.resolve("latest.log").toFile()
+        file.writeText(
+            buildString {
+                repeat(2_500) { index -> append("line $index\n") }
+                append("Alice connected from 2001:db8::1\n")
+            },
+        )
+
+        val output = PasteRedactor.log(file, listOf("Alice"))
+
+        assertEquals(2_000, output.size)
+        assertEquals("line 501", output.first())
+        assertEquals("<player> connected from <ip>", output.last())
+    }
+
+    @Test
     fun `masks camelCase keys and colon forms in logs`() {
         val input = listOf(
             "[12:00:01] signingSecret=top-secret&apiKey=key-123",

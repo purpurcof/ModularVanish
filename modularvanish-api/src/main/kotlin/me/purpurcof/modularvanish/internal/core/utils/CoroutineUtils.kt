@@ -20,6 +20,8 @@
 package me.purpurcof.modularvanish.internal.core.utils
 
 import kotlinx.coroutines.*
+import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
+import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 
 object CoroutineUtils {
@@ -32,16 +34,18 @@ object CoroutineUtils {
         null
     }
 
+    private fun CoroutineContext.isClosed(): Boolean = (this[ContinuationInterceptor] as? AsyncDispatcher)?.isClosed == true || this[Job]?.isActive == false
+
     fun launch(
         dispatcher: CoroutineContext,
         start: CoroutineStart = CoroutineStart.DEFAULT,
         block: suspend CoroutineScope.() -> Unit,
     ): Job {
-        val session = CoroutineScope(dispatcher)
-        if (!session.isActive) {
-            return Job()
+        if (dispatcher.isClosed()) {
+            return Job().apply { cancel() }
         }
 
+        val session = CoroutineScope(dispatcher)
         return session.launch(dispatcher, start, block)
     }
 
@@ -50,11 +54,11 @@ object CoroutineUtils {
         start: CoroutineStart = CoroutineStart.DEFAULT,
         block: suspend CoroutineScope.() -> T,
     ): Deferred<T> {
-        val session = CoroutineScope(dispatcher)
-        if (!session.isActive) {
+        if (dispatcher.isClosed()) {
             return CompletableDeferred<T>().apply { cancel() }
         }
 
+        val session = CoroutineScope(dispatcher)
         return session.async(dispatcher, start, block)
     }
 }

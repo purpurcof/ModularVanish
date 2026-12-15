@@ -29,6 +29,7 @@ import me.purpurcof.modularvanish.api.storage.DatabaseType
 import me.purpurcof.modularvanish.api.storage.StorageConfig
 import me.purpurcof.modularvanish.api.utils.Gson
 import me.purpurcof.modularvanish.internal.core.coroutine.dispatcher.AsyncDispatcher
+import me.purpurcof.modularvanish.internal.core.utils.CoroutineUtils
 import redis.clients.jedis.RedisClient
 import java.util.*
 
@@ -59,7 +60,10 @@ class RedisDatabase(
         return CompletableDeferred(connected)
     }
 
-    override suspend fun connect(): Deferred<Boolean> = CompletableDeferred(connected)
+    override suspend fun connect(): Deferred<Boolean> {
+        connected = connection.connect().await() && connection.connected
+        return CompletableDeferred(connected)
+    }
 
     override suspend fun disconnect(): Deferred<Boolean> {
         connection.disconnect().await()
@@ -206,14 +210,7 @@ class RedisDatabase(
 
     fun <T> async(
         block: suspend CoroutineScope.() -> T,
-    ): Deferred<T> {
-        val session = CoroutineScope(dispatcher)
-        if (!session.isActive) {
-            return CompletableDeferred<T>().apply { cancel() }
-        }
-
-        return session.async(dispatcher, CoroutineStart.DEFAULT, block)
-    }
+    ): Deferred<T> = CoroutineUtils.async(dispatcher, block = block)
 
     private fun resolveServerId(resource: RedisClient, uniqueId: UUID, serverId: String?): String = serverId
         ?: readServerId(resource, "users", uniqueId)
