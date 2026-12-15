@@ -50,13 +50,18 @@ object PasteRedactor {
         "database",
         "port",
         "auth",
+        "apikey",
     )
 
     private val URL_CREDENTIALS = Regex("""(://)[^/@\s]+@""")
 
-    private val INLINE_SECRET = Regex("""(?i)\b(user|username|password|passwd|pwd|secret|token|api[-_]?key)=([^&\s"'<>]+)""")
+    private val INLINE_SECRET = Regex(
+        """(?i)([A-Za-z0-9_.-]*(?:user(?:name)?|password|passwd|pwd|secret|token|api[-_]?key|jdbc|url)[A-Za-z0-9_.-]*)(\s*[=:]\s*)([^&\s"'<>]+)""",
+    )
 
-    private val LOG_SECRET = Regex("""(?i)\b(user|username|password|passwd|pwd|secret|token|api[-_]?key)(\s*:\s*)([^\s,&"'<>]+)""")
+    private val LOG_SECRET = Regex(
+        """(?i)([A-Za-z0-9_.-]*(?:user(?:name)?|password|passwd|pwd|secret|token|api[-_]?key|jdbc|url)[A-Za-z0-9_.-]*)(\s*:\s*)([^\s,&"'<>]+)""",
+    )
 
     private val BEARER_TOKEN = Regex("""(?i)(authorization\s*:\s*\S+\s+)\S+""")
 
@@ -123,10 +128,10 @@ object PasteRedactor {
 
     private fun redactInline(line: String): String = line
         .replace(URL_CREDENTIALS) { "${it.groupValues[1]}$MASK@" }
-        .replace(INLINE_SECRET) { "${it.groupValues[1]}=$MASK" }
+        .replace(INLINE_SECRET) { "${it.groupValues[1]}${it.groupValues[2]}$MASK" }
 
-    private fun isSensitive(key: String): Boolean = key
-        .lowercase()
-        .split('-', '_', '.', ' ')
-        .any { it in SENSITIVE_TOKENS }
+    private fun isSensitive(key: String): Boolean {
+        val normalized = key.lowercase().filter(Char::isLetterOrDigit)
+        return SENSITIVE_TOKENS.any { normalized.contains(it) }
+    }
 }

@@ -74,6 +74,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.Listener
 import java.io.File
 import java.time.Instant
+import java.util.logging.Level
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 import me.purpurcof.modularvanish.internal.paper.command.command as commandNode
@@ -156,38 +157,35 @@ class ModularVanishCommand :
                 try {
                     val databaseKey = Paste("yaml", PasteRedactor.yaml(StorageConfig.file.readLines())).post().await()
                     val settingsKey = Paste("yaml", PasteRedactor.yaml(Settings.settingsFile.readLines())).post().await()
+                    val pastes = mutableMapOf(
+                        "storage.yml" to Paste.url(databaseKey),
+                        "settings.yml" to Paste.url(settingsKey),
+                    )
+
                     val latestLogFile = File(File(pluginDirectory.parentFile.parentFile, "logs"), "latest.log")
                     if (latestLogFile.exists()) {
                         val logKey = Paste("log", PasteRedactor.log(latestLogFile.readLines())).post().await()
-                        val featurePastes = Features.features().associate { feature ->
-                            feature.id to PasteRedactor.yaml(File(Feature.directory(feature.category), "${feature.id}.yml").readLines())
-                        }
+                        pastes["latest.log"] = Paste.url(logKey)
+                    }
+
+                    val featurePastes = Features.features().mapNotNull { feature ->
+                        val file = File(Feature.directory(feature.category), "${feature.id}.yml")
+                        if (!file.isFile) return@mapNotNull null
+                        feature.id to PasteRedactor.yaml(file.readLines())
+                    }
+                    if (featurePastes.isNotEmpty()) {
                         val featureKey = Paste(
                             "yaml",
-                            featurePastes.map { "${it.key}:\n     ${it.value.joinToString("\n     ")}" },
+                            featurePastes.map { "${it.first}:\n     ${it.second.joinToString("\n     ")}" },
                         ).post().await()
-                        generateMainPaste(
-                            sender,
-                            mapOf(
-                                "storage.yml" to Paste.url(databaseKey),
-                                "settings.yml" to Paste.url(settingsKey),
-                                "latest.log" to Paste.url(logKey),
-                                "features" to Paste.url(featureKey),
-                            ),
-                        )
-                    } else {
-                        generateMainPaste(
-                            sender,
-                            mapOf(
-                                "storage.yml" to Paste.url(databaseKey),
-                                "settings.yml" to Paste.url(settingsKey),
-                            ),
-                        )
+                        pastes["features"] = Paste.url(featureKey)
                     }
+
+                    generateMainPaste(sender, pastes)
                 } catch (exception: CancellationException) {
                     throw exception
                 } catch (exception: Exception) {
-                    exception.printStackTrace()
+                    plugin.logger.log(Level.WARNING, "Failed to generate paste", exception)
                     sender.sendPrefixComponent(language.paste.failedToGenerate)
                 }
             }

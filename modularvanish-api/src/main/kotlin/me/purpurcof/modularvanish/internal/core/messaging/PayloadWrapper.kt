@@ -54,37 +54,52 @@ data class PayloadWrapper<P>(
 
         private val seenNonces = ConcurrentHashMap<String, Long>()
 
+        private val adapterLock = Any()
+
+        @Volatile
         private var gson = Gson()
-        private val typeAdapters = mutableMapOf<Class<*>, Any>()
+        private val typeAdapters = ConcurrentHashMap<Class<*>, Any>()
 
         fun registerAdapter(type: Class<*>, adapter: TypeAdapter<*>) {
-            typeAdapters[type] = adapter
-            updateGson()
+            synchronized(adapterLock) {
+                typeAdapters[type] = adapter
+                updateGson()
+            }
         }
 
         fun registerSerializer(type: Class<*>, serializer: Any) {
-            typeAdapters[type] = serializer
-            updateGson()
+            synchronized(adapterLock) {
+                typeAdapters[type] = serializer
+                updateGson()
+            }
         }
 
         fun registerDeserializer(type: Class<*>, deserializer: Any) {
-            typeAdapters[type] = deserializer
-            updateGson()
+            synchronized(adapterLock) {
+                typeAdapters[type] = deserializer
+                updateGson()
+            }
         }
 
         fun unregisterAdapter(type: Class<*>) {
-            typeAdapters.remove(type)
-            updateGson()
+            synchronized(adapterLock) {
+                typeAdapters.remove(type)
+                updateGson()
+            }
         }
 
         fun unregisterSerializer(type: Class<*>) {
-            typeAdapters.remove(type)
-            updateGson()
+            synchronized(adapterLock) {
+                typeAdapters.remove(type)
+                updateGson()
+            }
         }
 
         fun unregisterDeserializer(type: Class<*>) {
-            typeAdapters.remove(type)
-            updateGson()
+            synchronized(adapterLock) {
+                typeAdapters.remove(type)
+                updateGson()
+            }
         }
 
         private fun updateGson() {

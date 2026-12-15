@@ -67,7 +67,7 @@ class FeaturePreventChat(
                 if (!isActive(user)) return@registerEvent
                 if (!user.isVanished) return@registerEvent
                 val message = PlainTextComponentSerializer.plainText().serialize(event.message())
-                if (message.startsWith(bypassChar)) {
+                if (bypassChar.isNotEmpty() && message.startsWith(bypassChar)) {
                     event.message(Component.text(message.removePrefix(bypassChar)))
                 } else {
                     user.sendMessage(language.vanish.cantChatWhileVanished, Placeholder.unparsed("char", bypassChar))

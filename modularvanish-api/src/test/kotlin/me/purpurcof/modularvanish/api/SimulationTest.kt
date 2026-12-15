@@ -22,6 +22,12 @@ package me.purpurcof.modularvanish.api
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.runBlocking
 import me.purpurcof.modularvanish.api.storage.StorageConfig
+import me.purpurcof.modularvanish.api.storage.TransactionDatabase
+import me.purpurcof.modularvanish.api.storage.sql.SQLDatabase
+import org.jetbrains.exposed.v1.jdbc.deleteAll
+import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.junit.jupiter.api.*
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -283,6 +289,45 @@ class SimulationTest {
         assert(loadedVanishUser != null) { "Vanish user should survive markUsersOffline" }
         assert(loadedVanishUser?.isVanished == true) { "Vanish state should be preserved" }
         assert(loadedVanishUser?.vanishLevel == 5) { "Vanish level should be preserved" }
+    }
+
+    @Test
+    @Order(17)
+    fun `orphan vanish user without options is loaded with defaults and healed on initialize`() = runBlocking(testDispatcher) {
+        val db = VanishAPI.get().getDatabase()
+        val vanishUser = VanishUser.Generic(
+            uniqueId = testUser1.uniqueId,
+            username = testUser1.username,
+            serverId = testUser1.serverId,
+            isVanished = true,
+            isOnline = true,
+            vanishLevel = 4,
+        )
+        db.saveVanishUser(vanishUser).await()
+
+        val sql = (db as TransactionDatabase).getByType<SQLDatabase>()
+        transaction(sql.database) { VanishOptions.Schema.deleteAll() }
+
+        val loaded = db.getVanishUser(vanishUser.uniqueId).await()
+        assert(loaded != null && loaded.isVanished && loaded.vanishLevel == 4) {
+            "Orphan vanish user should still be loaded"
+        }
+        assert(loaded!!.currentOptions == VanishOptions.defaultOptions()) {
+            "Missing options should fall back to defaults"
+        }
+
+        // A fresh database connection mirrors a restart: the old Exposed database
+        // metadata cache still remembers the schema from before the row deletion.
+        val restarted = SQLDatabase(StorageConfig.get())
+        restarted.connect().await()
+        try {
+            restarted.initialize().await()
+            val optionCount = transaction(restarted.database) { VanishOptions.Schema.selectAll().count() }
+            assert(optionCount == 1L) { "Startup backfill should restore the missing options row, found $optionCount" }
+        } finally {
+            TransactionManager.defaultDatabase = sql.database
+            restarted.disconnect().await()
+        }
     }
 
     /*@Test

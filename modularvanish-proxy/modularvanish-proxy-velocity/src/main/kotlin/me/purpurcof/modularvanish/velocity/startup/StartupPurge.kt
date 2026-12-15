@@ -35,12 +35,5 @@ object StartupPurge {
             }
             VanishAPI.get().getDatabase().markUsersOffline(Settings.get().general.serverId).await()
         }
-
-        if (Settings.get().general.purgeUsersOnStartup) {
-            for (user in VanishAPI.get().getDatabase().getUsers().await()) {
-                user.isOnline = false
-                user.save().await()
-            }
-        }
     }
 }

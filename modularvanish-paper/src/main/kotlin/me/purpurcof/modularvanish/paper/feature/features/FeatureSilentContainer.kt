@@ -45,6 +45,7 @@ import org.bukkit.event.player.PlayerTeleportEvent
 import org.bukkit.inventory.CraftingInventory
 import org.bukkit.util.Vector
 import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 
 @RegisteredFeature
 @Serializable
@@ -54,7 +55,7 @@ class FeatureSilentContainer : ListenedFeature() {
     @Transient override val id = "silent_container"
     override var enabled: Boolean = true
 
-    @Transient private val containerPlayersData = mutableMapOf<UUID, ContainerPlayerData>()
+    @Transient private val containerPlayersData = ConcurrentHashMap<UUID, ContainerPlayerData>()
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private fun onPlayerInteract(event: PlayerInteractEvent) {
@@ -89,8 +90,7 @@ class FeatureSilentContainer : ListenedFeature() {
         player.gameMode = GameMode.SPECTATOR
 
         runSync(player, {
-            containerPlayersData[player.uniqueId]?.apply(player)
-            containerPlayersData.remove(player.uniqueId)
+            containerPlayersData.remove(player.uniqueId)?.apply(player)
         }, 1)
     }
 
@@ -105,18 +105,14 @@ class FeatureSilentContainer : ListenedFeature() {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private fun onUnVanish(event: PaperUserUnVanishEvent) {
-        val player = event.user.player()
-        if (player != null) {
-            containerPlayersData[player.uniqueId]?.apply(player)
+        containerPlayersData.remove(event.user.uniqueId)?.let { data ->
+            event.user.player()?.let(data::apply)
         }
-
-        containerPlayersData.remove(event.user.uniqueId)
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     private fun onQuit(event: PlayerQuitEvent) {
-        containerPlayersData[event.player.uniqueId]?.apply(event.player)
-        containerPlayersData.remove(event.player.uniqueId)
+        containerPlayersData.remove(event.player.uniqueId)?.apply(event.player)
     }
 
     @EventHandler
@@ -134,8 +130,7 @@ class FeatureSilentContainer : ListenedFeature() {
         player.gameMode = GameMode.SPECTATOR
 
         runSync(player, {
-            containerPlayersData[player.uniqueId]?.apply(player)
-            containerPlayersData.remove(player.uniqueId)
+            containerPlayersData.remove(player.uniqueId)?.apply(player)
         }, 1)
     }
 

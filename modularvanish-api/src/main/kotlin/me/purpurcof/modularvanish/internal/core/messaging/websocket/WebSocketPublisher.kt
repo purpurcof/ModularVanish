@@ -234,7 +234,15 @@ open class WebSocketPublisher<P : Any, R : Any>(
     }
 
     private fun dispatchInbound(endpoint: SharedEndpoint, message: String) {
-        endpoint.publishers.forEach { it.handleMessage(message) }
+        // Verify and record the nonce once per frame: all publishers on this shared
+        // endpoint receive an already verified envelope.
+        val result = try {
+            message.asPayloadWrapper<Any>()
+        } catch (e: Exception) {
+            warnRateLimited(endpoint, "Dropped an invalid WebSocket message: ${e.message}")
+            return
+        }
+        endpoint.publishers.forEach { it.handleMessage(result) }
     }
 
     private fun buildClient(endpoint: SharedEndpoint, uri: URI): WebSocketClient {
@@ -509,13 +517,7 @@ open class WebSocketPublisher<P : Any, R : Any>(
         }
     }
 
-    private fun handleMessage(message: String) {
-        val result = try {
-            message.asPayloadWrapper<R>()
-        } catch (e: Exception) {
-            warnRateLimited(endpoint, "Dropped an invalid WebSocket message: ${e.message}")
-            return
-        }
+    private fun handleMessage(result: PayloadWrapper<*>) {
         if (result.channel != messageMeta.id()) return
 
         when (result.behaviour) {
@@ -562,17 +564,18 @@ open class WebSocketPublisher<P : Any, R : Any>(
 
         val result = super.publish(payload)
 
-        launch(this@WebSocketPublisher.connectionMeta.dispatcher) {
+        val timeoutJob = launch(this@WebSocketPublisher.connectionMeta.dispatcher) {
             delay(connectionMeta.timeoutMillis)
-            if (result.isActive) {
-                result.completeExceptionally(
+            if (result.completeExceptionally(
                     IllegalStateException(
                         "Sent payload has not been responded in ${connectionMeta.timeoutMillis}ms. Payload: $payload (id: ${messageMeta.id()})",
                     ),
                 )
+            ) {
+                payloads.remove(payload.uniqueId)
             }
-            payloads.remove(payload.uniqueId)
         }
+        result.invokeOnCompletion { timeoutJob.cancel() }
 
         launch(this@WebSocketPublisher.connectionMeta.dispatcher) {
             if (closed || endpoint.shuttingDown) {

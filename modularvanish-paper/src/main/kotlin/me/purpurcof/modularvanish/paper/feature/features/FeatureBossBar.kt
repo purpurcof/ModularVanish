@@ -41,6 +41,7 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 
 @RegisteredFeature
 @Serializable
@@ -59,7 +60,7 @@ class FeatureBossBar(
     @Transient override val id = "bossbar"
     override var enabled: Boolean = true
 
-    @Transient private val bossBars = mutableMapOf<UUID, BossBar>()
+    @Transient private val bossBars = ConcurrentHashMap<UUID, BossBar>()
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     private fun onVanish(event: PaperUserVanishEvent) {
@@ -113,7 +114,7 @@ class FeatureBossBar(
             BossBar.Color.entries.firstOrNull { it.name.equals(color, ignoreCase = true) } ?: BossBar.Color.RED,
             BossBar.Overlay.entries.firstOrNull { it.name.equals(overlay, ignoreCase = true) } ?: BossBar.Overlay.PROGRESS,
         )
-        bossBars[player.uniqueId] = bossBar
+        if (bossBars.putIfAbsent(player.uniqueId, bossBar) != null) return
         player.showBossBar(bossBar)
     }
 

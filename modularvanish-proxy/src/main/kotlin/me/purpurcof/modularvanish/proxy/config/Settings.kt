@@ -50,9 +50,8 @@ class Settings(
             "However, you can create and add your own custom languages.",
         )
         val language: String = LanguageConfig.Language.EN_US.id,
-        @YamlComment("Weather to purge online history of users on startup.")
+        @YamlComment("Whether to clear stale online flags of users on startup.")
         val purgeOnlineHistoryOnStartup: Boolean = true,
-        val purgeUsersOnStartup: Boolean = true,
         @YamlComment("Whether to include prefix in messages, can be found in the language file.")
         val includePrefixInMessages: Boolean = true,
     )

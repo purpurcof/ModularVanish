@@ -36,6 +36,8 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.player.PlayerGameModeChangeEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.event.player.PlayerToggleSneakEvent
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 @RegisteredFeature
 @Serializable
@@ -53,9 +55,9 @@ class FeatureGameMode(
     @Transient override val id = "gamemode"
     override var enabled: Boolean = true
 
-    @Transient val sneakMap = mutableMapOf<Player, GameMode>()
+    @Transient val sneakMap = ConcurrentHashMap<UUID, GameMode>()
 
-    @Transient val sneakList = mutableListOf<Player>()
+    @Transient val sneakList = ConcurrentHashMap.newKeySet<UUID>()
 
     @EventHandler
     private fun onToggleSneak(event: PlayerToggleSneakEvent) {
@@ -63,24 +65,25 @@ class FeatureGameMode(
         val player = event.player
         val user = player.cachedVanishUser() ?: return
         if (!player.isSneaking || !user.isVanished || !isActive(user)) return
-        if (sneakList.contains(player)) {
+        val uniqueId = player.uniqueId
+        if (sneakList.contains(uniqueId)) {
             if (player.gameMode == GameMode.SPECTATOR) {
                 val allowFlight = player.allowFlight
                 val isFlying = player.isFlying
-                player.gameMode = sneakMap.remove(player) ?: fallbackMode
+                player.gameMode = sneakMap.remove(uniqueId) ?: fallbackMode
                 player.allowFlight = allowFlight
                 player.isFlying = isFlying
             } else {
-                sneakMap[player] = player.gameMode
+                sneakMap[uniqueId] = player.gameMode
                 player.gameMode = GameMode.SPECTATOR
             }
         } else {
             if (player.gameMode != GameMode.SPECTATOR) {
-                sneakMap[player] = player.gameMode
+                sneakMap[uniqueId] = player.gameMode
             }
-            sneakList.add(player)
+            sneakList.add(uniqueId)
             runSync(player, {
-                sneakList.remove(player)
+                sneakList.remove(uniqueId)
             }, timeWindowTicks)
         }
     }
@@ -90,7 +93,7 @@ class FeatureGameMode(
         if (!checkGameModeChange) return
         val player = event.player
         if (player.cachedVanishUser()?.isVanished != false) return
-        sneakMap[player] = event.newGameMode
+        sneakMap[player.uniqueId] = event.newGameMode
     }
 
     @EventHandler
@@ -99,11 +102,11 @@ class FeatureGameMode(
         val user = event.user
         val player = user.player() ?: return
         onEntity(player) {
-            sneakMap.remove(player)
+            sneakMap.remove(player.uniqueId)
             if (player.gameMode == GameMode.SPECTATOR) return@onEntity
             val allowFlight = player.allowFlight
             val isFlying = player.isFlying
-            sneakMap[player] = player.gameMode
+            sneakMap[player.uniqueId] = player.gameMode
             player.allowFlight = allowFlight
             player.isFlying = isFlying
         }
@@ -115,7 +118,7 @@ class FeatureGameMode(
         val user = event.user
         val player = user.player() ?: return
         onEntity(player) {
-            val previousMode = sneakMap.remove(player) ?: return@onEntity
+            val previousMode = sneakMap.remove(player.uniqueId) ?: return@onEntity
             // Only undo the spectator mode this feature applied; a gamemode change
             // made by the player while vanished must be kept.
             if (player.gameMode != GameMode.SPECTATOR) return@onEntity
@@ -129,7 +132,7 @@ class FeatureGameMode(
 
     @EventHandler
     private fun onQuit(event: PlayerQuitEvent) {
-        sneakMap.remove(event.player)
-        sneakList.remove(event.player)
+        sneakMap.remove(event.player.uniqueId)
+        sneakList.remove(event.player.uniqueId)
     }
 }

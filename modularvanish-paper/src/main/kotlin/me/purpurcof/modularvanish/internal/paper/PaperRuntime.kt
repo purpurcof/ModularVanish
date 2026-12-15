@@ -128,7 +128,7 @@ object PaperRuntime {
         if (isFolia) {
             pluginInstance.server.globalRegionScheduler.runDelayed(pluginInstance, {
                 runnable.run()
-            }, delay)
+            }, delay.coerceAtLeast(1))
         } else {
             pluginInstance.server.scheduler.runTaskLater(pluginInstance, runnable, delay)
         }

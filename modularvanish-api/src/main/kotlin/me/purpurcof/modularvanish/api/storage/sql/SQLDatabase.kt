@@ -96,6 +96,18 @@ class SQLDatabase(
             SchemaUtils.checkMappingConsistence(*tableArray, withLogs = false)
                 .filter { statement -> statement !in createStatements && statement !in alterStatements }
                 .forEach { exec(it) }
+
+            val vanishUserIds = VanishUser.Schema
+                .select(VanishUser.Schema.uniqueId)
+                .map { it[VanishUser.Schema.uniqueId] }
+                .toSet()
+            val optionIds = VanishOptions.Schema
+                .select(VanishOptions.Schema.uniqueId)
+                .map { it[VanishOptions.Schema.uniqueId] }
+                .toSet()
+            for (uniqueId in vanishUserIds - optionIds) {
+                upsertOptions(uniqueId, VanishOptions.defaultOptions())
+            }
         }
         CompletableDeferred(true)
     }
@@ -172,7 +184,9 @@ class SQLDatabase(
         // Drain queued statements before closing the connection, so their
         // transactions can still commit.
         dispatcher.close()
-        TransactionManager.closeAndUnregister(database)
+        if (connected && ::database.isInitialized) {
+            TransactionManager.closeAndUnregister(database)
+        }
         dataSource?.close()
         dataSource = null
         connected = false
@@ -180,7 +194,7 @@ class SQLDatabase(
     }
 
     override suspend fun getVanishUser(uniqueId: UUID): Deferred<VanishUser?> = async {
-        ((VanishUser.Schema innerJoin User.Schema) innerJoin VanishOptions.Schema)
+        ((VanishUser.Schema innerJoin User.Schema) leftJoin VanishOptions.Schema)
             .selectAll()
             .where { VanishUser.Schema.uniqueId eq uniqueId }
             .limit(1)
@@ -190,7 +204,7 @@ class SQLDatabase(
     }
 
     override suspend fun getVanishUsers(): Deferred<List<VanishUser>> = async {
-        ((VanishUser.Schema innerJoin User.Schema) innerJoin VanishOptions.Schema)
+        ((VanishUser.Schema innerJoin User.Schema) leftJoin VanishOptions.Schema)
             .selectAll()
             .map { result -> vanishUserFromResult(result).adapt() }
     }
@@ -343,13 +357,18 @@ class SQLDatabase(
         result[User.Schema.serverId],
     )
 
-    private fun optionsFromResult(result: ResultRow): VanishOptions = VanishOptions(
-        sendMessage = result[VanishOptions.Schema.sendMessage],
-        notifyStatusChangeToOthers = result[VanishOptions.Schema.notifyStatusChangeToOthers],
-        notifyJoinQuitVanished = result[VanishOptions.Schema.notifyJoinQuitVanished],
-        isOnJoin = result[VanishOptions.Schema.isOnJoin],
-        isOnQuit = result[VanishOptions.Schema.isOnQuit],
-    )
+    private fun optionsFromResult(result: ResultRow): VanishOptions {
+        if (result.getOrNull(VanishOptions.Schema.uniqueId) == null) {
+            return VanishOptions.defaultOptions()
+        }
+        return VanishOptions(
+            sendMessage = result[VanishOptions.Schema.sendMessage],
+            notifyStatusChangeToOthers = result[VanishOptions.Schema.notifyStatusChangeToOthers],
+            notifyJoinQuitVanished = result[VanishOptions.Schema.notifyJoinQuitVanished],
+            isOnJoin = result[VanishOptions.Schema.isOnJoin],
+            isOnQuit = result[VanishOptions.Schema.isOnQuit],
+        )
+    }
 
     private fun upsertOptions(uniqueId: UUID, options: VanishOptions): Boolean {
         VanishOptions.Schema.upsert { row ->

@@ -54,6 +54,7 @@ class ModularVanishVelocityAPI {
         suspend fun Player.getOrAddUser(): User {
             val user = this.getOrCreateUser()
             VanishAPI.get().getDatabase().saveUser(user).await()
+            VanishAPI.get().getCacheService().getUsers()[user.uniqueId] = user
             return user
         }
 

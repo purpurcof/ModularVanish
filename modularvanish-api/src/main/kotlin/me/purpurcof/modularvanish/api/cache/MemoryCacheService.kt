@@ -30,24 +30,24 @@ import me.purpurcof.modularvanish.api.cache.caches.VanishUserCache
 import me.purpurcof.modularvanish.api.storage.Database
 
 class MemoryCacheService : CacheService {
-    override suspend fun initialize(database: Database): Deferred<Boolean> {
-        Users.clear()
-        VanishUsers.clear()
+    private val users: IUserCache = UserCache()
+    private val vanishUsers: IVanishUserCache = VanishUserCache()
 
-        Users.putAll(database.getUsers().await().filter { it.isOnline }.associateBy(User::uniqueId))
-        VanishUsers.putAll(database.getVanishUsers().await().associateBy(VanishUser::uniqueId))
+    override suspend fun initialize(database: Database): Deferred<Boolean> {
+        users.clear()
+        vanishUsers.clear()
+
+        users.putAll(database.getUsers().await().filter { it.isOnline }.associateBy(User::uniqueId))
+        vanishUsers.putAll(database.getVanishUsers().await().associateBy(VanishUser::uniqueId))
         return CompletableDeferred(true)
     }
 
     override suspend fun clear(): Deferred<Boolean> {
-        Users.clear()
-        VanishUsers.clear()
+        users.clear()
+        vanishUsers.clear()
         return CompletableDeferred(true)
     }
 
-    object Users : IUserCache by UserCache()
-    object VanishUsers : IVanishUserCache by VanishUserCache()
-
-    override fun getUsers() = Users
-    override fun getVanishUsers() = VanishUsers
+    override fun getUsers() = users
+    override fun getVanishUsers() = vanishUsers
 }

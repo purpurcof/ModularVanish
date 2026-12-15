@@ -45,6 +45,7 @@ class ModularVanishPaperAPI {
         suspend fun UUID.getOrAddUser(): User {
             val user = this.getOrCreateUser()
             VanishAPI.get().getDatabase().saveUser(user).await()
+            VanishAPI.get().getCacheService().getUsers()[user.uniqueId] = user
             return user
         }
 

@@ -156,10 +156,18 @@ class ModularVanishPlugin @Inject constructor(
         CommandApiLifecycle.disable()
     }
 
-    fun pluginFile(): File? = dataDirectory.parent.toFile().listFiles().filter { it.isFile }.find { it.name.lowercase().contains("modularvanish") && it.extension == "jar" }
+    fun pluginFile(): File? {
+        val directory = dataDirectory.parent?.toFile() ?: return null
+        val candidate = directory.listFiles()?.asSequence()
+            ?.filter { it.isFile && it.name.endsWith(".jar", ignoreCase = true) }
+            ?.firstOrNull { PLUGIN_JAR_NAME.matches(it.name) }
+        return candidate
+    }
 
     companion object {
         const val PLUGIN_ID = "modularvanish"
+
+        private val PLUGIN_JAR_NAME = Regex("""^modularvanish(?:-[\w.-]+)?\.jar$""", RegexOption.IGNORE_CASE)
 
         private lateinit var instance: ModularVanishPlugin
 

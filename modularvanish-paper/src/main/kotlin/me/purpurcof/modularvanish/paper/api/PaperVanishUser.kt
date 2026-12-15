@@ -120,9 +120,9 @@ open class PaperVanishUser(
         }
 
         player()?.sendComponent(Component.empty())
-        showUser()
 
         super.saveAppear(options)
+        showUser()
 
         sendMessageWithPrefix(language.vanish.vanishStateUpdate, Placeholder.parsed("state", stateText()))
     }
@@ -196,6 +196,8 @@ open class PaperVanishUser(
     }
 
     fun showUser(target: Player) {
+        val viewer = target.getCachedOrCreateVanishUser()
+        if (!viewer.canSee(this)) return
         player()?.let { player ->
             onEntity(target) { target.showPlayer(plugin, player) }
         }

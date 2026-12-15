@@ -62,7 +62,8 @@ class RedisDatabase(
     override suspend fun connect(): Deferred<Boolean> = CompletableDeferred(connected)
 
     override suspend fun disconnect(): Deferred<Boolean> {
-        redis.close()
+        connection.disconnect().await()
+        connection.dispatcher.close()
         connected = false
         return CompletableDeferred(connected)
     }
@@ -107,7 +108,8 @@ class RedisDatabase(
             vanishLevel = user.vanishLevel,
             currentOptions = user.currentOptions,
         )
-        redis.hset("vanish_users", user.uniqueId.toString(), Gson.get().toJson(payload)) != 0L
+        redis.hset("vanish_users", user.uniqueId.toString(), Gson.get().toJson(payload))
+        true
     }
 
     override suspend fun hasVanishUser(uniqueId: UUID): Deferred<Boolean> = async {
@@ -122,7 +124,8 @@ class RedisDatabase(
             isOnline = user.isOnline,
             serverId = resolvedServerId,
         )
-        redis.hset("users", user.uniqueId.toString(), Gson.get().toJson(payload)) != 0L
+        redis.hset("users", user.uniqueId.toString(), Gson.get().toJson(payload))
+        true
     }
 
     override suspend fun hasUser(uniqueId: UUID): Deferred<Boolean> = async {
@@ -148,6 +151,7 @@ class RedisDatabase(
     }
 
     override suspend fun purgeUsers(): Deferred<Boolean> = async {
+        redis.del("vanish_users")
         redis.del("users")
         true
     }
@@ -186,6 +190,14 @@ class RedisDatabase(
             }
 
         if (offlineUsers.isNotEmpty()) redis.hset("users", offlineUsers)
+
+        val offlineVanishUsers = redis.hgetAll("vanish_users")
+            .filterValues { payload -> parseServerId(payload) == serverId }
+            .mapValues { (_, payload) ->
+                JsonParser.parseString(payload).asJsonObject.apply { addProperty("isOnline", false) }.toString()
+            }
+        if (offlineVanishUsers.isNotEmpty()) redis.hset("vanish_users", offlineVanishUsers)
+
         true
     }
 

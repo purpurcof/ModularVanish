@@ -182,7 +182,6 @@ object ModularVanishAPI : LifecycleVanishAPI {
             messagingEnabled = enableMessaging
             database.initialize().await()
             messagingService.initialize(enableMessaging).await()
-            cacheService.initialize(database).await()
 
             for (user in database.getVanishUsers().await().filter { user -> user.serverId == Platform.get().serverId }) {
                 user.isOnline = false
@@ -197,6 +196,9 @@ object ModularVanishAPI : LifecycleVanishAPI {
                 }
             }
             database.markUsersOffline(Platform.get().serverId).await()
+            // Snapshot the caches only after the offline pass, otherwise the cache
+            // keeps stale online flags from the previous session.
+            cacheService.initialize(database).await()
             initialized = true
         }
     }

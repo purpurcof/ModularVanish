@@ -32,6 +32,7 @@ import net.ess3.api.events.PrivateMessagePreSendEvent
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 
 @RegisteredFeature
 @Serializable
@@ -57,7 +58,7 @@ class FeatureHookEssentials(
 
 private class EssentialsHookImpl(val feature: FeatureHookEssentials) : Listener {
 
-    val lastAfkValue = mutableMapOf<UUID, Boolean>()
+    val lastAfkValue = ConcurrentHashMap<UUID, Boolean>()
 
     @EventHandler
     private fun preventAfkStatusChange(event: AfkStatusChangeEvent) {

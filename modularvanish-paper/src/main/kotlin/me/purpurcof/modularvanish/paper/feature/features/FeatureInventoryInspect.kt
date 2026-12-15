@@ -32,9 +32,12 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
+import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.event.player.PlayerInteractAtEntityEvent
-import java.util.*
+import org.bukkit.event.player.PlayerQuitEvent
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 @RegisteredFeature
 @Serializable
@@ -46,9 +49,9 @@ class FeatureInventoryInspect(
     @Transient override val id = "inventory_inspect"
     override var enabled: Boolean = true
 
-    @Transient val playerInventoryMap = mutableListOf<UUID>()
+    @Transient val playerInventoryMap = ConcurrentHashMap.newKeySet<UUID>()
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private fun onInteractPlayer(event: PlayerInteractAtEntityEvent) {
         val player = event.player
         val user = player.cachedVanishUser() ?: return
@@ -72,8 +75,23 @@ class FeatureInventoryInspect(
     }
 
     @EventHandler
+    private fun onDragPlayerInventory(event: InventoryDragEvent) {
+        val player = event.whoClicked as? Player ?: return
+        val user = player.cachedVanishUser() ?: return
+        if (!isActive(user)) return
+        if (!playerInventoryMap.contains(player.uniqueId)) return
+        if (player.hasPermission(modificationPermission)) return
+        event.isCancelled = true
+    }
+
+    @EventHandler
     private fun onInventoryClose(event: InventoryCloseEvent) {
         val player = event.player as? Player ?: return
         playerInventoryMap.remove(player.uniqueId)
+    }
+
+    @EventHandler
+    private fun onQuit(event: PlayerQuitEvent) {
+        playerInventoryMap.remove(event.player.uniqueId)
     }
 }

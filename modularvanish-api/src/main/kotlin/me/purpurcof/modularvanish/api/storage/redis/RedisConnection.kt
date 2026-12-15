@@ -32,6 +32,8 @@ class RedisConnection(
 ) {
     var connected = false
 
+    private var closed = false
+
     lateinit var redis: RedisClient
 
     fun initialize(): Deferred<Boolean> {
@@ -58,6 +60,7 @@ class RedisConnection(
                 }.build()
             }
         }
+        closed = false
         connected = true
         return CompletableDeferred(true)
     }
@@ -65,6 +68,11 @@ class RedisConnection(
     fun connect(): Deferred<Boolean> = CompletableDeferred(true)
 
     fun disconnect(): Deferred<Boolean> {
+        connected = false
+        if (!::redis.isInitialized || closed) {
+            return CompletableDeferred(true)
+        }
+        closed = true
         redis.close()
         return CompletableDeferred(true)
     }

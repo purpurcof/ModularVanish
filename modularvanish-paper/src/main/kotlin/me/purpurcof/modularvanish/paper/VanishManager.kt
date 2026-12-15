@@ -64,18 +64,24 @@ object VanishManager : Listener {
         if (Settings.get().general.proxyMode) return
 
         val player = event.player
+        val cache = VanishAPI.get().getCacheService()
 
         launch {
-            // Never create a user here: a cache miss must not persist vanish rows
-            // for players who never used the plugin.
-            val user = player.uniqueId.user().await()
-                ?: VanishAPI.get().getCacheService().getUsers().getUser(player.uniqueId)
-                ?: return@launch
-            user.isOnline = false
-            user.save()
+            // FeatureState owns quit persistence for players with a cached vanish
+            // record, so writing the plain user row here would race with it.
+            if (player.cachedVanishUser() == null) {
+                // Never create a user here: a cache miss must not persist rows
+                // for players who never used the plugin.
+                val user = cache.getUsers().getUser(player.uniqueId)
+                    ?: player.uniqueId.user().await()
+                if (user != null) {
+                    user.isOnline = false
+                    user.save()
+                }
+            }
             // The user cache only tracks online players; keeping the entry would make
             // online counters grow with every player who joined this session.
-            VanishAPI.get().getCacheService().getUsers().remove(player.uniqueId)
+            cache.getUsers().remove(player.uniqueId)
         }
     }
 
@@ -89,10 +95,16 @@ object VanishManager : Listener {
 
     fun refreshVisibility(player: Player) {
         scheduleRefresh(player)
-        if (player.cachedVanishUser()?.isVanished != true) return
         for (onlinePlayer in Bukkit.getOnlinePlayers()) {
             if (onlinePlayer.uniqueId == player.uniqueId) continue
             scheduleRefresh(onlinePlayer)
+        }
+    }
+
+    fun addUsersOnReady() {
+        if (Settings.get().general.proxyMode) return
+        for (player in Bukkit.getOnlinePlayers()) {
+            launch { player.getOrAddUser() }
         }
     }
 
@@ -106,16 +118,16 @@ object VanishManager : Listener {
 
         val levelFeature = Features.findFeature<FeatureLevel>()
         val viewer = player.getCachedOrCreateVanishUser()
-        for (vanishedUser in VanishAPI.get().getCacheService().getVanishUsers().getVanished()) {
-            if (vanishedUser.uniqueId == player.uniqueId) continue
-            val target = vanishedUser.bukkitAdapt().player() ?: continue
-            if (viewer.canSee(vanishedUser)) {
-                player.showPlayer(plugin, target)
-                if (levelFeature != null && levelFeature.isActive(vanishedUser) && levelFeature.seeAsSpectator) {
-                    PaperPackets.sendGameModeUpdate(player, target, GameMode.SPECTATOR)
+        for (other in Bukkit.getOnlinePlayers()) {
+            if (other.uniqueId == player.uniqueId) continue
+            val targetUser = other.getCachedOrCreateVanishUser()
+            if (viewer.canSee(targetUser)) {
+                player.showPlayer(plugin, other)
+                if (levelFeature != null && targetUser.isVanished && levelFeature.isActive(targetUser) && levelFeature.seeAsSpectator) {
+                    PaperPackets.sendGameModeUpdate(player, other, GameMode.SPECTATOR)
                 }
             } else {
-                player.hidePlayer(plugin, target)
+                player.hidePlayer(plugin, other)
             }
         }
     }

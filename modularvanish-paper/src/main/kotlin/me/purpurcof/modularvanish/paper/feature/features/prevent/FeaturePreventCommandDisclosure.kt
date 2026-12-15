@@ -30,12 +30,15 @@ import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.cachedVanishUser
 import me.purpurcof.modularvanish.paper.api.ModularVanishPaperAPI.Companion.getCachedOrCreateUser
+import me.purpurcof.modularvanish.paper.api.event.PaperUserUnVanishEvent
 import me.purpurcof.modularvanish.paper.feature.ListenedFeature
 import org.bukkit.Bukkit
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.player.PlayerCommandPreprocessEvent
+import org.bukkit.event.player.PlayerQuitEvent
 import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ThreadLocalRandom
 
 @RegisteredFeature
@@ -59,7 +62,7 @@ class FeaturePreventCommandDisclosure(
 
     @Transient override val category: FeatureCategories = FeatureCategories.PREVENTION
 
-    @Transient private val fakeNames = mutableMapOf<UUID, String>()
+    @Transient private val fakeNames = ConcurrentHashMap<UUID, String>()
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     private fun onCommand(event: PlayerCommandPreprocessEvent) {
@@ -107,13 +110,24 @@ class FeaturePreventCommandDisclosure(
         }
     }
 
-    private fun fakeName(user: VanishUser): String = fakeNames.getOrPut(user.uniqueId) {
-        repeat(100) {
+    private fun fakeName(user: VanishUser): String = fakeNames.computeIfAbsent(user.uniqueId) {
+        for (attempt in 0 until 100) {
             val candidate = randomName()
-            if (isAvailable(candidate)) return@getOrPut candidate
+            if (isAvailable(candidate)) return@computeIfAbsent candidate
         }
 
         "Hidden" + user.uniqueId.toString().replace("-", "").take(9)
+    }
+
+    @EventHandler
+    private fun onUnVanish(event: PaperUserUnVanishEvent) {
+        if (event.isCancelled) return
+        fakeNames.remove(event.user.uniqueId)
+    }
+
+    @EventHandler
+    private fun onQuit(event: PlayerQuitEvent) {
+        fakeNames.remove(event.player.uniqueId)
     }
 
     private fun randomName(): String {

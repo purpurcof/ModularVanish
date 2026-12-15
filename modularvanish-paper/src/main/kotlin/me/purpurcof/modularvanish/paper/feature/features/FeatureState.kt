@@ -122,6 +122,10 @@ class FeatureState(
         if (user.hasPermission(Permissions.VANISH_ON_JOIN) || (user.isVanished && remember) || vanishOnJoin) {
             user.isVanished = true
             user.disappear(vanishJoinOptions)
+        } else if (user.isVanished) {
+            // remember is disabled: clear the persisted vanish flag instead of
+            // leaving the player flagged but never hidden.
+            user.appear(vanishJoinOptions)
         }
 
         if (user.isVanished) {

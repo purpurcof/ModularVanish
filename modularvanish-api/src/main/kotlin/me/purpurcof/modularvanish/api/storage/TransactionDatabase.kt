@@ -53,19 +53,20 @@ class TransactionDatabase : Database {
         }
 
         val method = StorageConfig.get().type
-        databaseTypes[method] = try {
-            when (method) {
-                DatabaseType.SQL -> SQLDatabase(StorageConfig.get()).also { sqlDatabase ->
-                    sqlDatabase.connect().await()
-                    sqlDatabase.initialize().await()
-                }
-
-                DatabaseType.REDIS -> RedisDatabase(StorageConfig.get()).also { redisDatabase ->
-                    redisDatabase.connect().await()
-                    redisDatabase.initialize().await()
-                }
-            }
+        val candidate: Database = when (method) {
+            DatabaseType.SQL -> SQLDatabase(StorageConfig.get())
+            DatabaseType.REDIS -> RedisDatabase(StorageConfig.get())
+        }
+        try {
+            candidate.connect().await()
+            candidate.initialize().await()
+            databaseTypes[method] = candidate
         } catch (e: Exception) {
+            try {
+                candidate.disconnect().await()
+            } catch (_: Exception) {
+                // The candidate may have failed before it created any resources.
+            }
             databaseConnected = false
             logDatabaseError()
             throw e

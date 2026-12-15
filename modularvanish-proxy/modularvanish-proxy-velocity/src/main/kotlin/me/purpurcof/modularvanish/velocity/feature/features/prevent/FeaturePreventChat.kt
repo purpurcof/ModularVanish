@@ -20,19 +20,14 @@
 package me.purpurcof.modularvanish.velocity.feature.features.prevent
 
 import com.charleskorn.kaml.YamlComment
-import com.velocitypowered.api.event.PostOrder
-import com.velocitypowered.api.event.Subscribe
-import com.velocitypowered.api.event.player.PlayerChatEvent
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import me.purpurcof.modularvanish.api.Platform
 import me.purpurcof.modularvanish.api.feature.Configurable
 import me.purpurcof.modularvanish.api.feature.RegisteredFeature
 import me.purpurcof.modularvanish.api.feature.category.FeatureCategories
-import me.purpurcof.modularvanish.proxy.config.language
-import me.purpurcof.modularvanish.velocity.api.ModularVanishVelocityAPI.Companion.getCachedOrCreateVanishUser
 import me.purpurcof.modularvanish.velocity.feature.ListenedFeature
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 
 @RegisteredFeature
 @Serializable
@@ -47,19 +42,13 @@ class FeaturePreventChat(
     @Transient override val category = FeatureCategories.PREVENTION
     override var enabled: Boolean = false
 
-    @Subscribe(order = PostOrder.LAST)
-    fun onPlayerChat(event: PlayerChatEvent) {
-        val player = event.player
-        val user = player.getCachedOrCreateVanishUser()
-        if (!isActive(user)) return
-        if (!user.isVanished) return
-
-        val message = event.message
-        if (message.startsWith(bypassChar)) {
-            event.result = PlayerChatEvent.ChatResult.message(message.removePrefix(bypassChar))
-        } else {
-            user.sendMessage(language.vanish.cantChatWhileVanished, Placeholder.unparsed("char", bypassChar))
-            event.result = PlayerChatEvent.ChatResult.denied()
-        }
+    override fun enable() {
+        // Velocity disconnects modern clients when a plugin cancels or modifies signed
+        // chat, so this feature cannot be used safely on the proxy. Chat prevention is
+        // handled by the Paper feature instead.
+        enabled = false
+        Platform.get().logger.warning(
+            "Feature 'prevent_chat' is disabled on Velocity: cancelling signed chat disconnects modern clients. Use the Paper prevent_chat feature instead.",
+        )
     }
 }

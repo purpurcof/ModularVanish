@@ -92,4 +92,36 @@ class PasteRedactorTest {
         assertEquals("line 6", output.first())
         assertEquals("line 2005", output.last())
     }
+
+    @Test
+    fun `masks camelCase keys in yaml`() {
+        val input = listOf(
+            "signingSecret: top-secret",
+            "apiKey: key-123",
+            "jdbcUrl: jdbc:mysql://db.internal/vanish",
+            "normalSetting: keep-me",
+        )
+
+        val output = PasteRedactor.yaml(input)
+
+        assertEquals("signingSecret: ***", output[0])
+        assertEquals("apiKey: ***", output[1])
+        assertEquals("jdbcUrl: ***", output[2])
+        assertEquals("normalSetting: keep-me", output[3])
+    }
+
+    @Test
+    fun `masks camelCase keys and colon forms in logs`() {
+        val input = listOf(
+            "[12:00:01] signingSecret=top-secret&apiKey=key-123",
+            "[12:00:02] signingSecret: top-secret",
+            "[12:00:03] jdbcUrl=jdbc:mysql://db.internal/vanish",
+        )
+
+        val output = PasteRedactor.log(input)
+
+        assertEquals("[12:00:01] signingSecret=***&apiKey=***", output[0])
+        assertEquals("[12:00:02] signingSecret: ***", output[1])
+        assertEquals("[12:00:03] jdbcUrl=***", output[2])
+    }
 }

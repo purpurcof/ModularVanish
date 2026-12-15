@@ -117,13 +117,13 @@ open class RedisPublisher<P : Any, S : Any>(
 
         val result = super.publish(payload)
 
-        CoroutineUtils.launch(connectionMeta.dispatcher) {
+        val timeoutJob = CoroutineUtils.launch(connectionMeta.dispatcher) {
             delay(connectionMeta.timeoutMillis)
-            if (result.isActive) {
-                result.completeExceptionally(IllegalStateException("Sent payload has not been responded in ${connectionMeta.timeoutMillis}ms. Payload: $payload (id: ${messageMeta.id()})"))
+            if (result.completeExceptionally(IllegalStateException("Sent payload has not been responded in ${connectionMeta.timeoutMillis}ms. Payload: $payload (id: ${messageMeta.id()})"))) {
+                payloads.remove(payload.uniqueId)
             }
-            payloads.remove(payload.uniqueId)
         }
+        result.invokeOnCompletion { timeoutJob.cancel() }
 
         CoroutineUtils.launch(connectionMeta.dispatcher) {
             connectionMeta.client.publish(messageMeta.id().toByteArray(), payload.asJson(messageMeta.id()).toByteArray())
