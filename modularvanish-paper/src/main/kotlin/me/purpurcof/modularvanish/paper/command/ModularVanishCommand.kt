@@ -322,7 +322,7 @@ class ModularVanishCommand :
                     val target = args.required("player", OfflinePlayer::class.java) ?: return@executesSuspend
                     val level = args.required("level", Int::class.javaObjectType) ?: return@executesSuspend
 
-                    if (!target.hasPlayedBefore()) {
+                    if (!target.hasPlayedBefore() && !target.isOnline) {
                         sender.sendPrefixComponent(language.general.playerNotFound)
                         return@executesSuspend
                     }
@@ -374,7 +374,7 @@ class ModularVanishCommand :
                 executesSuspend { sender, args ->
                     val target = args.required("player", OfflinePlayer::class.java) ?: return@executesSuspend
 
-                    if (!target.hasPlayedBefore()) {
+                    if (!target.hasPlayedBefore() && !target.isOnline) {
                         sender.sendPrefixComponent(language.general.playerNotFound)
                         return@executesSuspend
                     }
